@@ -1,0 +1,6 @@
+# 仓库内统一按 LF 存储，工作区按平台换行符检出；避免同级文件混用 CRLF/LF。
+* text=auto
+*.java text
+*.md text
+*.xml text
+*.iml text

@@ -1,0 +1,38 @@
+# 02 · 哈希表
+
+> 阶段：筑基期 ｜ 旧周次（仅对照）：W2 ｜ 必做 6 道 / 选做 0 道
+
+## 这个模块在练什么
+
+哈希表的核心是空间换时间：把“查找/计数/分组”从 O(n) 降到 O(1)。看到两数之和、去重、出现次数、连续序列、子数组和，第一反应应该是哈希。
+
+## 识别信号
+
+存在性、计数、分组、补数、连续序列、子数组和等于 K。
+
+## 必会模板
+
+HashSet 存在性；HashMap 计数；前缀和 + HashMap。
+
+## 常见坑
+
+先查后存；key 设计；重复元素；只遍历一次时别覆盖。
+
+## 题目清单
+
+| 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |
+|---|---|---|---|---|---|
+| ☐ | 217 | [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) | Easy | HashSet · 存在性 | 必做 |
+| ☐ | 242 | [Valid Anagram](https://leetcode.com/problems/valid-anagram/) | Easy | 计数 · 字符频率 | 必做 |
+| ☐ | 1 | [Two Sum](https://leetcode.com/problems/two-sum/) | Easy | HashMap · 补数 | 必做 |
+| ☐ | 49 | [Group Anagrams](https://leetcode.com/problems/group-anagrams/) | Medium | HashMap · 分组 key | 必做 |
+| ☐ | 128 | [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) | Medium | HashSet · 连续序列 | 必做 |
+| ☐ | 560 | [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) | Medium | 前缀和 + HashMap | 必做 |
+
+## 刷题顺序
+
+按上表从上到下做：先做必做；模块过关后再做拓展（原选做）。每道题先按 `LeetCode计划.md` 的单题 8 步流程与探究上限处理。
+
+## 复盘
+
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。

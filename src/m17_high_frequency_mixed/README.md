@@ -1,0 +1,47 @@
+# 17 · 高频混合
+
+> 阶段：冲刺期 ｜ 旧周次（仅对照）：W24-W25 ｜ 必做 12 道 / 选做 3 道
+
+## 这个模块在练什么
+
+这个阶段不再按专题，而是按面试频率混合。目标是把“识别题型 → 选模板 → 写代码”压缩到 10 分钟内。
+
+## 识别信号
+
+矩阵、原地哈希、下一个排列、链表重排、表达式、单调栈变种。
+
+## 必会模板
+
+矩阵四边界；三次反转；原地哈希；下一个排列；表达式栈。
+
+## 常见坑
+
+边界收缩；下标映射；原地修改覆盖；溢出。
+
+## 题目清单
+
+| 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |
+|---|---|---|---|---|---|
+| ☐ | 238 | [Product of Array Except Self](https://leetcode.com/problems/product-of-array-except-self/) | Medium | 前缀/后缀 · 除自身 | 必做 |
+| ☐ | 53 | [Maximum Subarray](https://leetcode.com/problems/maximum-subarray/) | Medium | Kadane · 最大子数组 | 必做 |
+| ☐ | 54 | [Spiral Matrix](https://leetcode.com/problems/spiral-matrix/) | Medium | 矩阵 · 螺旋 | 必做 |
+| ☐ | 48 | [Rotate Image](https://leetcode.com/problems/rotate-image/) | Medium | 矩阵 · 旋转 | 必做 |
+| ☐ | 73 | [Set Matrix Zeroes](https://leetcode.com/problems/set-matrix-zeroes/) | Medium | 矩阵 · 置零 | 必做 |
+| ☐ | 31 | [Next Permutation](https://leetcode.com/problems/next-permutation/) | Medium | 下一个排列 · 原地 | 必做 |
+| ☐ | 189 | [Rotate Array](https://leetcode.com/problems/rotate-array/) | Medium | 旋转数组 · 三次反转 | 必做 |
+| ☐ | 287 | [Find the Duplicate Number](https://leetcode.com/problems/find-the-duplicate-number/) | Medium | 环检测 · 重复数 | 必做 |
+| ☐ | 138 | [Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer/) | Medium | 链表 · 随机指针 | 必做 |
+| ☐ | 328 | [Odd Even Linked List](https://leetcode.com/problems/odd-even-linked-list/) | Medium | 链表 · 奇偶重排 | 必做 |
+| ☐ | 24 | [Swap Nodes in Pairs](https://leetcode.com/problems/swap-nodes-in-pairs/) | Medium | 链表 · 两两交换 | 必做 |
+| ☐ | 227 | [Basic Calculator II](https://leetcode.com/problems/basic-calculator-ii/) | Medium | 栈 · 表达式 II | 必做 |
+| ☐ | 92 | [Reverse Linked List II](https://leetcode.com/problems/reverse-linked-list-ii/) | Medium | 链表 · 区间反转 | 选做 |
+| ☐ | 316 | [Remove Duplicate Letters](https://leetcode.com/problems/remove-duplicate-letters/) | Medium | 单调栈 · 去重 | 选做 |
+| ☐ | 402 | [Remove K Digits](https://leetcode.com/problems/remove-k-digits/) | Medium | 单调栈 · 去 K 位 | 选做 |
+
+## 刷题顺序
+
+按上表从上到下做：先做必做；模块过关后再做拓展（原选做）。每道题先按 `LeetCode计划.md` 的单题 8 步流程与探究上限处理。
+
+## 复盘
+
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
