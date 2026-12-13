@@ -8,9 +8,16 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：固定 i，再对每个 j > i 检查 nums[i] + nums[j] == target。
+ *          时间 O(n²) / 空间 O(1)。
+ * 2) 优化：边遍历边把「值 → 下标」存进 HashMap；对当前 nums[i]，
+ *          先查补数 target - nums[i] 是否出现过，出现过即返回。
+ *          每个元素只扫一次，时间 O(n) / 空间 O(n)。
+ * 3) 复杂度：时间 O(n) / 空间 O(n)。
+ *
+ * 不变量：map 中只保存当前下标之前出现过的元素（值 → 下标），
+ *        因此查到的补数下标一定 != 当前下标，不会重复使用同一元素。
+ * 坑：必须先查后存；题目保证恰好一个答案；返回下标而不是值。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
@@ -21,18 +28,53 @@ import java.util.*;
 
 public class Q03_LeetCode_0001_Two_Sum {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.twoSum(new int[]{2, 7, 11, 15}, 9), new int[]{0, 1}, "[2,7,11,15], 9");
+        check(solution.twoSum(new int[]{3, 2, 4}, 6), new int[]{1, 2}, "[3,2,4], 6");
+        check(solution.twoSum(new int[]{3, 3}, 6), new int[]{0, 1}, "[3,3], 6");
+
+        // 边界
+        check(solution.twoSum(new int[]{-3, 4, 3, 90}, 0), new int[]{0, 2}, "负数 + 相消为 0");
+        check(solution.twoSum(new int[]{0, 4, 3, 0}, 0), new int[]{0, 3}, "含 0 的两数之和");
+        check(solution.twoSum(new int[]{-1, -2, -3, -4, -5}, -8), new int[]{2, 4}, "全负数");
+        check(solution.twoSum(new int[]{1, 2}, 3), new int[]{0, 1}, "最短数组（n=2）");
+        check(solution.twoSum(new int[]{5, 75, 25}, 100), new int[]{1, 2}, "大数 + 小数");
+    }
+
+    private static void check(int[] actual, int[] expected, String label) {
+        // 答案下标顺序不唯一，排序后比较
+        int[] a = actual.clone();
+        int[] e = expected.clone();
+        Arrays.sort(a);
+        Arrays.sort(e);
+        boolean pass = Arrays.equals(a, e);
+        System.out.printf("%-28s actual=%-10s expected=%-10s %s%n",
+                label, Arrays.toString(actual), Arrays.toString(expected), pass ? "PASS" : "FAIL");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int[] twoSum(int[] nums, int target) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
-        }
-    }
+            // 值 -> 下标
+            Map<Integer, Integer> seen = new HashMap<>();
 
-    public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+            for (int i = 0; i < nums.length; i++) {
+                int need = target - nums[i];
+
+                // 先查：补数在之前出现过，说明找到了答案
+                if (seen.containsKey(need)) {
+                    return new int[]{seen.get(need), i};
+                }
+
+                // 后存：保留当前元素下标，供后续元素查找
+                seen.put(nums[i], i);
+            }
+
+            // 题目保证有解；这里仅为编译
+            return new int[]{-1, -1};
+        }
     }
 }
