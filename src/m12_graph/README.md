@@ -18,6 +18,32 @@
 
 visited 标记时机；拓扑入度更新；多源 BFS 初始队列；边界。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 图 | Graph | 顶点 + 边；分有向/无向、带权/无权。 |
+| 顶点 / 边 | Vertex（V）/ Edge（E） | 图中的节点 / 连接两个节点的关系。 |
+| 邻接表 | Adjacency List | 每个顶点存邻居列表；空间 O(V+E)，最常用。 |
+| 邻接矩阵 | Adjacency Matrix | `matrix[i][j]` 表示相连/权重；空间 O(V²)。 |
+| 网格图 | Grid Graph | 格子为顶点、上下左右为边；岛屿/扩散题都用它。 |
+| 广度优先搜索 | Breadth-First Search（BFS） | 用队列逐层扩散；无权图最短步数。 |
+| 深度优先搜索 | Depth-First Search（DFS） | 用递归/栈走到底再回退；连通性、回溯。 |
+| 多源 BFS | Multi-source BFS | 所有源点同时入队扩散；994、542。 |
+| 连通分量 | Connected Component | 互相可达的最大顶点集合；200、547。 |
+| visited 数组 | Visited Array | 标记已访问节点；BFS 通常在入队时标记，DFS 在进入时标记。 |
+| 拓扑排序 | Topological Sort / Topological Ordering | DAG 的线性顺序，使每条边 u→v 中 u 在 v 前；207、210。 |
+| 入度 | In-degree | 指向该顶点的边数；Kahn 算法从入度 0 开始。 |
+| 并查集 | Disjoint Set Union（DSU）/ Union-Find（UF） | `find` 查根、`union` 合并；547、721。 |
+| 路径压缩 | Path Compression | `find` 时把路径节点直接挂到根，后续查询接近 O(1)。 |
+| 按秩合并 | Union by Rank | 合并时矮树挂到高树下；与路径压缩合用均摊 O(α(n))。 |
+| Dijkstra 算法 | Dijkstra's Algorithm | 非负权图单源最短路；堆优化 O((V+E) log V)；743。 |
+| 带权图 | Weighted Graph | 边带距离/耗时/费用的图。 |
+| 最小生成树 | Minimum Spanning Tree（MST） | 连接所有顶点且总边权最小；Kruskal（排序+并查集）或 Prim（堆）。 |
+| Floyd–Warshall 算法 | Floyd–Warshall Algorithm | 全源最短路 O(V³)，可处理负权边（不能有负环）。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

@@ -18,6 +18,23 @@
 
 边界收缩；下标映射；原地修改覆盖；溢出；41 的答案范围是 1..n+1；169 投票法的计数归零时机。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 矩阵 | Matrix | 二维数组；螺旋、旋转、置零都考边界。 |
+| 原地哈希 | In-place Hashing | 把数组本身当下标哈希表；41。 |
+| 下一个排列 | Next Permutation | 找下一个字典序更大的排列；31。 |
+| 三次反转 | Triple Reversal | 整体反转 → 反转前 k 个 → 反转剩余部分；189。 |
+| 前缀积 / 后缀积 | Prefix Product / Suffix Product | 前缀积 × 后缀积 = 除自身以外的乘积；238。 |
+| Kadane 算法 | Kadane's Algorithm | 最大子数组和的 O(n) 线性 DP；53。 |
+| Boyer–Moore 投票算法 | Boyer–Moore Majority Vote Algorithm | 候选数 + 计数器，O(n) 时间 O(1) 空间找 >n/2 众数；169。 |
+| 众数 | Majority Element | 出现次数最多的元素；169 特指出现次数 > n/2。 |
+| 中缀表达式 | Infix Expression | 运算符在操作数中间；227。 |
+| 环检测 | Cycle Detection | 287 把数组下标当链表 `next` 判环。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

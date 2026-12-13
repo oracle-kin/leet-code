@@ -18,6 +18,24 @@ dummy + prev/cur/next；快慢指针；找中点 + 反转 + 合并；HashMap + �
 
 断链顺序；空指针；最后一段不足 K；LRU 的 moveToHead 顺序。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 链表 | Linked List | 节点通过指针相连；插入/删除 O(1)，随机访问 O(n)。 |
+| 双向链表 | Doubly Linked List | 每个节点有 `prev` 和 `next`，已知节点 O(1) 删除；LRU 核心。 |
+| 哨兵节点 | Sentinel Node / Dummy Head | 在头节点前加假节点，统一「头节点可能变化」的边界。 |
+| 三指针 | Three Pointers（`prev`/`cur`/`next`） | 反转链表时保存前驱、当前、后继，防止断链。 |
+| 断链 / 重连 | Pointer Rewiring / Relinking | 修改 `next` 指向；必须先保存后继再改。 |
+| 环检测 | Cycle Detection | 快慢指针相遇即有环；141。 |
+| Floyd 判圈算法 | Floyd's Cycle-Finding Algorithm（Tortoise and Hare） | 相遇后一个指针回头同速走，再相遇点即入环点；142。 |
+| 入环点 | Cycle Entry / Start of Cycle | 链表开始进入环的节点。 |
+| 归并排序 | Merge Sort | 分治排序；链表归并排序 O(n log n)；148。 |
+| LRU | Least Recently Used | 最近最少使用淘汰；哈希表 + 双向链表，O(1)；146。 |
+| LFU | Least Frequently Used | 最不经常使用淘汰；460。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

@@ -18,6 +18,22 @@
 
 mid 溢出；死循环；返回 left 还是 right；旋转数组先判断哪半有序。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 二分查找 | Binary Search | 每次排除一半搜索空间，O(log n)；要求单调性/可判定性。 |
+| 左闭右闭 | Closed Interval `[left, right]` | 两端都包含；`while (left <= right)`，收缩用 `right = mid - 1`。 |
+| 左闭右开 | Half-Open Interval `[left, right)` | 右端不包含；`while (left < right)`，收缩用 `right = mid`。 |
+| 左右边界 | Leftmost/Rightmost Boundary（`lower_bound`/`upper_bound`） | 第一个 ≥、第一个 >、最后一个 = target；34。 |
+| 二分答案 | Binary Search on the Answer | 对答案空间二分，用 `check(x)` 判断可行性；875。 |
+| 判定函数 | Predicate / Check Function | 返回 true/false，且结果随 x 单调变化。 |
+| 单调性 | Monotonicity | 随 x 增大，`check(x)` 只朝一个方向变化且不反复。 |
+| 峰值 | Peak Element | 比左右邻居都大的元素；162。 |
+| 旋转数组 | Rotated Sorted Array | 有序数组在某点旋转；33、153 先判断哪半有序。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

@@ -41,6 +41,21 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 空数组/单元素；原地修改后返回长度；下标越界；字符大小写。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 一次遍历 | Single Pass / One-pass Scan | 只从头到尾扫一遍，边扫边维护答案，O(n)。 |
+| 读写指针 | Read/Write Pointers | 同向双指针：`fast` 读、`slow` 写，原地保留满足条件的元素。 |
+| 逆向双指针 | Backward Two Pointers | 从数组末尾往前读写，避免从前往后覆盖尚未处理的元素；88。 |
+| 前缀和 | Prefix Sum（无通用缩写，代码常用 `pre` / `prefix`） | `pre[i+1] = pre[i] + nums[i]`；任意区间和 `pre[r+1] - pre[l]`，O(1)。 |
+| 区间和 | Range Sum | 连续一段元素之和；前缀和的核心用途。 |
+| 后缀和 / 后缀积 | Suffix Sum / Suffix Product | 从右往左累加/累乘；238 用「前缀积 × 后缀积」。 |
+| 子数组 / 子串 / 子序列 | Subarray / Substring / Subsequence | 前两个必须连续；子序列只要求顺序一致。 |
+| 原地修改 | In-place Modification | 不新建数组，直接覆盖/交换，额外空间 O(1)。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目                                                                                                      | 难度 | 题型标签            | 要求 |

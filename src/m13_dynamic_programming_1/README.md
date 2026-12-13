@@ -18,6 +18,27 @@ DP 的第一步是定义状态，不是写方程。先写递归暴力，再加�
 
 状态定义不清；初始化；空间压缩遍历方向；LIS 的 O(n log n)。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 动态规划 | Dynamic Programming（DP） | 拆成重叠子问题并缓存答案；需要最优子结构 + 重叠子问题。 |
+| 状态 | State | 用一组变量描述子问题，如 `dp[i]`。 |
+| 状态转移方程 | State Transition Equation / Recurrence | 用更小的状态推出当前状态的公式。 |
+| 初始条件 | Base Case / Initialization | 最小子问题的答案；初始化错后面全错。 |
+| 记忆化搜索 | Memoization / Top-down DP | 写递归，把算过的结果存起来，没算过才递归。 |
+| 递推 | Bottom-up DP / Tabulation | 从最小状态开始按顺序填表。 |
+| 线性 DP | Linear DP | 一维状态，如「前 i 个」或「以 i 结尾」。 |
+| 环形 DP | Circular DP | 环形问题拆成「不选首」和「不选尾」两次线性 DP；213。 |
+| 完全背包 | Unbounded Knapsack / Complete Knapsack | 物品可选无限次；一维容量正序；322。 |
+| 最长递增子序列 | Longest Increasing Subsequence（LIS） | 不要求连续；O(n²) DP 或 O(n log n)；300。 |
+| 状态机 DP | State-Machine DP | 用持有/卖出/冷冻等状态描述选择；122、309。 |
+| 空间压缩 | Space Optimization / Rolling Array | 只保留计算下一状态所需的上一行/前几个状态。 |
+| 重叠子问题 | Overlapping Subproblems | 不同路径重复求解同一个子问题；DP 相对分治的关键。 |
+| 最优子结构 | Optimal Substructure | 大问题的最优解由子问题的最优解组成。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

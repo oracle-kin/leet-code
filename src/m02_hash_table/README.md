@@ -39,6 +39,22 @@ for (int x : nums) {
 
 先查后存；key 设计；重复元素；只遍历一次时别覆盖。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 哈希表 | Hash Table | 平均 O(1) 查找/插入/删除，最坏 O(n)。 |
+| 哈希集合 / 哈希映射 | Hash Set（HashSet）/ Hash Map（HashMap） | 只存 key / 存 key→value；用于去重、计数、存下标、存前缀和。 |
+| 哈希冲突 | Hash Collision | 不同 key 落到同一个桶；Java 用链表 + 红黑树处理。 |
+| 存在性检查 | Existence Check / Membership Test | `set.contains(x)`，判断元素是否出现过。 |
+| 频率统计 | Frequency Count | 统计元素出现次数，如 `map.merge(x, 1, Integer::sum)`。 |
+| 补数 | Complement | `need = target - x`；Two Sum 的核心。 |
+| 分组键 | Grouping Key | 判断元素是否同组，如异位词排序后的字符串。 |
+| 前缀和 + 哈希 | Prefix Sum + HashMap | 边扫边存前缀和，查 `sum - k` 出现次数；560。 |
+| 异位词 | Anagram | 字符种类和次数相同、顺序不同。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

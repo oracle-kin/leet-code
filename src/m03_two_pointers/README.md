@@ -18,6 +18,20 @@
 
 去重跳过；left/right 移动条件；< 还是 <=；排序改变下标。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 双指针 | Two Pointers | 两个下标协同扫描，把 O(n²) 的枚举降到 O(n)。 |
+| 对撞指针 | Converging Pointers / Opposite-direction Two Pointers | `left`/`right` 从两端向中间走；有序数组两数之和、回文。 |
+| 快慢指针 | Fast and Slow Pointers | 一个走一步、一个走两步；判环、找中点。 |
+| 同向双指针 | Same-direction Two Pointers | 两个指针同方向走；读写指针是典型。 |
+| 中心扩展 | Expand Around Center | 以每个字符或字符间为中心向两边扩，找最长回文。 |
+| 回文 | Palindrome | 正着读和反着读相同，如 `"aba"`。 |
+| 荷兰国旗问题 | Dutch National Flag Problem | 三指针一趟分成 `<`、`=`、`>` 三段；75。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

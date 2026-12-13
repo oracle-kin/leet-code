@@ -18,6 +18,25 @@
 
 第 K 大用小根堆；比较器溢出；堆大小超过 K 要 poll；双堆平衡；频率相同时的字典序 tie-break（692 常错点）。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 堆 | Heap | 满足堆性质的完全二叉树；`peek` O(1)，`push`/`pop` O(log n)。 |
+| 二叉堆 | Binary Heap | 最常见的堆实现；Java `PriorityQueue` 底层就是它。 |
+| 优先队列 | Priority Queue（PQ） | 每次取优先级最高/最低元素的抽象结构；通常用堆实现。 |
+| 大根堆 / 小根堆 | Max-Heap / Min-Heap | 堆顶最大/最小；Java `PriorityQueue` 默认小根堆。 |
+| Top-K | Top-K | 只关心最大/最小的 K 个；用大小为 K 的堆，O(n log k)。 |
+| 双堆 | Two Heaps / Dual Heap | 较小一半用大根堆、较大一半用小根堆；295。 |
+| 多路归并 | K-way Merge | 合并 k 个有序序列，堆存当前最小；O(N log k)；23。 |
+| 字典序 | Lexicographical Order | 像查字典一样逐字符比较；692。 |
+| 平局决胜 | Tie-breaking | 主排序键相同时的次级排序规则。 |
+| 比较器 | Comparator | 自定义排序规则；用 `Integer.compare` 防溢出。 |
+| 快速选择 | Quickselect | 类似快排 partition，平均 O(n) 找第 K 大/小；215。 |
+| 桶排序 | Bucket Sort | 按频率/值域分桶，范围有限时可做到 O(n)；347。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

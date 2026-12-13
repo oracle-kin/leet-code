@@ -18,6 +18,23 @@ BST 上下界；中序第 K；LCA 后序；BST 删除（后继替换）；构造
 
 BST 只比父子；LCA 的 p/q 在子树；构造边界；路径和要撤销前缀；BST 删除两个孩子的节点时用中序后继/前驱替换。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 二叉搜索树 | Binary Search Tree（BST） | 左子树所有值 < 节点值 < 右子树所有值；中序遍历升序。 |
+| 中序遍历 | Inorder Traversal | 左 → 根 → 右；BST 第 K 小靠它。 |
+| 中序后继 | Inorder Successor | 中序中后一个节点；BST 中是大于该节点的最小节点；450。 |
+| BST 删除 | BST Deletion | 删除节点分三种情况；有两个孩子时用中序后继替换；450。 |
+| 构造题 | Tree Construction | 从前序+中序（或后序+中序）切分索引重建二叉树；105。 |
+| 最近公共祖先 | Lowest Common Ancestor（LCA） | 同时是 p、q 祖先且深度最大的节点；236、235。 |
+| BST 上下界 | BST Lower/Upper Bound Validation | 给每个节点传 `(low, high)`，不能只比较父子；98。 |
+| 平衡二叉树 | Height-Balanced Binary Tree | 任意节点左右子树高度差不超过 1；108。 |
+| 前缀和 + 回溯 | Prefix Sum + Backtracking | 树上路径和：进入加、离开撤销；437。 |
+| 路径和 | Path Sum | 路径上节点值之和；437 是任意向下路径。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

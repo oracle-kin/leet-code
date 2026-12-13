@@ -18,6 +18,23 @@
 
 第一行/列初始化；0-1 倒序；完全背包正序；空间压缩。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 二维 DP | 2D DP | `dp[i][j]` 两个维度，如双序列、网格、背包。 |
+| 0-1 背包 | 0/1 Knapsack | 每件物品最多选一次；一维写法容量倒序；416、494。 |
+| 完全背包 | Unbounded Knapsack / Complete Knapsack | 每件物品可选无限次；一维写法容量正序；518。 |
+| 子集和 | Subset Sum | 能否从集合中选若干数凑出目标值；416。 |
+| 最长公共子序列 | Longest Common Subsequence（LCS） | 不要求连续，O(mn)；1143。 |
+| 编辑距离 | Edit Distance / Levenshtein Distance | 插入/删除/替换的最少次数；O(mn)；72。 |
+| 区间 DP | Interval DP | `dp[i][j]` 表示区间 `[i, j]`，按区间长度从小到大递推；647。 |
+| 空间压缩 | Space Optimization / Rolling Array | 二维降到一维，注意遍历方向。 |
+| 初始条件 | Base Case / Initialization | 第一行/第一列的初始化。 |
+| 中心扩展 | Expand Around Center | 647 的另一种回文子串解法。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |

@@ -18,6 +18,23 @@ TrieNode；swap-remove 随机集合；XOR；lowbit；popcount（`n & (n-1)`）�
 
 Trie 子节点数组；设计题重复插入/容量 0；位运算优先级。
 
+## 术语
+
+> 本模块常用术语；跨模块缩写速查见根目录 `术语表.md`。
+
+| 中文 | 英文（缩写） | 解释 |
+|---|---|---|
+| 字典树 | Trie / Prefix Tree | 按字符逐层存公共前缀；查询 O(L)，L 为单词长度；208、211。 |
+| 前缀 | Prefix | 字符串开头的一段；Trie 的核心。 |
+| 位运算 | Bit Manipulation | 直接操作二进制位：按位与、按位或、异或、取反、移位。 |
+| 异或 | Exclusive OR（XOR） | 相同为 0、不同为 1；`a ^ a = 0`；136。 |
+| lowbit | Lowbit / Lowest Set Bit | `n & -n` 取出最低位的 1。 |
+| popcount | Population Count / Hamming Weight | 二进制中 1 的个数；`n &= n - 1` 每次消掉最低位的 1；191。 |
+| 补码 | Two's Complement | 有符号整数的表示方式；`-n = ~n + 1`。 |
+| 随机集合 | Randomized Set | O(1) 插入/删除/随机取；380。 |
+| 交换删除 | Swap-remove | 与末尾交换再删除，O(1)，但会打乱顺序；380。 |
+| 设计题 | Design Problem | 先列操作和时间要求，再选数据结构；146、155、380。 |
+
 ## 题目清单
 
 | 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |
