@@ -29,7 +29,9 @@
 | ☐ | 416 | [Partition Equal Subset Sum](https://leetcode.com/problems/partition-equal-subset-sum/) | Medium | 0-1 背包 · 子集和 | 必做 |
 | ☐ | 518 | [Coin Change II](https://leetcode.com/problems/coin-change-ii/) | Medium | 完全背包 · 组合数 | 必做 |
 | ☐ | 494 | [Target Sum](https://leetcode.com/problems/target-sum/) | Medium | 0-1 背包 · 目标和 | 必做 |
-| ☐ | 63 | [Unique Paths II](https://leetcode.com/problems/unique-paths-ii/) | Medium | 网格 DP · 障碍 | 选做 |
+| ☐ | 647 | [Palindromic Substrings](https://leetcode.com/problems/palindromic-substrings/) | Medium | 中心扩展 · 区间 DP | 选做 |
+
+> 工作迁移：72/1143 对应文本相似度与 diff；416/518/494 对应预算分配、组合计数与约束求解；62/64 对应路径规划；647 对应回文/对称结构检测。
 
 ## 刷题顺序
 
@@ -37,4 +39,4 @@
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

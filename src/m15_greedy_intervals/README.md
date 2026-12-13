@@ -8,11 +8,11 @@
 
 ## 识别信号
 
-最少/最多、覆盖、区间重叠、按结束时间排序、跳跃、加油站。
+最少/最多、覆盖、区间重叠/交集、按结束时间排序、跳跃、加油站。
 
 ## 必会模板
 
-最远覆盖；按结束时间排序；合并区间；插入区间；划分字母。
+最远覆盖；按结束时间排序；合并区间；区间交集（双指针）；划分字母。
 
 ## 常见坑
 
@@ -25,11 +25,13 @@
 | ☐ | 55 | [Jump Game](https://leetcode.com/problems/jump-game/) | Medium | 贪心 · 最远覆盖 | 必做 |
 | ☐ | 45 | [Jump Game II](https://leetcode.com/problems/jump-game-ii/) | Medium | 贪心 · 最少步数 | 必做 |
 | ☐ | 56 | [Merge Intervals](https://leetcode.com/problems/merge-intervals/) | Medium | 区间 · 合并 | 必做 |
-| ☐ | 57 | [Insert Interval](https://leetcode.com/problems/insert-interval/) | Medium | 区间 · 插入 | 必做 |
+| ☐ | 986 | [Interval List Intersections](https://leetcode.com/problems/interval-list-intersections/) | Medium | 区间 · 双指针 · 交集 | 必做 |
 | ☐ | 435 | [Non-overlapping Intervals](https://leetcode.com/problems/non-overlapping-intervals/) | Medium | 区间 · 最多不重叠 | 必做 |
 | ☐ | 452 | [Minimum Number of Arrows to Burst Balloons](https://leetcode.com/problems/minimum-number-of-arrows-to-burst-balloons/) | Medium | 区间 · 最少箭 | 必做 |
 | ☐ | 763 | [Partition Labels](https://leetcode.com/problems/partition-labels/) | Medium | 贪心 · 划分字母 | 必做 |
 | ☐ | 134 | [Gas Station](https://leetcode.com/problems/gas-station/) | Medium | 贪心 · 加油站 | 选做 |
+
+> 工作迁移：56/986 对应日程/时间窗的合并与交集；435/452 对应冲突检测与资源最少覆盖；763 对应按最后出现位置切分区间；55/45 对应最远可达与最少步数。
 
 ## 刷题顺序
 
@@ -37,4 +39,4 @@
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

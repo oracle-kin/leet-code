@@ -8,15 +8,15 @@
 
 ## 识别信号
 
-矩阵、原地哈希、下一个排列、链表重排、表达式、单调栈变种。
+矩阵、原地哈希、下一个排列、链表复制/重排、表达式、单调栈、众数/缺失数。
 
 ## 必会模板
 
-矩阵四边界；三次反转；原地哈希；下一个排列；表达式栈。
+矩阵四边界；三次反转；原地哈希；下一个排列；表达式栈；Boyer-Moore 投票。
 
 ## 常见坑
 
-边界收缩；下标映射；原地修改覆盖；溢出。
+边界收缩；下标映射；原地修改覆盖；溢出；41 的答案范围是 1..n+1；169 投票法的计数归零时机。
 
 ## 题目清单
 
@@ -31,12 +31,14 @@
 | ☐ | 189 | [Rotate Array](https://leetcode.com/problems/rotate-array/) | Medium | 旋转数组 · 三次反转 | 必做 |
 | ☐ | 287 | [Find the Duplicate Number](https://leetcode.com/problems/find-the-duplicate-number/) | Medium | 环检测 · 重复数 | 必做 |
 | ☐ | 138 | [Copy List with Random Pointer](https://leetcode.com/problems/copy-list-with-random-pointer/) | Medium | 链表 · 随机指针 | 必做 |
-| ☐ | 328 | [Odd Even Linked List](https://leetcode.com/problems/odd-even-linked-list/) | Medium | 链表 · 奇偶重排 | 必做 |
-| ☐ | 24 | [Swap Nodes in Pairs](https://leetcode.com/problems/swap-nodes-in-pairs/) | Medium | 链表 · 两两交换 | 必做 |
 | ☐ | 227 | [Basic Calculator II](https://leetcode.com/problems/basic-calculator-ii/) | Medium | 栈 · 表达式 II | 必做 |
+| ☐ | 169 | [Majority Element](https://leetcode.com/problems/majority-element/) | Easy | Boyer-Moore 投票 · 众数 | 必做 |
+| ☐ | 41 | [First Missing Positive](https://leetcode.com/problems/first-missing-positive/) | Hard | 原地哈希 · 下标映射 | 必做 |
 | ☐ | 92 | [Reverse Linked List II](https://leetcode.com/problems/reverse-linked-list-ii/) | Medium | 链表 · 区间反转 | 选做 |
 | ☐ | 316 | [Remove Duplicate Letters](https://leetcode.com/problems/remove-duplicate-letters/) | Medium | 单调栈 · 去重 | 选做 |
 | ☐ | 402 | [Remove K Digits](https://leetcode.com/problems/remove-k-digits/) | Medium | 单调栈 · 去 K 位 | 选做 |
+
+> 工作迁移：169 对应主导值/投票统计；41 对应 ID 分配与缺失编号查找；238/53 对应指标聚合；54/48/73 对应报表矩阵变换；227 对应表达式/规则计算；287 对应重复 ID 检测；138 对应深拷贝对象图。
 
 ## 刷题顺序
 
@@ -44,4 +46,4 @@
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

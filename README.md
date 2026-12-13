@@ -4,14 +4,15 @@
 >
 > 计划按**掌握度**推进，不设周历；阶段划分与验收标准见 `LeetCode计划.md` §5.1，单题做法见 §2.1。
 >
-> **题面不落地**：LeetCode 题面版权归 LeetCode；文件只保留题号、标题、链接、难度、题型标签和刷题模板。做题时点链接看英文题面。
+> **题面不落地**：LeetCode 题面版权归 LeetCode；文件不复制题面，只保留题号、标题、链接、难度、题型标签和刷题模板（个别模块附解法要点）。做题时点链接看英文题面。
 
 ## 怎么用
 
-1. 先读 `LeetCode计划.md` 的阶段目标、单题 8 步流程和探究上限。
-2. 按模块目录顺序刷；每个模块先读 `src/mXX_*/README.md` 的核心思想，再打开题目文件。
+1. 先读 `LeetCode计划.md` 的阶段目标、**选题原则**、单题 8 步流程和探究上限。
+2. 按模块目录顺序刷；每个模块先读 `src/mXX_*/README.md` 的核心思想，再打开题目文件。时间紧时先做每模块标记「必做」的题，优先做与工作场景重合的题。
 3. 每道题按 8 步流程做，卡住按探究上限看提示/题解；做完用根目录 `复盘模板.md` 记一张卡。
 4. 进度记在 `进度表.md`；每次学习先清复习队列，再开新题。
+5. 想补「日常工作中直接用得上」的题，看 [`工作场景题单.md`](工作场景题单.md)（不占 150 名额）。
 
 ## 模块索引
 
@@ -27,12 +28,12 @@
 | 08 二叉树基础 | 筑基期 | W9-W10 | 8 | 1 | [README](src/m08_binary_tree_basics/README.md) |
 | 09 二叉树进阶与BST | 强化期 | W11-W12 | 8 | 3 | [README](src/m09_binary_tree_advanced_bst/README.md) |
 | 10 堆与TopK | 强化期 | W13 | 6 | 1 | [README](src/m10_heap_topk/README.md) |
-| 11 回溯 | 强化期 | W14-W15 | 8 | 2 | [README](src/m11_backtracking/README.md) |
+| 11 回溯 | 强化期 | W14-W15 | 8 | 1 | [README](src/m11_backtracking/README.md) |
 | 12 图论 | 强化期 | W16-W17 | 8 | 0 | [README](src/m12_graph/README.md) |
 | 13 动态规划一 | 强化期 | W18-W19 | 8 | 2 | [README](src/m13_dynamic_programming_1/README.md) |
 | 14 动态规划二 | 强化期 | W20-W21 | 7 | 1 | [README](src/m14_dynamic_programming_2/README.md) |
 | 15 贪心与区间 | 强化期 | W22-W23 | 7 | 1 | [README](src/m15_greedy_intervals/README.md) |
-| 16 Trie与设计 | 强化期 | W23 | 5 | 0 | [README](src/m16_trie_design/README.md) |
+| 16 Trie与设计 | 强化期 | W23 | 5 | 1 | [README](src/m16_trie_design/README.md) |
 | 17 高频混合 | 冲刺期 | W24-W25 | 12 | 3 | [README](src/m17_high_frequency_mixed/README.md) |
 | 18 经典hard | 冲刺期 | W26-W27 | 6 | 2 | [README](src/m18_classic_hard/README.md) |
 
@@ -47,3 +48,4 @@
 - `复盘模板.md`：每道题做完后的固定记录格式。
 - `复杂度速查.md`：时间/空间复杂度的快速判断。
 - `进度表.md`：150 道题的进度与三刷记录。
+- `工作场景题单.md`：按「日常工作场景」组织的扩展题，不占 150 名额。

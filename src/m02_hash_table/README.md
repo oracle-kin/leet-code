@@ -14,6 +14,27 @@
 
 HashSet 存在性；HashMap 计数；前缀和 + HashMap。
 
+```java
+// 存在性
+Set<Integer> seen = new HashSet<>();
+if (seen.contains(x)) { /* 已出现 */ }
+seen.add(x);
+
+// 计数
+Map<Character, Integer> freq = new HashMap<>();
+freq.merge(c, 1, Integer::sum);
+
+// 前缀和 + HashMap：统计和为 k 的子数组个数
+Map<Integer, Integer> pre = new HashMap<>();
+pre.put(0, 1); // 空前缀，处理从下标 0 开始的子数组
+int sum = 0, count = 0;
+for (int x : nums) {
+    sum += x;
+    count += pre.getOrDefault(sum - k, 0);
+    pre.merge(sum, 1, Integer::sum);
+}
+```
+
 ## 常见坑
 
 先查后存；key 设计；重复元素；只遍历一次时别覆盖。
@@ -35,4 +56,4 @@ HashSet 存在性；HashMap 计数；前缀和 + HashMap。
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本 README 的模板骨架（HashSet / HashMap / 前缀和 + HashMap）默写一遍核心框架。

@@ -30,8 +30,10 @@ dummy + prev/cur/next；快慢指针；找中点 + 反转 + 合并；HashMap + �
 | ☐ | 2 | [Add Two Numbers](https://leetcode.com/problems/add-two-numbers/) | Medium | 链表 · 进位 | 必做 |
 | ☐ | 143 | [Reorder List](https://leetcode.com/problems/reorder-list/) | Medium | 找中点 + 反转 + 合并 | 必做 |
 | ☐ | 146 | [LRU Cache](https://leetcode.com/problems/lru-cache/) | Medium | 设计 · HashMap + 双向链表 | 必做 |
-| ☐ | 234 | [Palindrome Linked List](https://leetcode.com/problems/palindrome-linked-list/) | Easy | 找中点 + 反转 · 回文 | 选做 |
+| ☐ | 160 | [Intersection of Two Linked Lists](https://leetcode.com/problems/intersection-of-two-linked-lists/) | Easy | 双指针 · 链表对齐 | 选做 |
 | ☐ | 148 | [Sort List](https://leetcode.com/problems/sort-list/) | Medium | 归并排序 · 链表 | 选做 |
+
+> 工作迁移：146 对应缓存淘汰（LRU）；160 对应两条链路的公共节点/共享资源定位；21/2 对应有序数据合并与进位合并。
 
 ## 刷题顺序
 
@@ -39,4 +41,4 @@ dummy + prev/cur/next；快慢指针；找中点 + 反转 + 合并；HashMap + �
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

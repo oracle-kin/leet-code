@@ -8,7 +8,7 @@ Hard 不要求秒杀，要求能在 10 分钟内讲清思路、复杂度和边�
 
 ## 识别信号
 
-接雨水、最小覆盖、柱状图、窗口最大、K 个一组、序列化、中位数、正则。
+接雨水、最小覆盖、柱状图、窗口最大、K 个一组、序列化、中位数、最长有效括号。
 
 ## 必会模板
 
@@ -29,7 +29,9 @@ Hard 不要求秒杀，要求能在 10 分钟内讲清思路、复杂度和边�
 | ☐ | 25 | [Reverse Nodes in k-Group](https://leetcode.com/problems/reverse-nodes-in-k-group/) | Hard | 链表 · K 个一组 | 必做 |
 | ☐ | 297 | [Serialize and Deserialize Binary Tree](https://leetcode.com/problems/serialize-and-deserialize-binary-tree/) | Hard | 设计 · 序列化树 | 必做 |
 | ☐ | 4 | [Median of Two Sorted Arrays](https://leetcode.com/problems/median-of-two-sorted-arrays/) | Hard | 二分 · 两个有序数组中位数 | 选做 |
-| ☐ | 10 | [Regular Expression Matching](https://leetcode.com/problems/regular-expression-matching/) | Hard | DP · 正则匹配 | 选做 |
+| ☐ | 32 | [Longest Valid Parentheses](https://leetcode.com/problems/longest-valid-parentheses/) | Hard | 栈/DP · 最长有效括号 | 选做 |
+
+> 工作迁移：42/84/239 对应指标水位、柱状统计、滑动窗口极值；297 对应对象树序列化（网络传输/持久化）；32 对应括号/嵌套结构的合法性校验；76 对应最小覆盖窗口（日志/规则匹配）。
 
 ## 刷题顺序
 
@@ -37,4 +39,4 @@ Hard 不要求秒杀，要求能在 10 分钟内讲清思路、复杂度和边�
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

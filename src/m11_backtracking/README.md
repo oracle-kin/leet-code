@@ -1,6 +1,6 @@
 # 11 · 回溯
 
-> 阶段：强化期 ｜ 旧周次（仅对照）：W14-W15 ｜ 必做 8 道 / 选做 2 道
+> 阶段：强化期 ｜ 旧周次（仅对照）：W14-W15 ｜ 必做 8 道 / 选做 1 道
 
 ## 这个模块在练什么
 
@@ -31,7 +31,8 @@
 | ☐ | 22 | [Generate Parentheses](https://leetcode.com/problems/generate-parentheses/) | Medium | 括号 · 剪枝 | 必做 |
 | ☐ | 79 | [Word Search](https://leetcode.com/problems/word-search/) | Medium | 网格 · 单词搜索 | 必做 |
 | ☐ | 131 | [Palindrome Partitioning](https://leetcode.com/problems/palindrome-partitioning/) | Medium | 切割 · 回文 | 选做 |
-| ☐ | 51 | [N-Queens](https://leetcode.com/problems/n-queens/) | Hard | 棋盘 · N 皇后 | 选做 |
+
+> 工作迁移：回溯主要用于“枚举所有可行方案”——配置组合、权限组合、规则命中路径；79 的网格搜索也对应地图/矩阵中的可达性探索。N-Queens 作为棋盘剪枝变种，需要时再做。
 
 ## 刷题顺序
 
@@ -39,4 +40,4 @@
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

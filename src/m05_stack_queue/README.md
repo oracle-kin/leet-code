@@ -4,7 +4,7 @@
 
 ## 这个模块在练什么
 
-栈解决“最近相关”的问题：括号、表达式、嵌套、路径；单调栈解决“下一个更大/更小”。队列主要服务 BFS 和层序。
+栈解决“最近相关”的问题：括号、表达式、嵌套、路径；单调栈解决“下一个更大/更小”。队列主要服务 BFS 和层序。嵌套结构（JSON、配置、表达式）优先想“栈 + 惰性展开”，不要一上来递归展开全部。
 
 ## 识别信号
 
@@ -24,11 +24,13 @@
 |---|---|---|---|---|---|
 | ☐ | 20 | [Valid Parentheses](https://leetcode.com/problems/valid-parentheses/) | Easy | 栈 · 括号匹配 | 必做 |
 | ☐ | 155 | [Min Stack](https://leetcode.com/problems/min-stack/) | Medium | 设计 · 辅助栈 | 必做 |
-| ☐ | 232 | [Implement Queue using Stacks](https://leetcode.com/problems/implement-queue-using-stacks/) | Easy | 设计 · 双栈队列 | 必做 |
 | ☐ | 150 | [Evaluate Reverse Polish Notation](https://leetcode.com/problems/evaluate-reverse-polish-notation/) | Medium | 栈 · 表达式求值 | 必做 |
 | ☐ | 394 | [Decode String](https://leetcode.com/problems/decode-string/) | Medium | 栈 · 嵌套解码 | 必做 |
 | ☐ | 739 | [Daily Temperatures](https://leetcode.com/problems/daily-temperatures/) | Medium | 单调栈 · 下一个更大 | 必做 |
+| ☐ | 341 | [Flatten Nested List Iterator](https://leetcode.com/problems/flatten-nested-list-iterator/) | Medium | 栈 · 嵌套结构展开 · 设计 | 必做 |
 | ☐ | 71 | [Simplify Path](https://leetcode.com/problems/simplify-path/) | Medium | 栈 · 路径简化 | 选做 |
+
+> 工作迁移：341 对应 JSON/配置等嵌套结构的惰性展开；150/394 对应表达式与模板解析；71 对应路径规范化；739 对应“下一个更大值”的监控告警。
 
 ## 刷题顺序
 
@@ -36,4 +38,4 @@
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本模块的必会模板（需要时对照 `模板库说明.md` 里的 `Template_*.java`）默写一遍核心框架。

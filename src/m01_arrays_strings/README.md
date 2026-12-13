@@ -14,6 +14,21 @@
 
 一次遍历；读写指针；前缀和。
 
+```java
+// 一次遍历：边扫描边维护答案
+int best = 0, cur = 0;
+for (int x : nums) {
+    cur = ...; // 以当前元素结尾的状态
+    best = Math.max(best, cur);
+}
+
+// 读写指针：slow 写、fast 读，原地保留满足条件的元素
+int slow = 0;
+for (int fast = 0; fast < nums.length; fast++) {
+    if (keep(nums[fast])) nums[slow++] = nums[fast];
+}
+```
+
 前缀和骨架（区间和 O(1)）：
 
 ```java
@@ -30,12 +45,12 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 | 状态 | 题号 | 题目                                                                                                      | 难度 | 题型标签            | 要求 |
 |------|------|-----------------------------------------------------------------------------------------------------------|------|---------------------|------|
-| ☐   | 485  | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/)                               | Easy | 一次遍历 · 计数     | 必做 |
 | ☐   | 26   | [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) | Easy | 读写指针 · 原地删除 | 必做 |
 | ☐   | 283  | [Move Zeroes](https://leetcode.com/problems/move-zeroes/)                                                 | Easy | 读写指针 · 原地移动 | 必做 |
 | ☐   | 88   | [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/)                                   | Easy | 逆向双指针 · 合并   | 必做 |
+| ☐   | 121  | [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)         | Easy | 一次遍历 · 状态维护 | 必做 |
+| ☐   | 485  | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/)                               | Easy | 一次遍历 · 计数     | 选做 |
 | ☐   | 27   | [Remove Element](https://leetcode.com/problems/remove-element/)                                           | Easy | 读写指针 · 原地删除 | 选做 |
-| ☐   | 66   | [Plus One](https://leetcode.com/problems/plus-one/)                                                       | Easy | 进位 · 边界         | 选做 |
 
 > 状态：☐ 未做｜🟡 一刷（看提示）｜🟢 独立做出｜🔴 需重做。
 
@@ -45,12 +60,12 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 | 题号 | 一句话思路 | 不变量 | 时间 / 空间 | 同族 / 变种 |
 |------|------------|--------|-------------|-------------|
-| 485 | 遇 1 累加、遇 0 清零，随时记最大 | cur = 以当前元素结尾的连续 1 个数 | O(n) / O(1) | 1004、487、1446 |
 | 26 | 排序后重复值相邻，快指针找新值、慢指针写 | nums[0..slow] 已是去重前缀 | O(n) / O(1) | 80、27 |
 | 283 | 非零值换到前面，零自然被挤到后面 | [0, slow) 非零且相对顺序不变 | O(n) / O(1) | 27、1089 |
 | 88 | 从后往前三指针，先放最大值 | [write+1, m+n) 已排好且为最大的一段 | O(m+n) / O(1) | 21、977 |
+| 121 | 一次扫描维护历史最低价，算当天卖出利润 | minPrice 是 [0..i] 的最低买入价 | O(n) / O(1) | 122、123、309、714 |
+| 485 | 遇 1 累加、遇 0 清零，随时记最大 | cur = 以当前元素结尾的连续 1 个数 | O(n) / O(1) | 1004、487、1446 |
 | 27 | 只把不等于 val 的值写到前面 | [0, slow) 为保留元素 | O(n) / O(1) | 26、283、203 |
-| 66 | 末位加一，是 9 就置 0 继续进位；全 9 扩一位 | 当前位右侧的位都已完成进位处理 | O(n) / O(1)（全 9 时 O(n)） | 67、2、369、989 |
 
 ## 同一种 slow 的三种含义
 
@@ -64,10 +79,12 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 ## 过关自检
 
-- 合上文件，10 分钟内默写 26 / 27 / 283 的读写指针框架，并说清上表三种 slow 的差异。
+- 合上文件，10 分钟内默写 26 / 283 的读写指针框架，并能说清上表三种 slow 的差异（27 为选做，只做对照）。
 - 能解释 88 为什么必须从后往前：从前往后会覆盖 nums1 中尚未比较的有效元素。
-- 能说出 66 的空间复杂度何时是 O(n)：全 9 时需要新建长度 +1 的数组。
-- 每道题都能在 15 分钟内写出可运行代码，并讲清时间/空间复杂度及原因。
+- 能解释 121 为什么只需一次遍历：任意一天卖出的最大利润，只依赖此前的最低买入价；价格递减时返回 0。
+- 每道必做题都能在 15 分钟内写出可运行代码，并讲清时间/空间复杂度及原因。
+
+> 工作迁移：26/27/283 对应数据清洗与原地过滤（日志去重、无效字段剔除）；88 对应合并两个有序数据源；121 对应时间序列的最大收益/低点买入。
 
 ## 刷题顺序
 
@@ -75,4 +92,4 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 ## 复盘
 
-做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用相关模块目录里的 `Template_*.java`（索引见 `模板库说明.md`）默写一遍核心框架。
+做完一题，用根目录 `复盘模板.md` 写一张卡；本模块结束后，用本 README 的模板骨架（一次遍历 / 读写指针 / 前缀和）默写一遍核心框架。
