@@ -35,6 +35,7 @@ public class Q04_LeetCode_0121_Best_Time_to_Buy_and_Sell_Stock {
                 if (price < minPrice) {
                     minPrice = price;
                 } else {
+                    // 未刷新最低价：可以当天卖出，更新最大利润
                     best = Math.max(best, price - minPrice);
                 }
             }
