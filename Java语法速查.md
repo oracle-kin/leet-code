@@ -125,6 +125,22 @@ set.remove(x);
 set.addAll(list);                   // 也常用 set.size() 与 list 去重
 ```
 
+### computeIfAbsent（分组高频）
+
+```java
+// 语义：key 不存在(或值为 null)时，用 lambda 算出 value 放进 map 并返回；已存在则直接返回旧 value
+map.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+// 等价于：
+List<String> list = map.get(key);
+if (list == null) { list = new ArrayList<>(); map.put(key, list); }
+list.add(s);
+```
+
+- `k -> new ArrayList<>()` 是 `Function<K, V>`：`k` 就是传进来的 key（用不上也得占位），`<>` 由 Map 的值类型自动推断。
+- 末尾 `.add(s)` 是链式调用：`computeIfAbsent` 返回的就是那个 List，`add` 的 boolean 返回值丢弃即可。
+- 变体：`map.computeIfAbsent(k, x -> new HashSet<>()).add(x);`；计数用 `map.merge(k, 1, Integer::sum);`。
+- 坑：lambda 里不要改 map 本身；lambda 返回 null 时不会存入。
+
 > 非基本类型 key 一定用 `equals`/`hashCode` 而不是引用；数组不能直接当 key（要用 `Arrays.toString` 或 `List<Integer>`）。
 
 ## 栈 / 队列 / 堆
