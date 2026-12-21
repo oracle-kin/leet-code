@@ -28,9 +28,11 @@ public class Q01_LeetCode_0026_Remove_Duplicates_from_Sorted_Array {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int removeDuplicates(int[] nums) {
+            // 防御编程
             if (nums.length == 0) {
                 return 0;
             }
+            // 不同元素的下标位置
             int slow = 0; // nums[0..slow] 为已去重前缀
             for (int fast = 1; fast < nums.length; fast++) {
                 // 排序保证重复值相邻：与“最后一个保留值”不同才是新值

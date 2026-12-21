@@ -60,12 +60,12 @@ for (int i = 0; i < n; i++) pre[i + 1] = pre[i] + nums[i];
 
 | 状态 | 题号 | 题目                                                                                                      | 难度 | 题型标签            | 要求 |
 |------|------|-----------------------------------------------------------------------------------------------------------|------|---------------------|------|
-| ☐   | 26   | [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) | Easy | 读写指针 · 原地删除 | 必做 |
-| ☐   | 283  | [Move Zeroes](https://leetcode.com/problems/move-zeroes/)                                                 | Easy | 读写指针 · 原地移动 | 必做 |
-| ☐   | 88   | [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/)                                   | Easy | 逆向双指针 · 合并   | 必做 |
-| ☐   | 121  | [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)         | Easy | 一次遍历 · 状态维护 | 必做 |
-| ☐   | 485  | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/)                               | Easy | 一次遍历 · 计数     | 选做 |
-| ☐   | 27   | [Remove Element](https://leetcode.com/problems/remove-element/)                                           | Easy | 读写指针 · 原地删除 | 选做 |
+| 🟢   | 26   | [Remove Duplicates from Sorted Array](https://leetcode.com/problems/remove-duplicates-from-sorted-array/) | Easy | 读写指针 · 原地删除 | 必做 |
+| 🟢   | 283  | [Move Zeroes](https://leetcode.com/problems/move-zeroes/)                                                 | Easy | 读写指针 · 原地移动 | 必做 |
+| 🟢   | 88   | [Merge Sorted Array](https://leetcode.com/problems/merge-sorted-array/)                                   | Easy | 逆向双指针 · 合并   | 必做 |
+| 🟢   | 121  | [Best Time to Buy and Sell Stock](https://leetcode.com/problems/best-time-to-buy-and-sell-stock/)         | Easy | 一次遍历 · 状态维护 | 必做 |
+| 🟢   | 485  | [Max Consecutive Ones](https://leetcode.com/problems/max-consecutive-ones/)                               | Easy | 一次遍历 · 计数     | 选做 |
+| 🟢   | 27   | [Remove Element](https://leetcode.com/problems/remove-element/)                                           | Easy | 读写指针 · 原地删除 | 选做 |
 
 > 状态：☐ 未做｜🟡 一刷（看提示）｜🟢 独立做出｜🔴 需重做。
 
