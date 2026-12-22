@@ -30,12 +30,16 @@ public class Q06_LeetCode_0027_Remove_Element {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int removeElement(int[] nums, int val) {
-            int slow = 0; // nums[0..slow) 为保留元素
+            // 不等于val的元素索引
+            int slow = 0;
             for (int fast = 0; fast < nums.length; fast++) {
+                // 找不等于val的元素索引
                 if (nums[fast] != val) {
+                    // 保留这个元素，并移动到下一格
                     nums[slow++] = nums[fast];
                 }
             }
+            // 由于新移动的一个还未消费，slow就是当前数组的长度
             return slow;
         }
     }

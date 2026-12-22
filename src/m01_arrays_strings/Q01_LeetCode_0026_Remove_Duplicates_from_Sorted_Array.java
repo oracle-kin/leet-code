@@ -37,6 +37,7 @@ public class Q01_LeetCode_0026_Remove_Duplicates_from_Sorted_Array {
             for (int fast = 1; fast < nums.length; fast++) {
                 // 排序保证重复值相邻：与“最后一个保留值”不同才是新值
                 if (nums[fast] != nums[slow]) {
+                    // nums[slow]已经是一个不重复的元素，因此先向后移动1格，使用1格
                     slow++;
                     nums[slow] = nums[fast];
                 }

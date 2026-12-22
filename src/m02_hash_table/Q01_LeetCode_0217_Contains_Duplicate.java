@@ -26,7 +26,9 @@ public class Q01_LeetCode_0217_Contains_Duplicate {
         public boolean containsDuplicate(int[] nums) {
             Set<Integer> set = new HashSet<>();
             for (int x : nums) {
-                if (!set.add(x)) {   // 添加失败 = 已存在 = 有重复
+                // 添加失败 = 已存在 = 有重复
+                if (!set.add(x)) {
+                    // 题目要求检查是否有重复元素
                     return true;
                 }
             }

@@ -28,7 +28,9 @@ public class Q04_LeetCode_0121_Best_Time_to_Buy_and_Sell_Stock {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int maxProfit(int[] prices) {
+            // 保存全局最小值
             int minPrice = Integer.MAX_VALUE;
+            // 保存最终结果
             int best = 0;
             for (int price : prices) {
                 // 先更新历史最低价，再计算“今天卖出”的利润

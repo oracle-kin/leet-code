@@ -28,7 +28,9 @@ public class Q05_LeetCode_0485_Max_Consecutive_Ones {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int findMaxConsecutiveOnes(int[] nums) {
+            // 全局最长
             int best = 0;
+            // 当前最长
             int cur = 0;
             for (int x : nums) {
                 // 只有 1 能延长连续段；0 直接断掉

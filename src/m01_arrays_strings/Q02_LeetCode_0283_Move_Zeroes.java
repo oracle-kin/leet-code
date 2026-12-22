@@ -31,10 +31,11 @@ public class Q02_LeetCode_0283_Move_Zeroes {
             int slow = 0; // [0, slow) 已放好非零元素
             for (int fast = 0; fast < nums.length; fast++) {
                 if (nums[fast] != 0) {
-                    // 交换而不是覆盖：被换到 fast 位置的必然是被跳过的 0
+                    // nums[slow]不一定不是0，因此先交换成不是0的，再向后移动1格
                     int tmp = nums[slow];
                     nums[slow] = nums[fast];
                     nums[fast] = tmp;
+                    // 先发生交换，然后再向后移动1格
                     slow++;
                 }
             }

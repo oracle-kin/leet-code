@@ -33,11 +33,14 @@ public class Q03_LeetCode_0088_Merge_Sorted_Array {
             int i = m - 1;          // nums1 有效部分的末尾
             int j = n - 1;          // nums2 的末尾
             int write = m + n - 1;  // 写入位置，从后往前
+
+            // 从较短的数组开始，如果它使用完了，剩下的就都是有序的了
             while (j >= 0) {
-                // nums2 还有元素才需要比较；nums1 用尽后 j 依次回填
                 if (i >= 0 && nums1[i] > nums2[j]) {
+                    // 消耗1个nums1数组元素
                     nums1[write--] = nums1[i--];
                 } else {
+                    // 消耗1个nums2数组元素
                     nums1[write--] = nums2[j--];
                 }
             }
