@@ -81,31 +81,16 @@ public class Q04_LeetCode_0049_Group_Anagrams {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<List<String>> groupAnagrams(String[] strs) {
-            // 分组 key -> 该组所有单词；LinkedHashMap 不是必需，用 HashMap 即可
-            Map<String, List<String>> groups = new HashMap<>();
-
-            for (String s : strs) {
-                // 计数数组序列化成 key：字符种类与次数相同 <=> key 相同
-                int[] count = new int[26];
-                for (char c : s.toCharArray()) {
-                    count[c - 'a']++;
-                }
-                String key = Arrays.toString(count);
-
-                // computeIfAbsent：key 首次出现时创建新组，之后直接追加
-                groups.computeIfAbsent(key, k -> new ArrayList<>()).add(s);
+            Map<String, List<String>> map = new HashMap<>();
+            for (String x : strs) {
+                // 构造key
+                char[] content = x.toCharArray();
+                Arrays.sort(content);
+                String key = new String(content);
+                // 保存x
+                map.computeIfAbsent(key, k -> new ArrayList<>()).add(x);
             }
-
-            // values() 就是分组结果；组间顺序无关，无需额外排序
-            return new ArrayList<>(groups.values());
+            return new ArrayList<>(map.values());
         }
-
-        // 方案二（更容易想到）：排序后的字符串作为 key，时间 O(n · k log k)
-        // String key = sortString(s);
-        // private static String sortString(String s) {
-        //     char[] chars = s.toCharArray();
-        //     Arrays.sort(chars);
-        //     return new String(chars);
-        // }
     }
 }
