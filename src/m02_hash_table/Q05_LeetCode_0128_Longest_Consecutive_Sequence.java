@@ -36,33 +36,6 @@ import java.util.Set;
 
 public class Q05_LeetCode_0128_Longest_Consecutive_Sequence {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.longestConsecutive(new int[]{100, 4, 200, 1, 3, 2}), 4, "[100,4,200,1,3,2]");
-        check(solution.longestConsecutive(new int[]{0, 3, 7, 2, 5, 8, 4, 6, 0, 1}), 9,
-                "[0,3,7,2,5,8,4,6,0,1]");
-
-        // 边界
-        check(solution.longestConsecutive(new int[]{}), 0, "空数组");
-        check(solution.longestConsecutive(new int[]{5}), 1, "单个元素");
-        check(solution.longestConsecutive(new int[]{1, 2, 0, 1}), 3, "含重复元素");
-        check(solution.longestConsecutive(new int[]{1, 1, 1, 1}), 1, "全部重复");
-        check(solution.longestConsecutive(new int[]{-1, -2, -3, 0}), 4, "含负数与 0");
-        check(solution.longestConsecutive(new int[]{-5, -4, -3}), 3, "全负数");
-        check(solution.longestConsecutive(new int[]{2, 4, 6, 8}), 1, "全部不连续");
-        check(solution.longestConsecutive(new int[]{Integer.MAX_VALUE, Integer.MIN_VALUE}), 1,
-                "int 极值不相邻");
-        check(solution.longestConsecutive(new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE}), 2,
-                "int 上边界连续");
-    }
-
-    private static void check(int actual, int expected, String label) {
-        System.out.printf("%-24s actual=%-3d expected=%-3d %s%n",
-                label, actual, expected, actual == expected ? "PASS" : "FAIL");
-    }
-
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int longestConsecutive(int[] nums) {
@@ -94,4 +67,32 @@ public class Q05_LeetCode_0128_Longest_Consecutive_Sequence {
             return best;
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.longestConsecutive(new int[]{100, 4, 200, 1, 3, 2}), 4, "[100,4,200,1,3,2]");
+        check(solution.longestConsecutive(new int[]{0, 3, 7, 2, 5, 8, 4, 6, 0, 1}), 9,
+                "[0,3,7,2,5,8,4,6,0,1]");
+
+        // 边界
+        check(solution.longestConsecutive(new int[]{}), 0, "空数组");
+        check(solution.longestConsecutive(new int[]{5}), 1, "单个元素");
+        check(solution.longestConsecutive(new int[]{1, 2, 0, 1}), 3, "含重复元素");
+        check(solution.longestConsecutive(new int[]{1, 1, 1, 1}), 1, "全部重复");
+        check(solution.longestConsecutive(new int[]{-1, -2, -3, 0}), 4, "含负数与 0");
+        check(solution.longestConsecutive(new int[]{-5, -4, -3}), 3, "全负数");
+        check(solution.longestConsecutive(new int[]{2, 4, 6, 8}), 1, "全部不连续");
+        check(solution.longestConsecutive(new int[]{Integer.MAX_VALUE, Integer.MIN_VALUE}), 1,
+                "int 极值不相邻");
+        check(solution.longestConsecutive(new int[]{Integer.MAX_VALUE - 1, Integer.MAX_VALUE}), 2,
+                "int 上边界连续");
+    }
+
+    private static void check(int actual, int expected, String label) {
+        System.out.printf("%-24s actual=%-3d expected=%-3d %s%n",
+                label, actual, expected, actual == expected ? "PASS" : "FAIL");
+    }
+
 }

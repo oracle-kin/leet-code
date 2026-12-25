@@ -30,27 +30,6 @@ package m03_two_pointers;
 
 public class Q04_LeetCode_0011_Container_With_Most_Water {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.maxArea(new int[] {1, 8, 6, 2, 5, 4, 8, 3, 7}), 49, "题面示例 1");
-        check(solution.maxArea(new int[] {1, 1}), 1, "题面示例 2");
-
-        // 边界
-        check(solution.maxArea(new int[] {0, 0}), 0, "全为 0");
-        check(solution.maxArea(new int[] {0, 5}), 0, "一边为 0");
-        check(solution.maxArea(new int[] {4, 3, 2, 1, 4}), 16, "对称两端最高");
-        check(solution.maxArea(new int[] {1, 2, 1}), 2, "中间高两端低");
-        check(solution.maxArea(new int[] {2, 2, 2, 2}), 6, "全部相等");
-        check(solution.maxArea(new int[] {1, 100, 100, 1}), 100, "相邻两根高柱");
-    }
-
-    private static void check(int actual, int expected, String label) {
-        System.out.printf("%-24s actual=%-5d expected=%-5d %s%n",
-                label, actual, expected, actual == expected ? "PASS" : "FAIL");
-    }
-
     static class Solution {
 
         // 优化：对撞指针 + 移动短板，O(n) / O(1)
@@ -74,4 +53,26 @@ public class Q04_LeetCode_0011_Container_With_Most_Water {
             return max;
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.maxArea(new int[] {1, 8, 6, 2, 5, 4, 8, 3, 7}), 49, "题面示例 1");
+        check(solution.maxArea(new int[] {1, 1}), 1, "题面示例 2");
+
+        // 边界
+        check(solution.maxArea(new int[] {0, 0}), 0, "全为 0");
+        check(solution.maxArea(new int[] {0, 5}), 0, "一边为 0");
+        check(solution.maxArea(new int[] {4, 3, 2, 1, 4}), 16, "对称两端最高");
+        check(solution.maxArea(new int[] {1, 2, 1}), 2, "中间高两端低");
+        check(solution.maxArea(new int[] {2, 2, 2, 2}), 6, "全部相等");
+        check(solution.maxArea(new int[] {1, 100, 100, 1}), 100, "相邻两根高柱");
+    }
+
+    private static void check(int actual, int expected, String label) {
+        System.out.printf("%-24s actual=%-5d expected=%-5d %s%n",
+                label, actual, expected, actual == expected ? "PASS" : "FAIL");
+    }
+
 }

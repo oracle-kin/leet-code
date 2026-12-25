@@ -28,6 +28,22 @@ import java.util.*;
 
 public class Q04_LeetCode_0049_Group_Anagrams {
 
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public List<List<String>> groupAnagrams(String[] strs) {
+            Map<String, List<String>> map = new HashMap<>();
+            for (String x : strs) {
+                // 构造key
+                char[] content = x.toCharArray();
+                Arrays.sort(content);
+                String key = new String(content);
+                // 保存x
+                map.computeIfAbsent(key, k -> new ArrayList<>()).add(x);
+            }
+            return new ArrayList<>(map.values());
+        }
+    }
+
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -78,19 +94,4 @@ public class Q04_LeetCode_0049_Group_Anagrams {
         return result;
     }
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public List<List<String>> groupAnagrams(String[] strs) {
-            Map<String, List<String>> map = new HashMap<>();
-            for (String x : strs) {
-                // 构造key
-                char[] content = x.toCharArray();
-                Arrays.sort(content);
-                String key = new String(content);
-                // 保存x
-                map.computeIfAbsent(key, k -> new ArrayList<>()).add(x);
-            }
-            return new ArrayList<>(map.values());
-        }
-    }
 }

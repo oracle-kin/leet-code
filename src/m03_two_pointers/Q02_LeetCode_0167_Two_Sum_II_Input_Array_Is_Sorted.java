@@ -32,27 +32,6 @@ import java.util.Arrays;
 
 public class Q02_LeetCode_0167_Two_Sum_II_Input_Array_Is_Sorted {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.twoSum(new int[] {2, 7, 11, 15}, 9), new int[] {1, 2}, "题面示例 1");
-        check(solution.twoSum(new int[] {2, 3, 4}, 6), new int[] {1, 3}, "题面示例 2");
-        check(solution.twoSum(new int[] {-1, 0}, -1), new int[] {1, 2}, "题面示例 3");
-
-        // 边界
-        check(solution.twoSum(new int[] {0, 0, 3, 4}, 0), new int[] {1, 2}, "含两个 0");
-        check(solution.twoSum(new int[] {1, 2, 3, 4, 4, 9, 56, 90}, 8), new int[] {4, 5}, "重复元素相邻");
-        check(solution.twoSum(new int[] {-5, -3, -1, 2, 4}, 1), new int[] {2, 5}, "含负数");
-        check(solution.twoSum(new int[] {1, 2}, 3), new int[] {1, 2}, "最小长度 2");
-    }
-
-    private static void check(int[] actual, int[] expected, String label) {
-        boolean pass = Arrays.equals(actual, expected);
-        System.out.printf("%-20s actual=%-10s expected=%-10s %s%n",
-                label, Arrays.toString(actual), Arrays.toString(expected), pass ? "PASS" : "FAIL");
-    }
-
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int[] twoSum(int[] numbers, int target) {
@@ -78,4 +57,26 @@ public class Q02_LeetCode_0167_Two_Sum_II_Input_Array_Is_Sorted {
             return new int[] { -1, -1 };
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.twoSum(new int[] {2, 7, 11, 15}, 9), new int[] {1, 2}, "题面示例 1");
+        check(solution.twoSum(new int[] {2, 3, 4}, 6), new int[] {1, 3}, "题面示例 2");
+        check(solution.twoSum(new int[] {-1, 0}, -1), new int[] {1, 2}, "题面示例 3");
+
+        // 边界
+        check(solution.twoSum(new int[] {0, 0, 3, 4}, 0), new int[] {1, 2}, "含两个 0");
+        check(solution.twoSum(new int[] {1, 2, 3, 4, 4, 9, 56, 90}, 8), new int[] {4, 5}, "重复元素相邻");
+        check(solution.twoSum(new int[] {-5, -3, -1, 2, 4}, 1), new int[] {2, 5}, "含负数");
+        check(solution.twoSum(new int[] {1, 2}, 3), new int[] {1, 2}, "最小长度 2");
+    }
+
+    private static void check(int[] actual, int[] expected, String label) {
+        boolean pass = Arrays.equals(actual, expected);
+        System.out.printf("%-20s actual=%-10s expected=%-10s %s%n",
+                label, Arrays.toString(actual), Arrays.toString(expected), pass ? "PASS" : "FAIL");
+    }
+
 }

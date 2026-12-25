@@ -29,6 +29,21 @@ package m03_two_pointers;
 
 public class Q07_LeetCode_0392_Is_Subsequence {
 
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        // 同向双指针：j 扫描 t 只前进不回退，匹配时推进 i
+        public boolean isSubsequence(String s, String t) {
+            int i = 0, j = 0;
+            while (i < s.length() && j < t.length()) {
+                if (s.charAt(i) == t.charAt(j)) {
+                    i++; // s 的当前字符匹配成功，推进 i
+                }
+                j++;     // t 的每个字符都只扫描一次
+            }
+            return i == s.length(); // s 全部匹配完才算子序列
+        }
+    }
+
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -52,18 +67,4 @@ public class Q07_LeetCode_0392_Is_Subsequence {
                 label, actual, expected, actual == expected ? "PASS" : "FAIL");
     }
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        // 同向双指针：j 扫描 t 只前进不回退，匹配时推进 i
-        public boolean isSubsequence(String s, String t) {
-            int i = 0, j = 0;
-            while (i < s.length() && j < t.length()) {
-                if (s.charAt(i) == t.charAt(j)) {
-                    i++; // s 的当前字符匹配成功，推进 i
-                }
-                j++;     // t 的每个字符都只扫描一次
-            }
-            return i == s.length(); // s 全部匹配完才算子序列
-        }
-    }
 }

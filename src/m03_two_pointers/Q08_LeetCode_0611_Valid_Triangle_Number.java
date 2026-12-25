@@ -38,31 +38,6 @@ import java.util.Arrays;
 
 public class Q08_LeetCode_0611_Valid_Triangle_Number {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution, new int[] {2, 2, 3, 4}, 3, "题面示例 1");
-        check(solution, new int[] {4, 2, 3, 4}, 4, "题面示例 2");
-
-        // 边界
-        check(solution, new int[] {}, 0, "空数组");
-        check(solution, new int[] {1}, 0, "单元素");
-        check(solution, new int[] {1, 2}, 0, "两个元素");
-        check(solution, new int[] {0, 0, 0}, 0, "全 0");
-        check(solution, new int[] {1, 1, 2}, 0, "退化三角形");
-        check(solution, new int[] {0, 0, 1, 1}, 0, "含 0 无有效");
-        check(solution, new int[] {1, 1, 1}, 1, "全等三角形");
-        check(solution, new int[] {2, 2, 2, 2}, 4, "重复值全合法");
-        check(solution, new int[] {1000, 1000, 1000}, 1, "最大值");
-    }
-
-    private static void check(Solution solution, int[] input, int expected, String label) {
-        int actual = solution.triangleNumber(input.clone());
-        System.out.printf("%-20s actual=%-6d expected=%-6d %s%n",
-                label, actual, expected, actual == expected ? "PASS" : "FAIL");
-    }
-
     static class Solution {
         // 排序 + 固定最大边 + 对撞双指针，O(n²) / O(1)
         public int triangleNumber(int[] nums) {
@@ -91,4 +66,30 @@ public class Q08_LeetCode_0611_Valid_Triangle_Number {
             return counter;
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution, new int[] {2, 2, 3, 4}, 3, "题面示例 1");
+        check(solution, new int[] {4, 2, 3, 4}, 4, "题面示例 2");
+
+        // 边界
+        check(solution, new int[] {}, 0, "空数组");
+        check(solution, new int[] {1}, 0, "单元素");
+        check(solution, new int[] {1, 2}, 0, "两个元素");
+        check(solution, new int[] {0, 0, 0}, 0, "全 0");
+        check(solution, new int[] {1, 1, 2}, 0, "退化三角形");
+        check(solution, new int[] {0, 0, 1, 1}, 0, "含 0 无有效");
+        check(solution, new int[] {1, 1, 1}, 1, "全等三角形");
+        check(solution, new int[] {2, 2, 2, 2}, 4, "重复值全合法");
+        check(solution, new int[] {1000, 1000, 1000}, 1, "最大值");
+    }
+
+    private static void check(Solution solution, int[] input, int expected, String label) {
+        int actual = solution.triangleNumber(input.clone());
+        System.out.printf("%-20s actual=%-6d expected=%-6d %s%n",
+                label, actual, expected, actual == expected ? "PASS" : "FAIL");
+    }
+
 }

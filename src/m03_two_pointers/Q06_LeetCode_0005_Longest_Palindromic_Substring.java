@@ -32,29 +32,6 @@ package m03_two_pointers;
 
 public class Q06_LeetCode_0005_Longest_Palindromic_Substring {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.longestPalindrome("babad"), "aba", "题面示例 1");
-        check(solution.longestPalindrome("cbbd"), "bb", "题面示例 2");
-
-        // 边界
-        check(solution.longestPalindrome("a"), "a", "单字符");
-        check(solution.longestPalindrome("ac"), "c", "无回文取单字符");
-        check(solution.longestPalindrome("abb"), "bb", "末尾偶数回文");
-        check(solution.longestPalindrome("abba"), "abba", "整串偶数回文");
-        check(solution.longestPalindrome("racecar"), "racecar", "整串奇数回文");
-        check(solution.longestPalindrome("aaaa"), "aaaa", "全相同字符");
-        check(solution.longestPalindrome("abacdfgdcaba"), "aba", "多个同长回文");
-        check(solution.longestPalindrome("abcda"), "a", "全不重复");
-    }
-
-    private static void check(String actual, String expected, String label) {
-        System.out.printf("%-24s actual=%-10s expected=%-10s %s%n",
-                label, actual, expected, actual.equals(expected) ? "PASS" : "FAIL");
-    }
-
     static class Solution {
         public String longestPalindrome(String s) {
             if (s == null || s.length() == 1) {
@@ -92,4 +69,28 @@ public class Q06_LeetCode_0005_Longest_Palindromic_Substring {
             return best;
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.longestPalindrome("babad"), "aba", "题面示例 1");
+        check(solution.longestPalindrome("cbbd"), "bb", "题面示例 2");
+
+        // 边界
+        check(solution.longestPalindrome("a"), "a", "单字符");
+        check(solution.longestPalindrome("ac"), "c", "无回文取单字符");
+        check(solution.longestPalindrome("abb"), "bb", "末尾偶数回文");
+        check(solution.longestPalindrome("abba"), "abba", "整串偶数回文");
+        check(solution.longestPalindrome("racecar"), "racecar", "整串奇数回文");
+        check(solution.longestPalindrome("aaaa"), "aaaa", "全相同字符");
+        check(solution.longestPalindrome("abacdfgdcaba"), "aba", "多个同长回文");
+        check(solution.longestPalindrome("abcda"), "a", "全不重复");
+    }
+
+    private static void check(String actual, String expected, String label) {
+        System.out.printf("%-24s actual=%-10s expected=%-10s %s%n",
+                label, actual, expected, actual.equals(expected) ? "PASS" : "FAIL");
+    }
+
 }

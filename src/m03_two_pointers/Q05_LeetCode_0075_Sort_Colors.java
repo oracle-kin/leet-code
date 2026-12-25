@@ -38,34 +38,6 @@ import java.util.Arrays;
 
 public class Q05_LeetCode_0075_Sort_Colors {
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution, new int[] {2, 0, 2, 1, 1, 0}, new int[] {0, 0, 1, 1, 2, 2}, "题面示例 1");
-        check(solution, new int[] {2, 0, 1}, new int[] {0, 1, 2}, "题面示例 2");
-
-        // 边界
-        check(solution, new int[] {0}, new int[] {0}, "单元素 0");
-        check(solution, new int[] {1}, new int[] {1}, "单元素 1");
-        check(solution, new int[] {2}, new int[] {2}, "单元素 2");
-        check(solution, new int[] {}, new int[] {}, "空数组");
-        check(solution, new int[] {2, 2, 2}, new int[] {2, 2, 2}, "全 2");
-        check(solution, new int[] {1, 1, 1}, new int[] {1, 1, 1}, "全 1");
-        check(solution, new int[] {0, 0, 0}, new int[] {0, 0, 0}, "全 0");
-        check(solution, new int[] {2, 1, 0}, new int[] {0, 1, 2}, "逆序");
-        check(solution, new int[] {1, 0}, new int[] {0, 1}, "两个元素");
-        check(solution, new int[] {2, 1, 0, 2, 1, 0}, new int[] {0, 0, 1, 1, 2, 2}, "重复多色");
-    }
-
-    private static void check(Solution solution, int[] input, int[] expected, String label) {
-        int[] actual = input.clone();
-        solution.sortColors(actual);
-        System.out.printf("%-20s actual=%-20s expected=%-20s %s%n",
-                label, Arrays.toString(actual), Arrays.toString(expected),
-                Arrays.equals(actual, expected) ? "PASS" : "FAIL");
-    }
-
     static class Solution {
         // 一趟写法：荷兰国旗三指针，O(n) / O(1)
         public void sortColors(int[] nums) {
@@ -95,4 +67,33 @@ public class Q05_LeetCode_0075_Sort_Colors {
             nums[j] = temp;
         }
     }
+
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution, new int[] {2, 0, 2, 1, 1, 0}, new int[] {0, 0, 1, 1, 2, 2}, "题面示例 1");
+        check(solution, new int[] {2, 0, 1}, new int[] {0, 1, 2}, "题面示例 2");
+
+        // 边界
+        check(solution, new int[] {0}, new int[] {0}, "单元素 0");
+        check(solution, new int[] {1}, new int[] {1}, "单元素 1");
+        check(solution, new int[] {2}, new int[] {2}, "单元素 2");
+        check(solution, new int[] {}, new int[] {}, "空数组");
+        check(solution, new int[] {2, 2, 2}, new int[] {2, 2, 2}, "全 2");
+        check(solution, new int[] {1, 1, 1}, new int[] {1, 1, 1}, "全 1");
+        check(solution, new int[] {0, 0, 0}, new int[] {0, 0, 0}, "全 0");
+        check(solution, new int[] {2, 1, 0}, new int[] {0, 1, 2}, "逆序");
+        check(solution, new int[] {1, 0}, new int[] {0, 1}, "两个元素");
+        check(solution, new int[] {2, 1, 0, 2, 1, 0}, new int[] {0, 0, 1, 1, 2, 2}, "重复多色");
+    }
+
+    private static void check(Solution solution, int[] input, int[] expected, String label) {
+        int[] actual = input.clone();
+        solution.sortColors(actual);
+        System.out.printf("%-20s actual=%-20s expected=%-20s %s%n",
+                label, Arrays.toString(actual), Arrays.toString(expected),
+                Arrays.equals(actual, expected) ? "PASS" : "FAIL");
+    }
+
 }

@@ -37,6 +37,30 @@ import java.util.Map;
 
 public class Q06_LeetCode_0560_Subarray_Sum_Equals_K {
 
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public int subarraySum(int[] nums, int k) {
+            // 前缀和 -> 出现次数（注意是次数，不是是否存在）
+            Map<Integer, Integer> prefixCount = new HashMap<>();
+            // 空前缀：sum == k 的子数组会命中它
+            prefixCount.put(0, 1);
+
+            int sum = 0;
+            int count = 0;
+            for (int x : nums) {
+                sum += x;
+
+                // 结束于当前位置、和为 k 的子数组数 = 此前出现过 sum - k 的次数。
+                // 先查：此时 map 里只有 j < 当前下标的前缀，不会把自己算进去。
+                count += prefixCount.getOrDefault(sum - k, 0);
+
+                // 后存：把当前前缀和加入频次表，供后面的位置使用。
+                prefixCount.merge(sum, 1, Integer::sum);
+            }
+            return count;
+        }
+    }
+
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -63,27 +87,4 @@ public class Q06_LeetCode_0560_Subarray_Sum_Equals_K {
                 label, actual, expected, actual == expected ? "PASS" : "FAIL");
     }
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public int subarraySum(int[] nums, int k) {
-            // 前缀和 -> 出现次数（注意是次数，不是是否存在）
-            Map<Integer, Integer> prefixCount = new HashMap<>();
-            // 空前缀：sum == k 的子数组会命中它
-            prefixCount.put(0, 1);
-
-            int sum = 0;
-            int count = 0;
-            for (int x : nums) {
-                sum += x;
-
-                // 结束于当前位置、和为 k 的子数组数 = 此前出现过 sum - k 的次数。
-                // 先查：此时 map 里只有 j < 当前下标的前缀，不会把自己算进去。
-                count += prefixCount.getOrDefault(sum - k, 0);
-
-                // 后存：把当前前缀和加入频次表，供后面的位置使用。
-                prefixCount.merge(sum, 1, Integer::sum);
-            }
-            return count;
-        }
-    }
 }

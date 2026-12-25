@@ -30,6 +30,29 @@ import java.util.Map;
 
 public class Q03_LeetCode_0001_Two_Sum {
 
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public int[] twoSum(int[] nums, int target) {
+            // 值 -> 下标
+            Map<Integer, Integer> seen = new HashMap<>();
+
+            for (int i = 0; i < nums.length; i++) {
+                int need = target - nums[i];
+
+                // 先查：补数在之前出现过，说明找到了答案
+                if (seen.containsKey(need)) {
+                    return new int[]{seen.get(need), i};
+                }
+
+                // 后存：保留当前元素下标，供后续元素查找
+                seen.put(nums[i], i);
+            }
+
+            // 题目保证有解；这里仅为编译
+            return new int[]{-1, -1};
+        }
+    }
+
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -57,26 +80,4 @@ public class Q03_LeetCode_0001_Two_Sum {
                 label, Arrays.toString(actual), Arrays.toString(expected), pass ? "PASS" : "FAIL");
     }
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public int[] twoSum(int[] nums, int target) {
-            // 值 -> 下标
-            Map<Integer, Integer> seen = new HashMap<>();
-
-            for (int i = 0; i < nums.length; i++) {
-                int need = target - nums[i];
-
-                // 先查：补数在之前出现过，说明找到了答案
-                if (seen.containsKey(need)) {
-                    return new int[]{seen.get(need), i};
-                }
-
-                // 后存：保留当前元素下标，供后续元素查找
-                seen.put(nums[i], i);
-            }
-
-            // 题目保证有解；这里仅为编译
-            return new int[]{-1, -1};
-        }
-    }
 }
