@@ -57,14 +57,14 @@ for (int x : nums) {
 
 ## 题目清单
 
-| 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |
-|---|---|---|---|---|---|
-| 🟢 | 217 | [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/) | Easy | HashSet · 存在性 | 必做 |
-| 🟢 | 242 | [Valid Anagram](https://leetcode.com/problems/valid-anagram/) | Easy | 计数 · 字符频率 | 必做 |
-| 🟢 | 1 | [Two Sum](https://leetcode.com/problems/two-sum/) | Easy | HashMap · 补数 | 必做 |
-| ☐ | 49 | [Group Anagrams](https://leetcode.com/problems/group-anagrams/) | Medium | HashMap · 分组 key | 必做 |
-| ☐ | 128 | [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) | Medium | HashSet · 连续序列 | 必做 |
-| ☐ | 560 | [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/) | Medium | 前缀和 + HashMap | 必做 |
+| 状态 | 题号 | 题目                                                                                        | 难度   | 题型标签           | 要求 |
+|------|------|---------------------------------------------------------------------------------------------|--------|--------------------|------|
+| 🟢   | 217  | [Contains Duplicate](https://leetcode.com/problems/contains-duplicate/)                     | Easy   | HashSet · 存在性   | 必做 |
+| 🟢   | 242  | [Valid Anagram](https://leetcode.com/problems/valid-anagram/)                               | Easy   | 计数 · 字符频率    | 必做 |
+| 🟢   | 1    | [Two Sum](https://leetcode.com/problems/two-sum/)                                           | Easy   | HashMap · 补数     | 必做 |
+| 🟡   | 49   | [Group Anagrams](https://leetcode.com/problems/group-anagrams/)                             | Medium | HashMap · 分组 key | 必做 |
+| 🟢   | 128  | [Longest Consecutive Sequence](https://leetcode.com/problems/longest-consecutive-sequence/) | Medium | HashSet · 连续序列 | 必做 |
+| 🟢   | 560  | [Subarray Sum Equals K](https://leetcode.com/problems/subarray-sum-equals-k/)               | Medium | 前缀和 + HashMap   | 必做 |
 
 ## 刷题顺序
 

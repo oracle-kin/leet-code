@@ -34,15 +34,18 @@
 
 ## 题目清单
 
-| 状态 | 题号 | 题目 | 难度 | 题型标签 | 要求 |
-|---|---|---|---|---|---|
-| ☐ | 125 | [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/) | Easy | 对撞指针 · 跳过非字母 | 必做 |
-| ☐ | 167 | [Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/) | Medium | 有序 · 对撞 | 必做 |
-| ☐ | 15 | [3Sum](https://leetcode.com/problems/3sum/) | Medium | 排序 + 固定 + 对撞 · 去重 | 必做 |
-| ☐ | 11 | [Container With Most Water](https://leetcode.com/problems/container-with-most-water/) | Medium | 对撞 · 移动短板 | 必做 |
-| ☐ | 75 | [Sort Colors](https://leetcode.com/problems/sort-colors/) | Medium | 三指针 · 荷兰国旗 | 必做 |
-| ☐ | 5 | [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/) | Medium | 中心扩展 · 回文 | 必做 |
-| ☐ | 392 | [Is Subsequence](https://leetcode.com/problems/is-subsequence/) | Easy | 同向双指针 · 子序列 | 选做 |
+| 状态 | 题号 | 题目                                                                                                  | 难度   | 题型标签                  | 要求 |
+|------|------|-------------------------------------------------------------------------------------------------------|--------|---------------------------|------|
+| 🟢   | 125  | [Valid Palindrome](https://leetcode.com/problems/valid-palindrome/)                                   | Easy   | 对撞指针 · 跳过非字母     | 必做 |
+| 🟢   | 167  | [Two Sum II - Input Array Is Sorted](https://leetcode.com/problems/two-sum-ii-input-array-is-sorted/) | Medium | 有序 · 对撞               | 必做 |
+| 🟡   | 15   | [3Sum](https://leetcode.com/problems/3sum/)                                                           | Medium | 排序 + 固定 + 对撞 · 去重 | 必做 |
+| 🟡   | 11   | [Container With Most Water](https://leetcode.com/problems/container-with-most-water/)                 | Medium | 对撞 · 移动短板           | 必做 |
+| 🟢   | 75   | [Sort Colors](https://leetcode.com/problems/sort-colors/)                                             | Medium | 三指针 · 荷兰国旗         | 必做 |
+| 🟡   | 5    | [Longest Palindromic Substring](https://leetcode.com/problems/longest-palindromic-substring/)         | Medium | 中心扩展 · 回文           | 必做 |
+| 🟢   | 392  | [Is Subsequence](https://leetcode.com/problems/is-subsequence/)                                       | Easy   | 同向双指针 · 子序列       | 选做 |
+
+> 附加练习（不占 150 名额）：[611. Valid Triangle Number](https://leetcode.com/problems/valid-triangle-number/)
+> （Medium｜排序 + 固定最大边 + 对撞 · 计数），文件 `Q08_LeetCode_0611_Valid_Triangle_Number.java`；首刷 2026-12-25 · L1。
 
 ## 刷题顺序
 
