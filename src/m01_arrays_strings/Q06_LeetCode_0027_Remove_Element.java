@@ -23,7 +23,7 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q06_LeetCode_0027_Remove_Element {
 

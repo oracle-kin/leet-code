@@ -1,7 +1,5 @@
 package m04_sliding_window;
 
-import java.util.*;
-
 public class Template_SlidingWindow {
 
     // 变长窗口：最长满足条件的子串

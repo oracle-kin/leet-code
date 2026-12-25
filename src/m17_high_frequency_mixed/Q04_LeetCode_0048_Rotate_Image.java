@@ -7,32 +7,96 @@
  * 题型标签：矩阵 · 旋转
  * ============================================================
  *
- * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 做题前先写 3 行：
+ * 1) 暴力：复制原矩阵，按 new[j][n-1-i] = old[i][j] 写入 → O(n²) / O(n²) 额外空间。
+ * 2) 优化：顺时针旋转 90° = 先沿主对角线转置，再翻转每一行（左右镜像）；原地交换。
+ * 3) 复杂度：时间 O(n²) / 空间 O(1)。
+ *
+ * 不变量：转置后 a[i][j] = 原 a[j][i]；每行反转后 a[i][j] = 转置前 a[i][n-1-j] = 原 a[n-1-j][i]，
+ *        正是顺时针旋转 90° 的目标位置。
+ * 坑：转置只遍历上三角 j > i，否则会交换两次等于没转；n=1 无需操作。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m17_high_frequency_mixed;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q04_LeetCode_0048_Rotate_Image {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public void rotate(int[][] matrix) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            int n = matrix.length;
+            // 1. 沿主对角线转置：只交换上三角，避免换回原样
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    int tmp = matrix[i][j];
+                    matrix[i][j] = matrix[j][i];
+                    matrix[j][i] = tmp;
+                }
+            }
+            // 2. 每一行左右翻转
+            for (int i = 0; i < n; i++) {
+                for (int l = 0, r = n - 1; l < r; l++, r--) {
+                    int tmp = matrix[i][l];
+                    matrix[i][l] = matrix[i][r];
+                    matrix[i][r] = tmp;
+                }
+            }
         }
     }
 
+    private static int passed = 0;
+    private static int failed = 0;
+
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution solution = new Solution();
+
+        // 题面示例
+        int[][] m1 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        solution.rotate(m1);
+        check(m1, new int[][]{{7, 4, 1}, {8, 5, 2}, {9, 6, 3}}, "示例 3x3");
+
+        int[][] m2 = {{5, 1, 9, 11}, {2, 4, 8, 10}, {13, 3, 6, 7}, {15, 14, 12, 16}};
+        solution.rotate(m2);
+        check(m2, new int[][]{{15, 13, 2, 5}, {14, 3, 4, 1}, {12, 6, 8, 9}, {16, 7, 10, 11}},
+                "示例 4x4");
+
+        // 边界：1x1、2x2、负数
+        int[][] m3 = {{1}};
+        solution.rotate(m3);
+        check(m3, new int[][]{{1}}, "1x1 不变");
+
+        int[][] m4 = {{1, 2}, {3, 4}};
+        solution.rotate(m4);
+        check(m4, new int[][]{{3, 1}, {4, 2}}, "2x2");
+
+        int[][] m5 = {{-1, -2}, {-3, -4}};
+        solution.rotate(m5);
+        check(m5, new int[][]{{-3, -1}, {-4, -2}}, "2x2 负数");
+
+        int[][] m6 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        solution.rotate(m6);
+        solution.rotate(m6);
+        solution.rotate(m6);
+        solution.rotate(m6);
+        check(m6, new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "旋转 4 次还原");
+
+        summary();
+    }
+
+    private static void check(int[][] actual, int[][] expected, String label) {
+        boolean ok = Arrays.deepEquals(actual, expected);
+        if (ok) passed++; else failed++;
+        System.out.printf("%-24s %s%n%s%n", label, ok ? "PASS" : "FAIL",
+                ok ? "" : "  actual  =" + Arrays.deepToString(actual)
+                        + "\n  expected=" + Arrays.deepToString(expected));
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)"
+                : "FAILURES: " + failed + " failed / " + (passed + failed) + " cases");
     }
 }

@@ -8,16 +8,18 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：用层序带 null 标记序列化；反序列化按层重建队列；时间 O(n) / 空间 O(n)。
+ * 2) 优化：前序遍历（根-左-右），空节点写 "#"，节点间用逗号分隔；反序列化按同样顺序
+ *    递归消费 token（用下标数组作为指针），第一个 token 决定根，之后依次还原左右子树。
+ * 3) 复杂度：时间 O(n) / 空间 O(n)（StringBuilder、token 数组与递归栈）
+ *
+ * 不变量：前序序列中每个非空节点后紧跟其左子树序列、再紧跟其右子树序列；
+ * 遇到 "#" 即表示对应子树为空。n 个节点对应 2n+1 个 token。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m18_classic_hard;
-
-import java.util.*;
 
 public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
 
@@ -37,18 +39,98 @@ public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
     static class Codec {
         // Encodes a tree to a single string.
         public String serialize(TreeNode root) {
-            throw new UnsupportedOperationException("TODO");
+            StringBuilder sb = new StringBuilder();
+            preorder(root, sb);
+            return sb.toString();
+        }
+
+        private void preorder(TreeNode node, StringBuilder sb) {
+            if (node == null) {
+                sb.append("#,");
+                return;
+            }
+            sb.append(node.val).append(',');
+            preorder(node.left, sb);
+            preorder(node.right, sb);
         }
 
         // Decodes your encoded data to tree.
         public TreeNode deserialize(String data) {
-            throw new UnsupportedOperationException("TODO");
+            if (data == null || data.isEmpty()) {
+                return null;
+            }
+            String[] tokens = data.split(",");
+            int[] idx = {0}; // 用单元素数组当可变下标，随递归消费 token
+            return build(tokens, idx);
+        }
+
+        private TreeNode build(String[] tokens, int[] idx) {
+            if (idx[0] >= tokens.length) {
+                return null;
+            }
+            String token = tokens[idx[0]++];
+            if ("#".equals(token)) {
+                return null;
+            }
+            TreeNode node = new TreeNode(Integer.parseInt(token));
+            node.left = build(tokens, idx);
+            node.right = build(tokens, idx);
+            return node;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Codec codec = new Codec();
+        int passed = 0, failed = 0;
+
+        // 题面示例：[1,2,3,null,null,4,5]
+        TreeNode ex = new TreeNode(1,
+                new TreeNode(2),
+                new TreeNode(3, new TreeNode(4), new TreeNode(5)));
+        if (roundTrip(codec, ex, "题面示例 [1,2,3,null,null,4,5]")) passed++; else failed++;
+
+        // 边界：空树、单节点、左斜、右斜、负数、int 极值
+        if (roundTrip(codec, null, "空树 null")) passed++; else failed++;
+        if (roundTrip(codec, new TreeNode(7), "单节点 7")) passed++; else failed++;
+        if (roundTrip(codec, new TreeNode(1, new TreeNode(2, new TreeNode(3), null), null),
+                "左斜链 1-2-3")) passed++; else failed++;
+        if (roundTrip(codec, new TreeNode(1, null, new TreeNode(2, null, new TreeNode(3))),
+                "右斜链 1-2-3")) passed++; else failed++;
+        if (roundTrip(codec, new TreeNode(-10,
+                        new TreeNode(-20), new TreeNode(-30, new TreeNode(0), null)),
+                "含 0 与负数")) passed++; else failed++;
+        if (roundTrip(codec, new TreeNode(Integer.MIN_VALUE,
+                        new TreeNode(Integer.MAX_VALUE), null),
+                "int 极值节点")) passed++; else failed++;
+
+        // 反序列化空串、空树编码
+        boolean emptyOk = codec.deserialize("") == null;
+        System.out.printf("%-36s %s%n", "deserialize(\"\") == null", emptyOk ? "PASS" : "FAIL");
+        if (emptyOk) passed++; else failed++;
+
+        String nullEncoded = codec.serialize(null);
+        boolean nullOk = nullEncoded != null && !nullEncoded.isEmpty()
+                && codec.deserialize(nullEncoded) == null;
+        System.out.printf("%-36s encoded=%s %s%n", "null 序列化再反序列化",
+                nullEncoded, nullOk ? "PASS" : "FAIL");
+        if (nullOk) passed++; else failed++;
+
+        // 反序列化独立验证：给定前序串还原后再次序列化应一致
+        String literal = "1,2,#,#,3,4,#,#,5,#,#,";
+        boolean literalOk = literal.equals(codec.serialize(codec.deserialize(literal)));
+        System.out.printf("%-36s %s%n", "字面量反序列化后重序列化", literalOk ? "PASS" : "FAIL");
+        if (literalOk) passed++; else failed++;
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
+                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    private static boolean roundTrip(Codec codec, TreeNode root, String label) {
+        String encoded = codec.serialize(root);
+        TreeNode decoded = codec.deserialize(encoded);
+        String reEncoded = codec.serialize(decoded);
+        boolean ok = encoded != null && encoded.equals(reEncoded);
+        System.out.printf("%-32s encoded=%-28s %s%n", label, encoded, ok ? "PASS" : "FAIL");
+        return ok;
     }
 }

@@ -7,17 +7,20 @@
  * 题型标签：位运算 · popcount
  * ============================================================
  *
- * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 做题前先写 3 行：
+ * 1) 暴力：循环 32 次统计 n & 1，然后逻辑右移/无符号右移 → O(32)。
+ * 2) 优化：n & (n - 1) 每次消掉最低位的 1；循环次数恰为 1 的个数，全 0 立即结束。
+ * 3) 复杂度：时间 O(1)（最多 32 次，实际为 popcount） / 空间 O(1)。
+ *
+ * 不变量：每轮后新的 n 等于原 n 去掉「当前最低位的 1」后的结果；
+ *        因为 n 非 0 时 n & (n - 1) 必然严格减少一个 1，直到 0，所以循环次数 = 1 的个数。
+ * 坑：Java 的 int 有符号，0xFFFFFFFF 传入是 -1；不能用 >> 或 != 0 以外的有符号假设，
+ *     但 n & (n - 1) 是纯位运算，对负数同样正确（-1 会循环 32 次）。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m16_trie_design;
-
-import java.util.*;
 
 public class Q05_LeetCode_0191_Number_of_1_Bits {
 
@@ -25,14 +28,49 @@ public class Q05_LeetCode_0191_Number_of_1_Bits {
     static class Solution {
         // 注意：LeetCode 传入的是无符号 32 位整数，Java 用 int 接收。
         public int hammingWeight(int n) {
-            // TODO 1：用 n & (n - 1) 每次消掉最低位的 1
-            // TODO 2：补边界与复杂度；说明为什么循环次数等于 1 的个数
-            throw new UnsupportedOperationException("TODO");
+            int count = 0;
+            while (n != 0) {
+                // 消掉最低位的 1：n = 1100 -> n-1 = 1011 -> n&(n-1) = 1000
+                n &= n - 1;
+                count++;
+            }
+            return count;
         }
     }
 
+    private static int passed = 0;
+    private static int failed = 0;
+
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；覆盖 0、1、0xFFFFFFFF（Java 用 -1 表示）
-        System.out.println("TODO: add test cases");
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.hammingWeight(11), 3, "示例 11 (1011)");
+        check(solution.hammingWeight(128), 1, "示例 128 (1000_0000)");
+        check(solution.hammingWeight(0xFFFFFFFD), 31, "示例 0xFFFFFFFD");
+
+        // 边界：0、1、全 1、符号位
+        check(solution.hammingWeight(0), 0, "0");
+        check(solution.hammingWeight(1), 1, "1");
+        check(solution.hammingWeight(-1), 32, "0xFFFFFFFF（Java -1）");
+        check(solution.hammingWeight(0x7FFFFFFF), 31, "0x7FFFFFFF");
+        check(solution.hammingWeight(Integer.MIN_VALUE), 1, "0x80000000");
+        check(solution.hammingWeight(0x55555555), 16, "0x55555555");
+        check(solution.hammingWeight(0xAAAAAAAA), 16, "0xAAAAAAAA");
+        check(solution.hammingWeight(0xF0000000), 4, "0xF0000000");
+
+        summary();
+    }
+
+    private static void check(int actual, int expected, String label) {
+        boolean ok = actual == expected;
+        if (ok) passed++; else failed++;
+        System.out.printf("%-36s actual=%-4d expected=%-4d %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)"
+                : "FAILURES: " + failed + " failed / " + (passed + failed) + " cases");
     }
 }

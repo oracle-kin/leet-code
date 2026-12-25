@@ -8,31 +8,102 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：从每个格子出发 DFS 匹配单词，访问中的格子不能重复走；用 visited 标记后回溯
+ * 2) 优化：原地把当前匹配字符改为 '#' 表示已用，四方向搜索完再恢复原字符；找到即短路
+ * 3) 复杂度：时间 O(m·n·4^L)（L = word 长度，每个起点最多四向展开） / 空间 O(L) 递归栈
+ *
+ * 不变量：dfs(r,c,i) 入口处 board[r][c] == word.charAt(i)；返回前恢复 board[r][c]。
+ * 坑：必须恢复现场（只临时修改棋盘）；index 到末尾直接返回 true，无需再标记。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m11_backtracking;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q08_LeetCode_0079_Word_Search {
+
+    private static int passed = 0;
+    private static int failed = 0;
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public boolean exist(char[][] board, String word) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            if (word == null || word.isEmpty()) {
+                return true;
+            }
+            if (board == null || board.length == 0 || board[0].length == 0) {
+                return false;
+            }
+            for (int r = 0; r < board.length; r++) {
+                for (int c = 0; c < board[0].length; c++) {
+                    if (dfs(board, word, r, c, 0)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private boolean dfs(char[][] board, String word, int r, int c, int index) {
+            if (r < 0 || r >= board.length || c < 0 || c >= board[0].length
+                    || board[r][c] != word.charAt(index)) {
+                return false;
+            }
+            if (index == word.length() - 1) {
+                return true;
+            }
+            char saved = board[r][c];
+            board[r][c] = '#'; // 防止同一路径重复使用该格子
+            boolean found = dfs(board, word, r + 1, c, index + 1)
+                    || dfs(board, word, r - 1, c, index + 1)
+                    || dfs(board, word, r, c + 1, index + 1)
+                    || dfs(board, word, r, c - 1, index + 1);
+            board[r][c] = saved; // 回溯恢复，允许其他路径使用
+            return found;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        char[][] example = {
+                {'A', 'B', 'C', 'E'},
+                {'S', 'F', 'C', 'S'},
+                {'A', 'D', 'E', 'E'}
+        };
+        check("example ABCCED", example, "ABCCED", true);
+        check("example SEE", example, "SEE", true);
+        check("example ABCB", example, "ABCB", false);
+        check("single cell A", new char[][]{{'A'}}, "A", true);
+        check("single cell B not A", new char[][]{{'A'}}, "B", false);
+        check("single cell word too long", new char[][]{{'A'}}, "AA", false);
+        check("2x2 cdba", new char[][]{{'a', 'b'}, {'c', 'd'}}, "cdba", true);
+        check("2x2 abcd(no diagonal)", new char[][]{{'a', 'b'}, {'c', 'd'}}, "abcd", false);
+        check("2x2 acdb", new char[][]{{'a', 'b'}, {'c', 'd'}}, "acdb", true);
+        check("cannot reuse cell aa", new char[][]{{'a', 'a'}}, "aa", true);
+        check("cannot reuse cell aaa", new char[][]{{'a', 'a'}}, "aaa", false);
+        check("empty word", new char[][]{{'a'}}, "", true);
+        check("empty board", new char[][]{}, "a", false);
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    private static void check(String name, char[][] board, String word, boolean expected) {
+        char[][] before = copy(board);
+        boolean actual = new Solution().exist(board, word);
+        boolean restored = Arrays.deepEquals(before, board);
+        boolean ok = actual == expected && restored;
+        if (ok) passed++; else failed++;
+        System.out.println((ok ? "PASS" : "FAIL") + " " + name + " word=\"" + word
+                + "\" actual=" + actual + " expected=" + expected + " boardRestored=" + restored);
+    }
+
+    private static char[][] copy(char[][] board) {
+        char[][] res = new char[board.length][];
+        for (int i = 0; i < board.length; i++) {
+            res[i] = board[i].clone();
+        }
+        return res;
     }
 }

@@ -7,32 +7,65 @@
  * 题型标签：标准二分 · 左闭右闭
  * ============================================================
  *
- * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 做题前先写 3 行（答案已填，建议先自己写再对照）：
+ * 1) 暴力：从头到尾线性扫描找 target → O(n)
+ * 2) 优化：在有序数组上维护闭区间 [left, right]，每次比较 nums[mid] 与 target，丢弃不含 target 的一半
+ * 3) 复杂度：时间 O(log n) / 空间 O(1)
+ *
+ * 不变量：若 target 存在，必在 [left, right] 内；区间为空时结束，返回 -1。
+ * 坑：mid 用 left + (right - left) / 2 防溢出；循环条件 left <= right（闭区间）。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m07_binary_search;
 
-import java.util.*;
-
 public class Q01_LeetCode_0704_Binary_Search {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int search(int[] nums, int target) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            int left = 0;
+            int right = nums.length - 1;
+            while (left <= right) {
+                int mid = left + (right - left) / 2;
+                if (nums[mid] == target) {
+                    return mid;
+                }
+                if (nums[mid] < target) {
+                    left = mid + 1;  // 答案在右半
+                } else {
+                    right = mid - 1; // 答案在左半
+                }
+            }
+            return -1;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        check("示例1 找到 9", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 9), 4);
+        check("示例2 找不到 2", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 2), -1);
+        check("首元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -1), 0);
+        check("尾元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 12), 5);
+        check("小于最小值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -5), -1);
+        check("大于最大值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 13), -1);
+        check("单元素命中", s.search(new int[]{5}, 5), 0);
+        check("单元素未命中", s.search(new int[]{5}, 3), -1);
+        check("空数组", s.search(new int[]{}, 1), -1);
+        check("负数命中", s.search(new int[]{-10, -5, -2, 0}, -5), 1);
+        summary();
+    }
+
+    private static int passed = 0, failed = 0;
+
+    private static void check(String label, int actual, int expected) {
+        boolean ok = actual == expected;
+        if (ok) passed++; else failed++;
+        System.out.println((ok ? "PASS" : "FAIL") + " | " + label + " | actual=" + actual + " expected=" + expected);
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILURES: " + failed + ", passed: " + passed);
     }
 }

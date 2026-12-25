@@ -21,7 +21,7 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q01_LeetCode_0026_Remove_Duplicates_from_Sorted_Array {
 

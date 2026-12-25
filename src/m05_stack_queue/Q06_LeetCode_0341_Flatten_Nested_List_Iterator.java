@@ -8,9 +8,19 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：构造时递归展开所有整数放进 List，next/hasNext 按下标访问；
+ *          构造 O(n)，之后 O(1)，但一次性展开全部元素。
+ * 2) 优化：栈惰性展开；构造时把顶层元素逆序压栈；hasNext() 时若栈顶是列表就弹出并把子元素逆序压栈，
+ *          直到栈顶是整数；next() 弹出栈顶整数；均摊 O(n)。
+ * 3) 复杂度：时间 O(n) 总计（每个元素进出栈各一次，均摊 next/hasNext O(1)）/ 空间 O(n)。
+ *
+ * 不变量：栈从栈顶到栈底的顺序就是尚未输出的元素顺序；
+ *         栈顶可能是待展开的列表，hasNext() 负责把它展开到暴露整数或栈空。
+ * 坑：
+ *  - 构造时和展开列表时都必须“逆序”压栈，才能按原顺序弹出；
+ *  - hasNext() 必须用 while 循环展开，可能连续遇到多层嵌套列表；
+ *  - next() 调用前应确保 hasNext() 为 true，否则抛 NoSuchElementException；
+ *  - 空列表、空嵌套列表 [[[]]] 都应判定为没有元素。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
@@ -30,26 +40,137 @@ public class Q06_LeetCode_0341_Flatten_Nested_List_Iterator {
 
     // 提交到 LeetCode 时，把这个类取出并去掉 static。
     static class NestedIterator implements Iterator<Integer> {
+        private final Deque<NestedInteger> stack = new ArrayDeque<>();
 
         public NestedIterator(List<NestedInteger> nestedList) {
-            // TODO 1：构造时把顶层元素逆序压栈，保证弹出顺序与原顺序一致
-            // TODO 2：hasNext() 中把栈顶不是整数的列表继续展开
+            // 逆序压栈，保证栈顶是最先输出的元素
+            if (nestedList != null) {
+                for (int i = nestedList.size() - 1; i >= 0; i--) {
+                    stack.push(nestedList.get(i));
+                }
+            }
         }
 
         @Override
         public boolean hasNext() {
-            throw new UnsupportedOperationException("TODO");
+            // 惰性展开：栈顶是列表就弹出，并把其子元素逆序压栈
+            while (!stack.isEmpty() && !stack.peek().isInteger()) {
+                NestedInteger top = stack.pop();
+                List<NestedInteger> children = top.getList();
+                if (children != null) {
+                    for (int i = children.size() - 1; i >= 0; i--) {
+                        stack.push(children.get(i));
+                    }
+                }
+            }
+            return !stack.isEmpty();
         }
 
         @Override
         public Integer next() {
-            throw new UnsupportedOperationException("TODO");
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            return stack.pop().getInteger();
         }
     }
 
+    // 本地测试用的 NestedInteger 实现
+    private static class TestNestedInteger implements NestedInteger {
+        private final Integer value;
+        private final List<NestedInteger> list;
+
+        private TestNestedInteger(Integer value) {
+            this.value = value;
+            this.list = null;
+        }
+
+        private TestNestedInteger(List<NestedInteger> list) {
+            this.value = null;
+            this.list = list;
+        }
+
+        @Override
+        public boolean isInteger() {
+            return value != null;
+        }
+
+        @Override
+        public Integer getInteger() {
+            return value;
+        }
+
+        @Override
+        public List<NestedInteger> getList() {
+            return list;
+        }
+    }
+
+    private static NestedInteger value(int v) {
+        return new TestNestedInteger(v);
+    }
+
+    private static NestedInteger nested(NestedInteger... items) {
+        return new TestNestedInteger(new ArrayList<>(Arrays.asList(items)));
+    }
+
+    // 顶层列表（NestedIterator 构造函数接收 List<NestedInteger>）
+    private static List<NestedInteger> list(NestedInteger... items) {
+        return new ArrayList<>(Arrays.asList(items));
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；例如 [[1,1],2,[1,1]] → 1,1,2,1,1
-        // 本地调试示例：构造 NestedInteger 实现，调用 hasNext()/next()
-        System.out.println("TODO: add test cases");
+        // 题面示例
+        check(list(nested(value(1), value(1)), value(2), nested(value(1), value(1))),
+                List.of(1, 1, 2, 1, 1), "题面示例 1");
+        check(list(value(1), nested(value(4), nested(value(6)))),
+                List.of(1, 4, 6), "题面示例 2");
+
+        // 边界
+        check(list(), List.of(), "空列表");
+        check(list(nested()), List.of(), "空嵌套列表");
+        check(list(nested(nested())), List.of(), "多层空列表");
+        check(list(value(1)), List.of(1), "单元素");
+        check(list(value(0), value(0), value(0)), List.of(0, 0, 0), "多个 0");
+        check(list(nested(value(1), nested(value(2), nested(value(3), nested(value(4))))), value(5)),
+                List.of(1, 2, 3, 4, 5), "深层右嵌套");
+        check(list(nested(value(1), value(2)), nested(value(3)), nested(value(4), nested(value(5), value(6)))),
+                List.of(1, 2, 3, 4, 5, 6), "多个列表混合");
+        check(list(nested(nested(nested(value(7))))), List.of(7), "多层单元素");
+        check(list(nested(value(-1), value(-2)), value(-3)),
+                List.of(-1, -2, -3), "负数");
+        check(list(value(1), nested(), value(2)), List.of(1, 2), "中间空列表");
+        check(list(nested(value(1), nested()), value(2)), List.of(1, 2), "嵌套空列表");
+        check(list(nested(nested(value(1), value(2)), value(3)), nested(value(4))),
+                List.of(1, 2, 3, 4), "左右嵌套");
+
+        summary();
+    }
+
+    private static void check(List<NestedInteger> input, List<Integer> expected, String label) {
+        NestedIterator iterator = new NestedIterator(input);
+        List<Integer> actual = new ArrayList<>();
+        while (iterator.hasNext()) {
+            iterator.hasNext(); // 连续调用 hasNext 应幂等
+            actual.add(iterator.next());
+        }
+        boolean drained = !iterator.hasNext() && !iterator.hasNext();
+        boolean ok = drained && actual.equals(expected);
+        System.out.printf("%-20s actual=%-22s expected=%-22s %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0
+                ? "ALL PASS (" + passed + " cases)"
+                : "FAILED " + failed + " / " + (passed + failed) + " cases");
     }
 }

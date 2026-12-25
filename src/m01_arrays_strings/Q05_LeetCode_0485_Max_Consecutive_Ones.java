@@ -21,8 +21,6 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
-
 public class Q05_LeetCode_0485_Max_Consecutive_Ones {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。

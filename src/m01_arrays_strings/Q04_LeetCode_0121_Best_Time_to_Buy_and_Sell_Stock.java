@@ -21,7 +21,7 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q04_LeetCode_0121_Best_Time_to_Buy_and_Sell_Stock {
 

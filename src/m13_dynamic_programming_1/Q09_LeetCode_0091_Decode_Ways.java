@@ -8,31 +8,83 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：从当前位置尝试解 1 位或 2 位，递归/回溯，指数级
+ * 2) 优化：dp[i] 表示前 i 个字符的解码数；看最后一位单独解码与最后两位合并解码，滚动变量
+ * 3) 复杂度：时间 O(n) / 空间 O(1)
+ *
+ * 不变量：prev1 = dp[i-1]，prev2 = dp[i-2]；单字符合法需 '1'..'9'，双字符合法需 10..26。
+ * 边界/坑：空串/首位为 '0' 返回 0；"10"/"20" 只能整体解码；"06" 非法；连续 "0" 使计数归零；答案保证在 int 内。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m13_dynamic_programming_1;
 
-import java.util.*;
-
 public class Q09_LeetCode_0091_Decode_Ways {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int numDecodings(String s) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            if (s == null || s.isEmpty() || s.charAt(0) == '0') {
+                return 0;
+            }
+            int prev2 = 1; // dp[0]
+            int prev1 = 1; // dp[1]
+            for (int i = 2; i <= s.length(); i++) {
+                int cur = 0;
+                int one = s.charAt(i - 1) - '0';
+                int two = (s.charAt(i - 2) - '0') * 10 + one;
+                // 最后一位单独解码：1..9
+                if (one >= 1) {
+                    cur += prev1;
+                }
+                // 最后两位合并解码：10..26
+                if (two >= 10 && two <= 26) {
+                    cur += prev2;
+                }
+                prev2 = prev1;
+                prev1 = cur;
+            }
+            return prev1;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        check("示例1 12", s.numDecodings("12"), 2);
+        check("示例2 226", s.numDecodings("226"), 3);
+        check("示例3 06", s.numDecodings("06"), 0);
+        check("单字符 1", s.numDecodings("1"), 1);
+        check("单字符 0", s.numDecodings("0"), 0);
+        check("空串", s.numDecodings(""), 0);
+        check("整体解码 10", s.numDecodings("10"), 1);
+        check("不可合并 27", s.numDecodings("27"), 1);
+        check("连续零 100", s.numDecodings("100"), 0);
+        check("2101", s.numDecodings("2101"), 1);
+        check("11106", s.numDecodings("11106"), 2);
+        check("45 个 1 边界", s.numDecodings("1".repeat(45)), 1836311903);
+        printSummary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(String name, int actual, int expected) {
+        boolean ok = actual == expected;
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+        System.out.println((ok ? "PASS" : "FAIL") + " | " + name + " | actual=" + actual
+                + (ok ? "" : " expected=" + expected));
+    }
+
+    private static void printSummary() {
+        System.out.println("SUMMARY: " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ")");
+        if (failed > 0) {
+            System.exit(1);
+        }
     }
 }

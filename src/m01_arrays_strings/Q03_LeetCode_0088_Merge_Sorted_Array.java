@@ -23,7 +23,7 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q03_LeetCode_0088_Merge_Sorted_Array {
 

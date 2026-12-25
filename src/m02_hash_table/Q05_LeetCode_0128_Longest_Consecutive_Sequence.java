@@ -31,7 +31,8 @@
  */
 package m02_hash_table;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Q05_LeetCode_0128_Longest_Consecutive_Sequence {
 

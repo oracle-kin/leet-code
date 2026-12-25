@@ -8,9 +8,12 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：递归按 左 → 根 → 右 访问，直接收集结果。
+ * 2) 优化：用显式栈模拟递归：一路向左压栈，弹出即访问并转向右子树；天然 O(h) 额外空间。
+ * 3) 复杂度：时间 O(n) / 空间 O(h)（递归栈或显式栈，最坏 O(n)）
+ *
+ * 不变量：栈中保存的是「当前节点到根路径上尚未访问的祖先」，
+ *         cur 为当前待展开的左子树根；cur 为空时栈顶就是下一个中序节点。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
@@ -36,15 +39,76 @@ public class Q01_LeetCode_0094_Binary_Tree_Inorder_Traversal {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<Integer> inorderTraversal(TreeNode root) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            List<Integer> res = new ArrayList<>();
+            Deque<TreeNode> stack = new ArrayDeque<>();
+            TreeNode cur = root;
+            while (cur != null || !stack.isEmpty()) {
+                // 一路向左，把路径上的节点压栈
+                while (cur != null) {
+                    stack.push(cur);
+                    cur = cur.left;
+                }
+                // 最左未访问节点出栈并访问
+                cur = stack.pop();
+                res.add(cur.val);
+                // 转向右子树，继续同样的展开
+                cur = cur.right;
+            }
+            return res;
+        }
+    }
+
+    private static TreeNode build(Integer[] vals) {
+        if (vals == null || vals.length == 0 || vals[0] == null) {
+            return null;
+        }
+        TreeNode root = new TreeNode(vals[0]);
+        Deque<TreeNode> queue = new ArrayDeque<>();
+        queue.offer(root);
+        int i = 1;
+        while (!queue.isEmpty() && i < vals.length) {
+            TreeNode cur = queue.poll();
+            if (i < vals.length && vals[i] != null) {
+                cur.left = new TreeNode(vals[i]);
+                queue.offer(cur.left);
+            }
+            i++;
+            if (i < vals.length && vals[i] != null) {
+                cur.right = new TreeNode(vals[i]);
+                queue.offer(cur.right);
+            }
+            i++;
+        }
+        return root;
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(String name, Object actual, Object expected) {
+        boolean ok = (actual == null) ? (expected == null) : actual.equals(expected);
+        if (ok) {
+            passed++;
+            System.out.println("[PASS] " + name + " -> " + actual);
+        } else {
+            failed++;
+            System.out.println("[FAIL] " + name + " -> actual=" + actual + ", expected=" + expected);
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution sol = new Solution();
+        check("示例1 [1,null,2,3]", sol.inorderTraversal(build(new Integer[]{1, null, 2, 3})),
+                Arrays.asList(1, 3, 2));
+        check("空树 []", sol.inorderTraversal(build(new Integer[]{})), Arrays.asList());
+        check("null root", sol.inorderTraversal(null), Arrays.asList());
+        check("单节点 [1]", sol.inorderTraversal(build(new Integer[]{1})), Arrays.asList(1));
+        check("完全树 [1,2,3,4,5]", sol.inorderTraversal(build(new Integer[]{1, 2, 3, 4, 5})),
+                Arrays.asList(4, 2, 5, 1, 3));
+        check("负值 [2,-1,3]", sol.inorderTraversal(build(new Integer[]{2, -1, 3})),
+                Arrays.asList(-1, 2, 3));
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
     }
 }

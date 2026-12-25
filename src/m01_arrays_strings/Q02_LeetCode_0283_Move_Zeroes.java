@@ -21,7 +21,7 @@
  */
 package m01_arrays_strings;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q02_LeetCode_0283_Move_Zeroes {
 

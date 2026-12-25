@@ -32,7 +32,8 @@
  */
 package m02_hash_table;
 
-import java.util.*;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Q06_LeetCode_0560_Subarray_Sum_Equals_K {
 

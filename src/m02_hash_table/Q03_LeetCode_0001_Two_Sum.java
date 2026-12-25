@@ -24,7 +24,9 @@
  */
 package m02_hash_table;
 
-import java.util.*;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 
 public class Q03_LeetCode_0001_Two_Sum {
 

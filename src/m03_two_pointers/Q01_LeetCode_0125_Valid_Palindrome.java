@@ -28,8 +28,6 @@
  */
 package m03_two_pointers;
 
-import java.util.*;
-
 public class Q01_LeetCode_0125_Valid_Palindrome {
 
     public static void main(String[] args) {

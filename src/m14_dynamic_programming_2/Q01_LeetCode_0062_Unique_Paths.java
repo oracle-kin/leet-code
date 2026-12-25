@@ -8,31 +8,80 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：dfs 枚举向右/向下所有路径，指数级
+ * 2) 优化：dp[i][j] = dp[i-1][j] + dp[i][j-1]，滚动一维数组，第一行初始化为 1
+ * 3) 复杂度：时间 O(m*n) / 空间 O(min(m,n))
+ *
+ * 不变量：dp[j] 更新前是上一行到达 (i-1,j) 的方法数，dp[j-1] 是当前行 (i,j-1) 的方法数。
+ * 边界/坑：m=1 或 n=1 只有 1 条路；交换行列让短边做滚动数组；答案保证在 int 范围内。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m14_dynamic_programming_2;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q01_LeetCode_0062_Unique_Paths {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int uniquePaths(int m, int n) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            if (m <= 0 || n <= 0) {
+                return 0;
+            }
+            // 路径数关于行列对称；用短边作为滚动数组长度
+            int rows = m;
+            int cols = n;
+            if (cols > rows) {
+                int tmp = rows;
+                rows = cols;
+                cols = tmp;
+            }
+            int[] dp = new int[cols];
+            Arrays.fill(dp, 1); // 第一行：只能一直向右
+            for (int i = 1; i < rows; i++) {
+                for (int j = 1; j < cols; j++) {
+                    // dp[j] 旧值=上方，dp[j-1] 新值=左方
+                    dp[j] += dp[j - 1];
+                }
+            }
+            return dp[cols - 1];
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        check("示例1 3x7", s.uniquePaths(3, 7), 28);
+        check("示例2 3x2", s.uniquePaths(3, 2), 3);
+        check("1x1", s.uniquePaths(1, 1), 1);
+        check("1x5", s.uniquePaths(1, 5), 1);
+        check("5x1", s.uniquePaths(5, 1), 1);
+        check("10x10", s.uniquePaths(10, 10), 48620);
+        check("18x17 接近 int 边界", s.uniquePaths(18, 17), 1166803110);
+        check("非法 0 行", s.uniquePaths(0, 5), 0);
+        printSummary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(String name, int actual, int expected) {
+        boolean ok = actual == expected;
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+        System.out.println((ok ? "PASS" : "FAIL") + " | " + name + " | actual=" + actual
+                + (ok ? "" : " expected=" + expected));
+    }
+
+    private static void printSummary() {
+        System.out.println("SUMMARY: " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ")");
+        if (failed > 0) {
+            System.exit(1);
+        }
     }
 }

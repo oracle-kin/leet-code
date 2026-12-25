@@ -8,31 +8,79 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：枚举每个切分点，检查各段内字符是否只在段内出现；时间 O(n²) 或更高。
+ * 2) 优化：先记录每个字符最后出现的下标；从左扫描，用 end 维护当前段必须延伸到的最远
+ *    最后出现位置（end = max(end, last[c])），当 i == end 时这一段可以切分。
+ * 3) 复杂度：时间 O(n) / 空间 O(1)（字符集固定 26）
+ *
+ * 不变量：当前段 [start, i] 内的所有字符最后出现位置都 <= end，故 [start, end] 必须整体成段。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m15_greedy_intervals;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
 
 public class Q07_LeetCode_0763_Partition_Labels {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<Integer> partitionLabels(String s) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            int[] last = new int[26];
+            for (int i = 0; i < s.length(); i++) {
+                last[s.charAt(i) - 'a'] = i;
+            }
+            List<Integer> res = new ArrayList<>();
+            int start = 0;
+            int end = 0;
+            for (int i = 0; i < s.length(); i++) {
+                // 当前段必须至少覆盖到该字符的最后一次出现
+                end = Math.max(end, last[s.charAt(i) - 'a']);
+                if (i == end) {
+                    // 段内所有字符都不会在后面出现，可以切分
+                    res.add(end - start + 1);
+                    start = i + 1;
+                }
+            }
+            return res;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution solution = new Solution();
+        int passed = 0, failed = 0;
+
+        // 题面示例
+        if (check(solution.partitionLabels("ababcbacadefegdehijhklij"),
+                Arrays.asList(9, 7, 8), "\"ababcbacadefegdehijhklij\"")) passed++; else failed++;
+        if (check(solution.partitionLabels("eccbbbbdec"),
+                Arrays.asList(10), "\"eccbbbbdec\" 整体一段")) passed++; else failed++;
+
+        // 边界：全不同、全相同、单字符、空串
+        if (check(solution.partitionLabels("abc"),
+                Arrays.asList(1, 1, 1), "\"abc\" 全不同")) passed++; else failed++;
+        if (check(solution.partitionLabels("aaaa"),
+                Arrays.asList(4), "\"aaaa\" 全相同")) passed++; else failed++;
+        if (check(solution.partitionLabels("a"),
+                Arrays.asList(1), "\"a\" 单字符")) passed++; else failed++;
+        if (check(solution.partitionLabels(""),
+                Arrays.asList(), "\"\" 空串")) passed++; else failed++;
+        if (check(solution.partitionLabels("abac"),
+                Arrays.asList(3, 1), "\"abac\"")) passed++; else failed++;
+        if (check(solution.partitionLabels("baab"),
+                Arrays.asList(4), "\"baab\" 回文包裹")) passed++; else failed++;
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
+                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    private static boolean check(List<Integer> actual, List<Integer> expected, String label) {
+        boolean ok = actual.equals(expected);
+        System.out.printf("%-32s actual=%s expected=%s %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
+        return ok;
     }
 }

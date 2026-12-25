@@ -8,30 +8,80 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：枚举所有子串逐个判断回文，O(n^3)（预处理也可 O(n^2)）
+ * 2) 优化：中心扩展：以每个字符（奇数长度）和每对相邻字符（偶数长度）为中心向两边扩展计数
+ * 3) 复杂度：时间 O(n^2) / 空间 O(1)
+ *
+ * 不变量：每次扩展只在 s[l] == s[r] 时计数并继续；否则立即停止。
+ * 边界/坑：空串返回 0；单字符为 1；全相同字符 n 个共有 n(n+1)/2 个回文；奇偶中心都要枚举，勿漏偶数。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m14_dynamic_programming_2;
 
-import java.util.*;
-
 public class Q08_LeetCode_0647_Palindromic_Substrings {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int countSubstrings(String s) {
-            // TODO 1：先写中心扩展（奇数/偶数中心）；再尝试区间 DP
-            // TODO 2：补边界与复杂度；注意单字符、全相同字符
-            throw new UnsupportedOperationException("TODO");
+            if (s == null || s.isEmpty()) {
+                return 0;
+            }
+            int count = 0;
+            for (int i = 0; i < s.length(); i++) {
+                // 奇数长度回文中心：i
+                count += expand(s, i, i);
+                // 偶数长度回文中心：i 与 i+1 之间
+                count += expand(s, i, i + 1);
+            }
+            return count;
+        }
+
+        private int expand(String s, int left, int right) {
+            int count = 0;
+            while (left >= 0 && right < s.length() && s.charAt(left) == s.charAt(right)) {
+                count++;
+                left--;
+                right++;
+            }
+            return count;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；覆盖 "aaa" 这类重复字符
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        check("示例1 abc", s.countSubstrings("abc"), 3);
+        check("示例2 aaa", s.countSubstrings("aaa"), 6);
+        check("示例3 aba", s.countSubstrings("aba"), 4);
+        check("单字符 a", s.countSubstrings("a"), 1);
+        check("空串", s.countSubstrings(""), 0);
+        check("abba", s.countSubstrings("abba"), 6);
+        check("aaaa", s.countSubstrings("aaaa"), 10);
+        check("racecar", s.countSubstrings("racecar"), 10);
+        check("1000 个 a 边界", s.countSubstrings("a".repeat(1000)), 500500);
+        printSummary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(String name, int actual, int expected) {
+        boolean ok = actual == expected;
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+        System.out.println((ok ? "PASS" : "FAIL") + " | " + name + " | actual=" + actual
+                + (ok ? "" : " expected=" + expected));
+    }
+
+    private static void printSummary() {
+        System.out.println("SUMMARY: " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ")");
+        if (failed > 0) {
+            System.exit(1);
+        }
     }
 }

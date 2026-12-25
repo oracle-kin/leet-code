@@ -28,7 +28,7 @@
  */
 package m03_two_pointers;
 
-import java.util.*;
+import java.util.Arrays;
 
 public class Q02_LeetCode_0167_Two_Sum_II_Input_Array_Is_Sorted {
 

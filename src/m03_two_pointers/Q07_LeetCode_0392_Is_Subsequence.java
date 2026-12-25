@@ -27,8 +27,6 @@
  */
 package m03_two_pointers;
 
-import java.util.*;
-
 public class Q07_LeetCode_0392_Is_Subsequence {
 
     public static void main(String[] args) {

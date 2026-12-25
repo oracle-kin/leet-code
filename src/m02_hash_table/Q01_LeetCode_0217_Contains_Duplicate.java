@@ -17,7 +17,8 @@
  */
 package m02_hash_table;
 
-import java.util.*;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Q01_LeetCode_0217_Contains_Duplicate {
 

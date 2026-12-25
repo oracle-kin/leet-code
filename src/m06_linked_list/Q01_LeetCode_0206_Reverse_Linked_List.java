@@ -7,17 +7,22 @@
  * 题型标签：反转 · 三指针
  * ============================================================
  *
- * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 做题前先写 3 行（答案已填，建议先自己写再对照）：
+ * 1) 暴力：把节点依次压栈，再弹出重建链表 → 时间 O(n) / 空间 O(n)
+ * 2) 优化：迭代三指针 prev/cur/next，逐个把 cur.next 指回 prev → 空间 O(1)
+ * 3) 复杂度：时间 O(n) / 空间 O(1)
+ *
+ * 不变量：prev 是已反转部分的头，cur 是待反转部分的头。
+ * 坑：先保存 cur.next 再改指针；返回 prev（结束时 cur 为 null）。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m06_linked_list;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 public class Q01_LeetCode_0206_Reverse_Linked_List {
 
@@ -31,15 +36,60 @@ public class Q01_LeetCode_0206_Reverse_Linked_List {
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public ListNode reverseList(ListNode head) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            ListNode prev = null; // 已反转部分的头
+            ListNode cur = head;  // 待反转部分的头
+            while (cur != null) {
+                // 先保存后继，再断开并指回 prev
+                ListNode next = cur.next;
+                cur.next = prev;
+                prev = cur;
+                cur = next;
+            }
+            return prev;
         }
     }
 
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution s = new Solution();
+        check("示例1 [1,2,3,4,5]", toList(s.reverseList(build(1, 2, 3, 4, 5))), List.of(5, 4, 3, 2, 1));
+        check("示例2 [1,2]", toList(s.reverseList(build(1, 2))), List.of(2, 1));
+        check("单节点 [1]", toList(s.reverseList(build(1))), List.of(1));
+        check("空链表", toList(s.reverseList(null)), List.of());
+        check("重复值 [1,1,2]", toList(s.reverseList(build(1, 1, 2))), List.of(2, 1, 1));
+        check("负数 [-3,-1,-2]", toList(s.reverseList(build(-3, -1, -2))), List.of(-2, -1, -3));
+        summary();
+    }
+
+    private static ListNode build(int... vals) {
+        ListNode dummy = new ListNode(0);
+        ListNode tail = dummy;
+        for (int v : vals) {
+            tail.next = new ListNode(v);
+            tail = tail.next;
+        }
+        return dummy.next;
+    }
+
+    private static List<Integer> toList(ListNode head) {
+        List<Integer> vals = new ArrayList<>();
+        ListNode cur = head;
+        int limit = 10000; // 防止实现成环时死循环
+        while (cur != null && limit-- > 0) {
+            vals.add(cur.val);
+            cur = cur.next;
+        }
+        return vals;
+    }
+
+    private static int passed = 0, failed = 0;
+
+    private static void check(String label, Object actual, Object expected) {
+        boolean ok = Objects.equals(actual, expected);
+        if (ok) passed++; else failed++;
+        System.out.println((ok ? "PASS" : "FAIL") + " | " + label + " | actual=" + actual + " expected=" + expected);
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILURES: " + failed + ", passed: " + passed);
     }
 }

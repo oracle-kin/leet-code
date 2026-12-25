@@ -8,31 +8,86 @@
  * ============================================================
  *
  * 做题前先写 3 行（写在下面，不要只放在脑子里）：
- * 1) 暴力：
- * 2) 优化：
- * 3) 复杂度：时间 O( ) / 空间 O( )
+ * 1) 暴力：枚举每个起点，求长度 k 子数组的和并取最大平均；
+ *          时间 O(n·k) / 空间 O(1)。
+ * 2) 优化：定长滑动窗口；先求前 k 个元素之和，之后每次加 nums[i] 减 nums[i-k]，
+ *          维护最大窗口和，最后除以 k；时间 O(n) / 空间 O(1)。
+ * 3) 复杂度：时间 O(n) / 空间 O(1)。
+ *
+ * 不变量：sum 始终是当前长度 k 窗口 [i - k + 1, i] 的元素和；best 是已扫描过的最大窗口和。
+ * 坑：
+ *  - 返回 double，必须 best / (double) k，不能整数相除；
+ *  - best 初始化成第一个窗口和，数组全负时不能初始化成 0；
+ *  - 用 long 存窗口和，避免大数相加溢出；
+ *  - k == nums.length 时只有一个窗口。
  *
  * 固定流程：读题 → 识别题型 → 暴力 → 优化 → 边界 → 编码 → 测试 → 复盘
  * 卡住规则：Easy 15 分钟 / Medium 25 分钟独立思考；不到时间不看题解。
  */
 package m04_sliding_window;
 
-import java.util.*;
-
 public class Q07_LeetCode_0643_Maximum_Average_Subarray_I {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public double findMaxAverage(int[] nums, int k) {
-            // TODO 1：先写暴力，能跑通再优化
-            // TODO 2：补边界与复杂度
-            throw new UnsupportedOperationException("TODO");
+            if (nums == null || nums.length == 0 || k <= 0 || k > nums.length) {
+                return 0.0;
+            }
+            long sum = 0;
+            for (int i = 0; i < k; i++) {
+                sum += nums[i];
+            }
+            long best = sum;
+
+            for (int i = k; i < nums.length; i++) {
+                sum += nums[i] - nums[i - k]; // 滑出 i-k，滑入 i
+                best = Math.max(best, sum);
+            }
+            return best / (double) k;
         }
     }
 
+    private static int passed = 0;
+    private static int failed = 0;
+
     public static void main(String[] args) {
-        // TODO: 用题面示例补 2-3 组测试；先跑暴力，再换优化
-        // 本地调试示例：按题面构造对象/调用方法
-        System.out.println("TODO: add test cases");
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.findMaxAverage(new int[] {1, 12, -5, -6, 50, 3}, 4), 12.75, "题面示例 1");
+        check(solution.findMaxAverage(new int[] {5}, 1), 5.0, "题面示例 2");
+
+        // 边界
+        check(solution.findMaxAverage(new int[] {-1, -2, -3, -4}, 2), -1.5, "全负数");
+        check(solution.findMaxAverage(new int[] {-10000, -10000}, 2), -10000.0, "极小值");
+        check(solution.findMaxAverage(new int[] {0, 0, 0, 0}, 2), 0.0, "全 0");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 3), 4.0, "递增取末尾");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 5), 3.0, "k 等于长度");
+        check(solution.findMaxAverage(new int[] {4, 0, 0, 3, 3}, 2), 3.0, "末尾窗口最大");
+        check(solution.findMaxAverage(new int[] {-1, 1, -1, 1}, 1), 1.0, "k=1");
+        check(solution.findMaxAverage(new int[] {-5, -1, -2}, 1), -1.0, "k=1 全负");
+        check(solution.findMaxAverage(new int[] {10000, -10000, 10000}, 2), 0.0, "正负抵消");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4}, 4), 2.5, "整串平均");
+        check(solution.findMaxAverage(new int[] {3, 3, 3, 3}, 2), 3.0, "全相同");
+
+        summary();
+    }
+
+    private static void check(double actual, double expected, String label) {
+        boolean ok = Math.abs(actual - expected) < 1e-5;
+        System.out.printf("%-22s actual=%-12.5f expected=%-12.5f %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+    }
+
+    private static void summary() {
+        System.out.println(failed == 0
+                ? "ALL PASS (" + passed + " cases)"
+                : "FAILED " + failed + " / " + (passed + failed) + " cases");
     }
 }
