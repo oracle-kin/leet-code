@@ -79,7 +79,78 @@ public class Q01_LeetCode_0055_Jump_Game {
         passed += !r8 ? 1 : 0; failed += !r8 ? 0 : 1;
         System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[1,0,1] 被 0 卡住", r8, false, !r8 ? "PASS" : "FAIL");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+
+        boolean b1 = brute.canJump(new int[]{2, 3, 1, 1, 4});
+        passed += b1 ? 1 : 0;
+        failed += b1 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [2,3,1,1,4]", b1, true, b1 ? "PASS" : "FAIL");
+
+        boolean b2 = brute.canJump(new int[]{3, 2, 1, 0, 4});
+        passed += !b2 ? 1 : 0;
+        failed += !b2 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [3,2,1,0,4]", b2, false, !b2 ? "PASS" : "FAIL");
+
+        boolean b3 = brute.canJump(new int[]{0});
+        passed += b3 ? 1 : 0;
+        failed += b3 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [0] 单元素", b3, true, b3 ? "PASS" : "FAIL");
+
+        boolean b4 = brute.canJump(new int[]{});
+        passed += b4 ? 1 : 0;
+        failed += b4 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [] 空数组", b4, true, b4 ? "PASS" : "FAIL");
+
+        boolean b5 = brute.canJump(new int[]{0, 1});
+        passed += !b5 ? 1 : 0;
+        failed += !b5 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [0,1] 起点跳不动", b5, false, !b5 ? "PASS" : "FAIL");
+
+        boolean b6 = brute.canJump(new int[]{2, 0, 0});
+        passed += b6 ? 1 : 0;
+        failed += b6 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [2,0,0] 一步到末尾", b6, true, b6 ? "PASS" : "FAIL");
+
+        boolean b7 = brute.canJump(new int[]{1, 1, 1});
+        passed += b7 ? 1 : 0;
+        failed += b7 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [1,1,1] 逐个跳", b7, true, b7 ? "PASS" : "FAIL");
+
+        boolean b8 = brute.canJump(new int[]{1, 0, 1});
+        passed += !b8 ? 1 : 0;
+        failed += !b8 ? 0 : 1;
+        System.out.printf("%-36s actual=%-5b expected=%-5b %s%n", "[暴力] [1,0,1] 被 0 卡住", b8, false, !b8 ? "PASS" : "FAIL");
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：从下标 0 出发 dfs 尝试所有可跳步数，标记访问避免重复。
+    // 时间 O(n^2) / 空间 O(n)。
+    static class BruteForce {
+        public boolean canJump(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return true;
+            }
+            boolean[] visited = new boolean[nums.length];
+            return dfs(nums, 0, visited);
+        }
+
+        private boolean dfs(int[] nums, int pos, boolean[] visited) {
+            if (pos >= nums.length - 1) {
+                return true;
+            }
+            if (visited[pos]) {
+                return false;
+            }
+            visited[pos] = true;
+            for (int step = 1; step <= nums[pos]; step++) {
+                if (dfs(nums, pos + step, visited)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 }

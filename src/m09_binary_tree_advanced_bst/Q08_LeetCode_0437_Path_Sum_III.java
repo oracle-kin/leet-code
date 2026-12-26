@@ -69,6 +69,46 @@ public class Q08_LeetCode_0437_Path_Sum_III {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 target=8",
+                sol.pathSum(build(new Integer[]{10, 5, -3, 3, 2, null, 11, 3, -2, null, 1}), 8), 3);
+        check("示例2 target=22",
+                sol.pathSum(build(new Integer[]{5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1}), 22), 3);
+        check("空树 target=0", sol.pathSum(build(new Integer[]{}), 0), 0);
+        check("null root", sol.pathSum(null, 0), 0);
+        check("单节点匹配 [1] target=1", sol.pathSum(build(new Integer[]{1}), 1), 1);
+        check("单节点不匹配 [1] target=2", sol.pathSum(build(new Integer[]{1}), 2), 0);
+        // 向下的简单路径：root、left、right、root-left、root-right，共 5 条（不能左-根-右拐弯）
+        check("全零 [0,0,0] target=0 -> 5", sol.pathSum(build(new Integer[]{0, 0, 0}), 0), 5);
+        check("负值 [-1,-1] target=-1 -> 2",
+                sol.pathSum(build(new Integer[]{-1, -1}), -1), 2);
+        // 长路径前缀和超过 int 上限，验证 long 前缀和
+        check("大数链 target=2000000000",
+                sol.pathSum(build(new Integer[]{1000000000, 1000000000, null, 1000000000,
+                        null, 1000000000}), 2000000000), 3);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 target=8",
+                brute.pathSum(build(new Integer[]{10, 5, -3, 3, 2, null, 11, 3, -2, null, 1}), 8), 3);
+        check("[暴力] 示例2 target=22",
+                brute.pathSum(build(new Integer[]{5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1}), 22), 3);
+        check("[暴力] 空树 target=0", brute.pathSum(build(new Integer[]{}), 0), 0);
+        check("[暴力] null root", brute.pathSum(null, 0), 0);
+        check("[暴力] 单节点匹配 [1] target=1", brute.pathSum(build(new Integer[]{1}), 1), 1);
+        check("[暴力] 单节点不匹配 [1] target=2", brute.pathSum(build(new Integer[]{1}), 2), 0);
+        check("[暴力] 全零 [0,0,0] target=0 -> 5", brute.pathSum(build(new Integer[]{0, 0, 0}), 0), 5);
+        check("[暴力] 负值 [-1,-1] target=-1 -> 2",
+                brute.pathSum(build(new Integer[]{-1, -1}), -1), 2);
+        check("[暴力] 大数链 target=2000000000",
+                brute.pathSum(build(new Integer[]{1000000000, 1000000000, null, 1000000000,
+                        null, 1000000000}), 2000000000), 3);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -107,26 +147,36 @@ public class Q08_LeetCode_0437_Path_Sum_III {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 target=8",
-                sol.pathSum(build(new Integer[]{10, 5, -3, 3, 2, null, 11, 3, -2, null, 1}), 8), 3);
-        check("示例2 target=22",
-                sol.pathSum(build(new Integer[]{5, 4, 8, 11, null, 13, 4, 7, 2, null, null, 5, 1}), 22), 3);
-        check("空树 target=0", sol.pathSum(build(new Integer[]{}), 0), 0);
-        check("null root", sol.pathSum(null, 0), 0);
-        check("单节点匹配 [1] target=1", sol.pathSum(build(new Integer[]{1}), 1), 1);
-        check("单节点不匹配 [1] target=2", sol.pathSum(build(new Integer[]{1}), 2), 0);
-        // 向下的简单路径：root、left、right、root-left、root-right，共 5 条（不能左-根-右拐弯）
-        check("全零 [0,0,0] target=0 -> 5", sol.pathSum(build(new Integer[]{0, 0, 0}), 0), 5);
-        check("负值 [-1,-1] target=-1 -> 2",
-                sol.pathSum(build(new Integer[]{-1, -1}), -1), 2);
-        // 长路径前缀和超过 int 上限，验证 long 前缀和
-        check("大数链 target=2000000000",
-                sol.pathSum(build(new Integer[]{1000000000, 1000000000, null, 1000000000,
-                        null, 1000000000}), 2000000000), 3);
+    // 暴力解法：枚举每个节点作为路径起点，向下 DFS 累加统计和等于 target 的路径数；时间 O(n²) 最坏 / 空间 O(h)
+    static class BruteForce {
+        public int pathSum(TreeNode root, int targetSum) {
+            if (root == null) {
+                return 0;
+            }
+            Deque<TreeNode> queue = new ArrayDeque<>();
+            queue.offer(root);
+            int count = 0;
+            while (!queue.isEmpty()) {
+                TreeNode start = queue.poll();
+                count += countFrom(start, 0L, targetSum);
+                if (start.left != null) {
+                    queue.offer(start.left);
+                }
+                if (start.right != null) {
+                    queue.offer(start.right);
+                }
+            }
+            return count;
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private int countFrom(TreeNode node, long sum, long target) {
+            if (node == null) {
+                return 0;
+            }
+            sum += node.val;
+            int count = (sum == target) ? 1 : 0;
+            return count + countFrom(node.left, sum, target)
+                    + countFrom(node.right, sum, target);
+        }
     }
 }

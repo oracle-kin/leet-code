@@ -57,7 +57,52 @@ public class Q06_LeetCode_0518_Coin_Change_II {
         check("amount=10 [1,2,5]", s.change(10, new int[]{1, 2, 5}), 10);
         check("amount=100 [1,2,5]", s.change(100, new int[]{1, 2, 5}), 541);
         check("amount=5000 [1,2] 边界", s.change(5000, new int[]{1, 2}), 2501);
+
+        // 暴力解法：只跑小规模用例（amount=5000 时枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 amount=5, [1,2,5]", brute.change(5, new int[]{1, 2, 5}), 4);
+        check("[暴力] 示例2 amount=3, [2]", brute.change(3, new int[]{2}), 0);
+        check("[暴力] 示例3 amount=10, [10]", brute.change(10, new int[]{10}), 1);
+        check("[暴力] amount=0 空硬币", brute.change(0, new int[]{}), 1);
+        check("[暴力] amount=0 有硬币", brute.change(0, new int[]{1, 2}), 1);
+        check("[暴力] amount=5 空硬币", brute.change(5, new int[]{}), 0);
+        check("[暴力] amount=10 [1,2,5]", brute.change(10, new int[]{1, 2, 5}), 10);
+        check("[暴力] amount=100 [1,2,5]", brute.change(100, new int[]{1, 2, 5}), 541);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举每种硬币使用的枚数。时间指数级 / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int change(int amount, int[] coins) {
+            if (amount < 0) {
+                return 0;
+            }
+            if (amount == 0) {
+                return 1;
+            }
+            if (coins == null || coins.length == 0) {
+                return 0;
+            }
+            return dfs(coins, 0, amount);
+        }
+
+        private int dfs(int[] coins, int idx, int remaining) {
+            if (remaining == 0) {
+                return 1;
+            }
+            if (idx == coins.length) {
+                return 0;
+            }
+            int coin = coins[idx];
+            if (coin <= 0) {
+                return dfs(coins, idx + 1, remaining);
+            }
+            int ways = 0;
+            for (int use = 0; use * coin <= remaining; use++) {
+                ways += dfs(coins, idx + 1, remaining - use * coin);
+            }
+            return ways;
+        }
     }
 
     private static int passed = 0;

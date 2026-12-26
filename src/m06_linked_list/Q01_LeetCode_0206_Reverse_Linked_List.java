@@ -57,7 +57,39 @@ public class Q01_LeetCode_0206_Reverse_Linked_List {
         check("空链表", toList(s.reverseList(null)), List.of());
         check("重复值 [1,1,2]", toList(s.reverseList(build(1, 1, 2))), List.of(2, 1, 1));
         check("负数 [-3,-1,-2]", toList(s.reverseList(build(-3, -1, -2))), List.of(-2, -1, -3));
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,4,5]", toList(brute.reverseList(build(1, 2, 3, 4, 5))), List.of(5, 4, 3, 2, 1));
+        check("[暴力] 示例2 [1,2]", toList(brute.reverseList(build(1, 2))), List.of(2, 1));
+        check("[暴力] 单节点 [1]", toList(brute.reverseList(build(1))), List.of(1));
+        check("[暴力] 空链表", toList(brute.reverseList(null)), List.of());
+        check("[暴力] 重复值 [1,1,2]", toList(brute.reverseList(build(1, 1, 2))), List.of(2, 1, 1));
+        check("[暴力] 负数 [-3,-1,-2]", toList(brute.reverseList(build(-3, -1, -2))), List.of(-2, -1, -3));
         summary();
+    }
+
+    // 暴力解法：把节点依次压栈，再弹出重建链表。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public ListNode reverseList(ListNode head) {
+            java.util.ArrayDeque<ListNode> stack = new java.util.ArrayDeque<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                stack.push(cur);
+            }
+            ListNode newHead = null;
+            ListNode tail = null;
+            while (!stack.isEmpty()) {
+                ListNode node = stack.pop();
+                node.next = null;
+                if (newHead == null) {
+                    newHead = node;
+                } else {
+                    tail.next = node;
+                }
+                tail = node;
+            }
+            return newHead;
+        }
     }
 
     private static ListNode build(int... vals) {

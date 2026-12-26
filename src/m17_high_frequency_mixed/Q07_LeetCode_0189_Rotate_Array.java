@@ -56,9 +56,6 @@ public class Q07_LeetCode_0189_Rotate_Array {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -77,7 +74,34 @@ public class Q07_LeetCode_0189_Rotate_Array {
         check(solution, new int[]{1, 2, 3}, 1, new int[]{3, 1, 2}, "k=1");
         check(solution, new int[]{1, 2, 3, 4, 5}, 4, new int[]{2, 3, 4, 5, 1}, "k=n-1");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{1, 2, 3, 4, 5, 6, 7}, 3,
+                new int[]{5, 6, 7, 1, 2, 3, 4}, "[暴力] 示例 k=3");
+        check(brute, new int[]{-1, -100, 3, 99}, 2,
+                new int[]{3, 99, -1, -100}, "[暴力] 示例 k=2");
+        check(brute, new int[]{1, 2}, 3, new int[]{2, 1}, "[暴力] k > n 取模");
+        check(brute, new int[]{1, 2, 3, 4}, 4, new int[]{1, 2, 3, 4}, "[暴力] k == n 不变");
+        check(brute, new int[]{1, 2, 3}, 0, new int[]{1, 2, 3}, "[暴力] k == 0 不变");
+        check(brute, new int[]{1}, 1, new int[]{1}, "[暴力] 单元素");
+        check(brute, new int[]{1, 2, 3}, 6, new int[]{1, 2, 3}, "[暴力] k == 2n 不变");
+        check(brute, new int[]{1, 2, 3}, 1, new int[]{3, 1, 2}, "[暴力] k=1");
+        check(brute, new int[]{1, 2, 3, 4, 5}, 4, new int[]{2, 3, 4, 5, 1}, "[暴力] k=n-1");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(BruteForce brute, int[] input, int k, int[] expected, String label) {
+        int[] actual = input.clone();
+        brute.rotate(actual, k);
+        boolean ok = Arrays.equals(actual, expected);
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-22s k=%-2d actual=%-20s expected=%-20s %s%n",
+                label, k, Arrays.toString(actual), Arrays.toString(expected), ok ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, int[] input, int k, int[] expected, String label) {
@@ -87,6 +111,25 @@ public class Q07_LeetCode_0189_Rotate_Array {
         if (ok) passed++; else failed++;
         System.out.printf("%-22s k=%-2d actual=%-20s expected=%-20s %s%n",
                 label, k, Arrays.toString(actual), Arrays.toString(expected), ok ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：每次把最后一个元素搬到最前面，重复 k % n 次。
+    // 时间 O(n·k) / 空间 O(1)。
+    static class BruteForce {
+        public void rotate(int[] nums, int k) {
+            int n = nums.length;
+            if (n <= 1) {
+                return;
+            }
+            k %= n;
+            for (int t = 0; t < k; t++) {
+                int last = nums[n - 1];
+                for (int i = n - 1; i > 0; i--) {
+                    nums[i] = nums[i - 1];
+                }
+                nums[0] = last;
+            }
+        }
     }
 
     private static void summary() {

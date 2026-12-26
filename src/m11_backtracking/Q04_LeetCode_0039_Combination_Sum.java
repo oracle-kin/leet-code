@@ -27,6 +27,39 @@ public class Q04_LeetCode_0039_Combination_Sum {
     private static int passed = 0;
     private static int failed = 0;
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("example1 [2,3,6,7] target=7", s.combinationSum(new int[]{2, 3, 6, 7}, 7),
+                List.of(List.of(2, 2, 3), List.of(7)));
+        check("example2 [2,3,5] target=8", s.combinationSum(new int[]{2, 3, 5}, 8),
+                List.of(List.of(2, 2, 2, 2), List.of(2, 3, 3), List.of(3, 5)));
+        check("no solution [2] target=1", s.combinationSum(new int[]{2}, 1),
+                List.of());
+        check("reuse single [1] target=2", s.combinationSum(new int[]{1}, 2),
+                List.of(List.of(1, 1)));
+        check("two candidates [3,5] target=8", s.combinationSum(new int[]{3, 5}, 8),
+                List.of(List.of(3, 5)));
+        check("unsorted input [5,2,3] target=5", s.combinationSum(new int[]{5, 2, 3}, 5),
+                List.of(List.of(2, 3), List.of(5)));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1 [2,3,6,7] target=7", brute.combinationSum(new int[]{2, 3, 6, 7}, 7),
+                List.of(List.of(2, 2, 3), List.of(7)));
+        check("[暴力] example2 [2,3,5] target=8", brute.combinationSum(new int[]{2, 3, 5}, 8),
+                List.of(List.of(2, 2, 2, 2), List.of(2, 3, 3), List.of(3, 5)));
+        check("[暴力] no solution [2] target=1", brute.combinationSum(new int[]{2}, 1),
+                List.of());
+        check("[暴力] reuse single [1] target=2", brute.combinationSum(new int[]{1}, 2),
+                List.of(List.of(1, 1)));
+        check("[暴力] two candidates [3,5] target=8", brute.combinationSum(new int[]{3, 5}, 8),
+                List.of(List.of(3, 5)));
+        check("[暴力] unsorted input [5,2,3] target=5", brute.combinationSum(new int[]{5, 2, 3}, 5),
+                List.of(List.of(2, 3), List.of(5)));
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<List<Integer>> combinationSum(int[] candidates, int target) {
@@ -55,22 +88,28 @@ public class Q04_LeetCode_0039_Combination_Sum {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("example1 [2,3,6,7] target=7", s.combinationSum(new int[]{2, 3, 6, 7}, 7),
-                List.of(List.of(2, 2, 3), List.of(7)));
-        check("example2 [2,3,5] target=8", s.combinationSum(new int[]{2, 3, 5}, 8),
-                List.of(List.of(2, 2, 2, 2), List.of(2, 3, 3), List.of(3, 5)));
-        check("no solution [2] target=1", s.combinationSum(new int[]{2}, 1),
-                List.of());
-        check("reuse single [1] target=2", s.combinationSum(new int[]{1}, 2),
-                List.of(List.of(1, 1)));
-        check("two candidates [3,5] target=8", s.combinationSum(new int[]{3, 5}, 8),
-                List.of(List.of(3, 5)));
-        check("unsorted input [5,2,3] target=5", s.combinationSum(new int[]{5, 2, 3}, 5),
-                List.of(List.of(2, 3), List.of(5)));
+    // 暴力解法：不排序不剪枝，DFS 按非递减下标枚举所有可重复选择的组合；时间 指数级 / 空间 O(target/min)
+    static class BruteForce {
+        public List<List<Integer>> combinationSum(int[] candidates, int target) {
+            List<List<Integer>> res = new ArrayList<>();
+            dfs(candidates, 0, target, new ArrayList<>(), res);
+            return res;
+        }
 
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+        private void dfs(int[] c, int start, int remain, List<Integer> path, List<List<Integer>> res) {
+            if (remain == 0) {
+                res.add(new ArrayList<>(path));
+                return;
+            }
+            if (remain < 0) {
+                return;
+            }
+            for (int i = start; i < c.length; i++) {
+                path.add(c[i]);
+                dfs(c, i, remain - c[i], path, res);
+                path.remove(path.size() - 1);
+            }
+        }
     }
 
     // 组合内非递减，内部排序 + 外部排序做归一化

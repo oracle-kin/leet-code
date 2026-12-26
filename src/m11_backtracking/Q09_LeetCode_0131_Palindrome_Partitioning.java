@@ -80,7 +80,59 @@ public class Q09_LeetCode_0131_Palindrome_Partitioning {
                 List.of(List.of("a", "b", "b", "a"), List.of("a", "bb", "a"),
                         List.of("abba")));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example \"aab\"", brute.partition("aab"),
+                List.of(List.of("a", "a", "b"), List.of("aa", "b")));
+        check("[暴力] single \"a\"", brute.partition("a"), List.of(List.of("a")));
+        check("[暴力] \"ab\"", brute.partition("ab"), List.of(List.of("a", "b")));
+        check("[暴力] \"efe\"", brute.partition("efe"),
+                List.of(List.of("e", "f", "e"), List.of("efe")));
+        check("[暴力] \"aaa\"", brute.partition("aaa"),
+                List.of(List.of("a", "a", "a"), List.of("a", "aa"),
+                        List.of("aa", "a"), List.of("aaa")));
+        check("[暴力] \"abcd\"", brute.partition("abcd"),
+                List.of(List.of("a", "b", "c", "d")));
+        check("[暴力] \"abba\"", brute.partition("abba"),
+                List.of(List.of("a", "b", "b", "a"), List.of("a", "bb", "a"),
+                        List.of("abba")));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：从每个位置枚举所有切法，每段用双指针现场判断回文；时间 O(n·2^n) / 空间 O(n)
+    static class BruteForce {
+        public List<List<String>> partition(String s) {
+            List<List<String>> res = new ArrayList<>();
+            dfs(s, 0, new ArrayList<>(), res);
+            return res;
+        }
+
+        private void dfs(String s, int start, List<String> path, List<List<String>> res) {
+            if (start == s.length()) {
+                res.add(new ArrayList<>(path));
+                return;
+            }
+            for (int end = start; end < s.length(); end++) {
+                if (!isPalindrome(s, start, end)) {
+                    continue;
+                }
+                path.add(s.substring(start, end + 1));
+                dfs(s, end + 1, path, res);
+                path.remove(path.size() - 1);
+            }
+        }
+
+        private boolean isPalindrome(String s, int l, int r) {
+            while (l < r) {
+                if (s.charAt(l) != s.charAt(r)) {
+                    return false;
+                }
+                l++;
+                r--;
+            }
+            return true;
+        }
     }
 
     // 分割段内部顺序有意义；只对外层分割方案排序（按字典序）

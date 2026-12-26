@@ -30,6 +30,51 @@ package m04_sliding_window;
 
 public class Q05_LeetCode_0424_Longest_Repeating_Character_Replacement {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.characterReplacement("ABAB", 2), 4, "题面示例 1");
+        check(solution.characterReplacement("AABABBA", 1), 4, "题面示例 2");
+
+        // 边界
+        check(solution.characterReplacement("AAAA", 0), 4, "全相同 k=0");
+        check(solution.characterReplacement("ABCDE", 1), 2, "全不同 k=1");
+        check(solution.characterReplacement("ABCDEF", 2), 3, "全不同 k=2");
+        check(solution.characterReplacement("A", 0), 1, "单字符");
+        check(solution.characterReplacement("", 3), 0, "空串");
+        check(solution.characterReplacement("ABAA", 0), 2, "k=0 取连续相同");
+        check(solution.characterReplacement("ABBB", 2), 4, "替换 1 个字符");
+        check(solution.characterReplacement("BAAAB", 2), 5, "替换两端字符");
+        check(solution.characterReplacement("AAABBB", 3), 6, "k 足够大覆盖全串");
+        check(solution.characterReplacement("AAABBB", 2), 5, "k 略小");
+        check(solution.characterReplacement("ABABAB", 1), 3, "交替串 k=1");
+        check(solution.characterReplacement("ABABAB", 2), 5, "交替串 k=2");
+        check(solution.characterReplacement("AABBB", 0), 3, "k=0 非全同");
+        check(solution.characterReplacement("ABABB", 2), 5, "替换全部 A");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.characterReplacement("ABAB", 2), 4, "[暴力] 题面示例 1");
+        check(brute.characterReplacement("AABABBA", 1), 4, "[暴力] 题面示例 2");
+        check(brute.characterReplacement("AAAA", 0), 4, "[暴力] 全相同 k=0");
+        check(brute.characterReplacement("ABCDE", 1), 2, "[暴力] 全不同 k=1");
+        check(brute.characterReplacement("ABCDEF", 2), 3, "[暴力] 全不同 k=2");
+        check(brute.characterReplacement("A", 0), 1, "[暴力] 单字符");
+        check(brute.characterReplacement("", 3), 0, "[暴力] 空串");
+        check(brute.characterReplacement("ABAA", 0), 2, "[暴力] k=0 取连续相同");
+        check(brute.characterReplacement("ABBB", 2), 4, "[暴力] 替换 1 个字符");
+        check(brute.characterReplacement("BAAAB", 2), 5, "[暴力] 替换两端字符");
+        check(brute.characterReplacement("AAABBB", 3), 6, "[暴力] k 足够大覆盖全串");
+        check(brute.characterReplacement("AAABBB", 2), 5, "[暴力] k 略小");
+        check(brute.characterReplacement("ABABAB", 1), 3, "[暴力] 交替串 k=1");
+        check(brute.characterReplacement("ABABAB", 2), 5, "[暴力] 交替串 k=2");
+        check(brute.characterReplacement("AABBB", 0), 3, "[暴力] k=0 非全同");
+        check(brute.characterReplacement("ABABB", 2), 5, "[暴力] 替换全部 A");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int characterReplacement(String s, int k) {
@@ -57,30 +102,27 @@ public class Q05_LeetCode_0424_Longest_Repeating_Character_Replacement {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.characterReplacement("ABAB", 2), 4, "题面示例 1");
-        check(solution.characterReplacement("AABABBA", 1), 4, "题面示例 2");
-
-        // 边界
-        check(solution.characterReplacement("AAAA", 0), 4, "全相同 k=0");
-        check(solution.characterReplacement("ABCDE", 1), 2, "全不同 k=1");
-        check(solution.characterReplacement("ABCDEF", 2), 3, "全不同 k=2");
-        check(solution.characterReplacement("A", 0), 1, "单字符");
-        check(solution.characterReplacement("", 3), 0, "空串");
-        check(solution.characterReplacement("ABAA", 0), 2, "k=0 取连续相同");
-        check(solution.characterReplacement("ABBB", 2), 4, "替换 1 个字符");
-        check(solution.characterReplacement("BAAAB", 2), 5, "替换两端字符");
-        check(solution.characterReplacement("AAABBB", 3), 6, "k 足够大覆盖全串");
-        check(solution.characterReplacement("AAABBB", 2), 5, "k 略小");
-        check(solution.characterReplacement("ABABAB", 1), 3, "交替串 k=1");
-        check(solution.characterReplacement("ABABAB", 2), 5, "交替串 k=2");
-        check(solution.characterReplacement("AABBB", 0), 3, "k=0 非全同");
-        check(solution.characterReplacement("ABABB", 2), 5, "替换全部 A");
-
-        summary();
+    // 暴力解法：枚举所有区间 [l, r]，统计 26 个字母频次，所需替换次数 = 区间长度 - 最大频次，
+    // 与 k 比较取最长；时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int characterReplacement(String s, int k) {
+            if (s == null || s.isEmpty()) {
+                return 0;
+            }
+            int best = 0;
+            for (int left = 0; left < s.length(); left++) {
+                int[] count = new int[26];
+                int maxFreq = 0;
+                for (int right = left; right < s.length(); right++) {
+                    maxFreq = Math.max(maxFreq, ++count[s.charAt(right) - 'A']);
+                    int len = right - left + 1;
+                    if (len - maxFreq <= k) {
+                        best = Math.max(best, len);
+                    }
+                }
+            }
+            return best;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

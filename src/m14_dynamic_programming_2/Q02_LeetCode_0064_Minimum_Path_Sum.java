@@ -58,7 +58,42 @@ public class Q02_LeetCode_0064_Minimum_Path_Sum {
         check("单列", s.minPathSum(new int[][]{{1}, {2}, {3}}), 6);
         check("空网格", s.minPathSum(new int[][]{}), 0);
         check("200x200 全 100 边界", s.minPathSum(gridOf(200, 200, 100)), 39900);
+
+        // 暴力解法：只跑小网格用例（200x200 路径数指数级，dfs 枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1", brute.minPathSum(new int[][]{{1, 3, 1}, {1, 5, 1}, {4, 2, 1}}), 7);
+        check("[暴力] 示例2", brute.minPathSum(new int[][]{{1, 2, 3}, {4, 5, 6}}), 12);
+        check("[暴力] 单格 [5]", brute.minPathSum(new int[][]{{5}}), 5);
+        check("[暴力] 全零 2x2", brute.minPathSum(new int[][]{{0, 0}, {0, 0}}), 0);
+        check("[暴力] 2x2", brute.minPathSum(new int[][]{{1, 2}, {3, 4}}), 7);
+        check("[暴力] 单行", brute.minPathSum(new int[][]{{1, 2, 3, 4, 5}}), 15);
+        check("[暴力] 单列", brute.minPathSum(new int[][]{{1}, {2}, {3}}), 6);
+        check("[暴力] 空网格", brute.minPathSum(new int[][]{}), 0);
         printSummary();
+    }
+
+    // 暴力解法：dfs 枚举所有向右/向下路径并求路径和。时间指数级 / 空间 O(m+n)（递归栈）。
+    static class BruteForce {
+        public int minPathSum(int[][] grid) {
+            if (grid == null || grid.length == 0 || grid[0].length == 0) {
+                return 0;
+            }
+            return dfs(grid, 0, 0);
+        }
+
+        private int dfs(int[][] grid, int i, int j) {
+            if (i == grid.length - 1 && j == grid[0].length - 1) {
+                return grid[i][j];
+            }
+            int best = Integer.MAX_VALUE;
+            if (i + 1 < grid.length) {
+                best = Math.min(best, grid[i][j] + dfs(grid, i + 1, j));
+            }
+            if (j + 1 < grid[0].length) {
+                best = Math.min(best, grid[i][j] + dfs(grid, i, j + 1));
+            }
+            return best;
+        }
     }
 
     private static int[][] gridOf(int rows, int cols, int value) {

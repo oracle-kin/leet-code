@@ -62,9 +62,6 @@ public class Q15_LeetCode_0402_Remove_K_Digits {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -98,7 +95,48 @@ public class Q15_LeetCode_0402_Remove_K_Digits {
         check(solution, "1200", 1, "100", "1200, k=1 -> 100");
         check(solution, "10", 0, "10", "10, k=0");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute, "1432219", 3, "1219", "[暴力] 示例 1432219, k=3");
+        check(brute, "10200", 1, "200", "[暴力] 示例 10200, k=1");
+        check(brute, "10", 2, "0", "[暴力] 示例 10, k=2");
+        check(brute, "10", 1, "0", "[暴力] 10, k=1 去前导 0");
+        check(brute, "0", 0, "0", "[暴力] 0, k=0");
+        check(brute, "0", 1, "0", "[暴力] 0, k=1 全删");
+        check(brute, "9", 1, "0", "[暴力] 单数字全删");
+        check(brute, "10", 0, "10", "[暴力] 10, k=0 不变");
+        check(brute, "10200", 0, "10200", "[暴力] 10200, k=0 不变");
+        check(brute, "10200", 2, "0", "[暴力] 10200, k=2 全 0");
+        check(brute, "999", 1, "99", "[暴力] 递减? 999 从末尾删");
+        check(brute, "1234", 2, "12", "[暴力] 递增从末尾删");
+        check(brute, "112", 1, "11", "[暴力] 前部相等");
+        check(brute, "100200", 1, "200", "[暴力] 100200, k=1");
+        check(brute, "100200", 2, "0", "[暴力] 100200, k=2 -> 0");
+        check(brute, "4321", 2, "21", "[暴力] 递减 4321");
+        check(brute, "10001", 1, "1", "[暴力] 10001 -> 1");
+        check(brute, "1111", 2, "11", "[暴力] 全相同");
+        check(brute, "1234567890", 9, "0", "[暴力] 递增后 0 -> 0");
+        check(brute, "12345", 4, "1", "[暴力] 递增删到 1 位");
+        check(brute, "98765", 4, "5", "[暴力] 递减删到 1 位");
+        check(brute, "000", 0, "0", "[暴力] 全 0 原样 -> 0");
+        check(brute, "100", 1, "0", "[暴力] 100, k=1 -> 0");
+        check(brute, "100", 2, "0", "[暴力] 100, k=2 -> 0");
+        check(brute, "1200", 1, "100", "[暴力] 1200, k=1 -> 100");
+        check(brute, "10", 0, "10", "[暴力] 10, k=0");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(BruteForce brute, String num, int k, String expected, String label) {
+        String actual = brute.removeKdigits(num, k);
+        boolean ok = expected.equals(actual);
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-28s k=%-2d actual=%-10s expected=%-10s %s%n",
+                label, k, actual, expected, ok ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, String num, int k, String expected, String label) {
@@ -107,6 +145,51 @@ public class Q15_LeetCode_0402_Remove_K_Digits {
         if (ok) passed++; else failed++;
         System.out.printf("%-28s k=%-2d actual=%-10s expected=%-10s %s%n",
                 label, k, actual, expected, ok ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：递归枚举保留 n-k 个位置的所有组合，逐一去掉前导 0 后取数值最小者。
+    // 时间 O(C(n, k)·n) / 空间 O(n)。
+    static class BruteForce {
+        private String best;
+
+        public String removeKdigits(String num, int k) {
+            if (num == null || num.isEmpty() || k >= num.length()) {
+                return "0";
+            }
+            best = null;
+            dfs(num, 0, num.length() - k, new StringBuilder());
+            return best;
+        }
+
+        private void dfs(String num, int start, int remaining, StringBuilder cur) {
+            if (remaining == 0) {
+                String candidate = stripLeadingZeros(cur.toString());
+                if (best == null || smaller(candidate, best)) {
+                    best = candidate;
+                }
+                return;
+            }
+            for (int i = start; i <= num.length() - remaining; i++) {
+                cur.append(num.charAt(i));
+                dfs(num, i + 1, remaining - 1, cur);
+                cur.setLength(cur.length() - 1);
+            }
+        }
+
+        private String stripLeadingZeros(String s) {
+            int i = 0;
+            while (i < s.length() && s.charAt(i) == '0') {
+                i++;
+            }
+            return i == s.length() ? "0" : s.substring(i);
+        }
+
+        private boolean smaller(String a, String b) {
+            if (a.length() != b.length()) {
+                return a.length() < b.length();
+            }
+            return a.compareTo(b) < 0;
+        }
     }
 
     private static void summary() {

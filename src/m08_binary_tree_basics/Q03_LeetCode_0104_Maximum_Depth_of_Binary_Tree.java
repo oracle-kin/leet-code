@@ -48,6 +48,33 @@ public class Q03_LeetCode_0104_Maximum_Depth_of_Binary_Tree {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [3,9,20,null,null,15,7]",
+                sol.maxDepth(build(new Integer[]{3, 9, 20, null, null, 15, 7})), 3);
+        check("空树 []", sol.maxDepth(build(new Integer[]{})), 0);
+        check("null root", sol.maxDepth(null), 0);
+        check("单节点 [1]", sol.maxDepth(build(new Integer[]{1})), 1);
+        check("右斜树 [1,null,2,null,3]", sol.maxDepth(build(new Integer[]{1, null, 2, null, 3})), 3);
+        check("左斜树 [1,2,null,3]", sol.maxDepth(build(new Integer[]{1, 2, null, 3})), 3);
+        check("负值 [1,-2,-3,4]", sol.maxDepth(build(new Integer[]{1, -2, -3, 4})), 3);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [3,9,20,null,null,15,7]",
+                brute.maxDepth(build(new Integer[]{3, 9, 20, null, null, 15, 7})), 3);
+        check("[暴力] 空树 []", brute.maxDepth(build(new Integer[]{})), 0);
+        check("[暴力] null root", brute.maxDepth(null), 0);
+        check("[暴力] 单节点 [1]", brute.maxDepth(build(new Integer[]{1})), 1);
+        check("[暴力] 右斜树 [1,null,2,null,3]",
+                brute.maxDepth(build(new Integer[]{1, null, 2, null, 3})), 3);
+        check("[暴力] 左斜树 [1,2,null,3]", brute.maxDepth(build(new Integer[]{1, 2, null, 3})), 3);
+        check("[暴力] 负值 [1,-2,-3,4]", brute.maxDepth(build(new Integer[]{1, -2, -3, 4})), 3);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -86,18 +113,21 @@ public class Q03_LeetCode_0104_Maximum_Depth_of_Binary_Tree {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [3,9,20,null,null,15,7]",
-                sol.maxDepth(build(new Integer[]{3, 9, 20, null, null, 15, 7})), 3);
-        check("空树 []", sol.maxDepth(build(new Integer[]{})), 0);
-        check("null root", sol.maxDepth(null), 0);
-        check("单节点 [1]", sol.maxDepth(build(new Integer[]{1})), 1);
-        check("右斜树 [1,null,2,null,3]", sol.maxDepth(build(new Integer[]{1, null, 2, null, 3})), 3);
-        check("左斜树 [1,2,null,3]", sol.maxDepth(build(new Integer[]{1, 2, null, 3})), 3);
-        check("负值 [1,-2,-3,4]", sol.maxDepth(build(new Integer[]{1, -2, -3, 4})), 3);
+    // 暴力解法：DFS 遍历整棵树，维护当前深度并记录最大值；时间 O(n) / 空间 O(h)
+    static class BruteForce {
+        public int maxDepth(TreeNode root) {
+            int[] max = {0};
+            dfs(root, 1, max);
+            return max[0];
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private void dfs(TreeNode node, int depth, int[] max) {
+            if (node == null) {
+                return;
+            }
+            max[0] = Math.max(max[0], depth);
+            dfs(node.left, depth + 1, max);
+            dfs(node.right, depth + 1, max);
+        }
     }
 }

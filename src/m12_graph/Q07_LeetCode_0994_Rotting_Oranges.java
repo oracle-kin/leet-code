@@ -97,7 +97,79 @@ public class Q07_LeetCode_0994_Rotting_Oranges {
                 {1, 1, 2}
         }), 2);
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新网格）
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1", brute.orangesRotting(new int[][]{
+                {2, 1, 1},
+                {1, 1, 0},
+                {0, 1, 1}
+        }), 4);
+        check("[暴力] example2 unreachable", brute.orangesRotting(new int[][]{
+                {2, 1, 1},
+                {0, 1, 1},
+                {1, 0, 1}
+        }), -1);
+        check("[暴力] no fresh and one rotten", brute.orangesRotting(new int[][]{{0, 2}}), 0);
+        check("[暴力] all empty", brute.orangesRotting(new int[][]{{0}}), 0);
+        check("[暴力] fresh only", brute.orangesRotting(new int[][]{{1}}), -1);
+        check("[暴力] rotten only", brute.orangesRotting(new int[][]{{2}}), 0);
+        check("[暴力] adjacent fresh", brute.orangesRotting(new int[][]{{1, 2}}), 1);
+        check("[暴力] both sides spread", brute.orangesRotting(new int[][]{{1, 2, 1}}), 1);
+        check("[暴力] two sources", brute.orangesRotting(new int[][]{
+                {2, 1, 1},
+                {0, 0, 1},
+                {1, 1, 2}
+        }), 2);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：每分钟扫描整个网格，把与腐烂橘子相邻的新鲜橘子变烂，直到不再变化。
+    // 时间 O(分钟数·m·n) / 空间 O(m·n)（本分钟待腐烂位置）。
+    static class BruteForce {
+        private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        public int orangesRotting(int[][] grid) {
+            if (grid == null || grid.length == 0 || grid[0].length == 0) {
+                return 0;
+            }
+            int rows = grid.length, cols = grid[0].length;
+            int minutes = 0;
+            while (true) {
+                int[][] toRot = new int[rows * cols][2];
+                int cnt = 0;
+                for (int r = 0; r < rows; r++) {
+                    for (int c = 0; c < cols; c++) {
+                        if (grid[r][c] != 1) {
+                            continue;
+                        }
+                        for (int[] d : DIRS) {
+                            int nr = r + d[0], nc = c + d[1];
+                            if (nr >= 0 && nr < rows && nc >= 0 && nc < cols && grid[nr][nc] == 2) {
+                                toRot[cnt++] = new int[]{r, c};
+                                break;
+                            }
+                        }
+                    }
+                }
+                if (cnt == 0) {
+                    break;
+                }
+                // 本分钟扫描结束后统一变烂，避免同分钟连锁扩散
+                for (int i = 0; i < cnt; i++) {
+                    grid[toRot[i][0]][toRot[i][1]] = 2;
+                }
+                minutes++;
+            }
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (grid[r][c] == 1) {
+                        return -1;
+                    }
+                }
+            }
+            return minutes;
+        }
     }
 
     private static void check(String name, int actual, int expected) {

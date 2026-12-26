@@ -50,7 +50,46 @@ public class Q05_LeetCode_0122_Best_Time_to_Buy_and_Sell_Stock_II {
         check("多次波段 [1,5,1,5]", s.maxProfit(new int[]{1, 5, 1, 5}), 8);
         check("中间下跌 [2,1,2,0,1]", s.maxProfit(new int[]{2, 1, 2, 0, 1}), 2);
         check("大价格 [0,10000,0,10000]", s.maxProfit(new int[]{0, 10000, 0, 10000}), 20000);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 震荡 [7,1,5,3,6,4]", brute.maxProfit(new int[]{7, 1, 5, 3, 6, 4}), 7);
+        check("[暴力] 示例2 单调上涨 [1,2,3,4,5]", brute.maxProfit(new int[]{1, 2, 3, 4, 5}), 4);
+        check("[暴力] 示例3 单调下跌 [7,6,4,3,1]", brute.maxProfit(new int[]{7, 6, 4, 3, 1}), 0);
+        check("[暴力] 空数组", brute.maxProfit(new int[]{}), 0);
+        check("[暴力] 单元素 [1]", brute.maxProfit(new int[]{1}), 0);
+        check("[暴力] 全零 [0,0,0]", brute.maxProfit(new int[]{0, 0, 0}), 0);
+        check("[暴力] 多次波段 [1,5,1,5]", brute.maxProfit(new int[]{1, 5, 1, 5}), 8);
+        check("[暴力] 中间下跌 [2,1,2,0,1]", brute.maxProfit(new int[]{2, 1, 2, 0, 1}), 2);
+        check("[暴力] 大价格 [0,10000,0,10000]", brute.maxProfit(new int[]{0, 10000, 0, 10000}), 20000);
         printSummary();
+    }
+
+    // 暴力解法：DFS 枚举每天买/卖/不操作的选择，取最大利润。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int maxProfit(int[] prices) {
+            if (prices == null || prices.length == 0) {
+                return 0;
+            }
+            return dfs(prices, 0, false, 0);
+        }
+
+        private int dfs(int[] prices, int day, boolean holding, int profit) {
+            if (day == prices.length) {
+                return profit;
+            }
+            // 今天不操作
+            int best = dfs(prices, day + 1, holding, profit);
+            if (holding) {
+                // 今天卖出
+                best = Math.max(best, dfs(prices, day + 1, false, profit + prices[day]));
+            } else {
+                // 今天买入
+                best = Math.max(best, dfs(prices, day + 1, true, profit - prices[day]));
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

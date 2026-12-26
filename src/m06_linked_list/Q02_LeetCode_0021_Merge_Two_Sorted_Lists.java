@@ -63,7 +63,37 @@ public class Q02_LeetCode_0021_Merge_Two_Sorted_Lists {
         check("负数与不同长度", toList(s.mergeTwoLists(build(-5, 0, 3), build(1, 2))), List.of(-5, 0, 1, 2, 3));
         check("全相同值", toList(s.mergeTwoLists(build(2, 2), build(2, 2, 2))), List.of(2, 2, 2, 2, 2));
         check("左空右非空", toList(s.mergeTwoLists(null, build(1, 2, 3))), List.of(1, 2, 3));
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,4]+[1,3,4]", toList(brute.mergeTwoLists(build(1, 2, 4), build(1, 3, 4))), List.of(1, 1, 2, 3, 4, 4));
+        check("[暴力] 示例2 空+[0]", toList(brute.mergeTwoLists(build(), build(0))), List.of(0));
+        check("[暴力] 示例3 双空", toList(brute.mergeTwoLists(build(), build())), List.of());
+        check("[暴力] 负数与不同长度", toList(brute.mergeTwoLists(build(-5, 0, 3), build(1, 2))), List.of(-5, 0, 1, 2, 3));
+        check("[暴力] 全相同值", toList(brute.mergeTwoLists(build(2, 2), build(2, 2, 2))), List.of(2, 2, 2, 2, 2));
+        check("[暴力] 左空右非空", toList(brute.mergeTwoLists(null, build(1, 2, 3))), List.of(1, 2, 3));
         summary();
+    }
+
+    // 暴力解法：收集两链表的值后排序，再重建新链表。
+    // 时间 O((m+n)log(m+n)) / 空间 O(m+n)。
+    static class BruteForce {
+        public ListNode mergeTwoLists(ListNode list1, ListNode list2) {
+            List<Integer> vals = new ArrayList<>();
+            for (ListNode cur = list1; cur != null; cur = cur.next) {
+                vals.add(cur.val);
+            }
+            for (ListNode cur = list2; cur != null; cur = cur.next) {
+                vals.add(cur.val);
+            }
+            java.util.Collections.sort(vals);
+            ListNode dummy = new ListNode(0);
+            ListNode tail = dummy;
+            for (int v : vals) {
+                tail.next = new ListNode(v);
+                tail = tail.next;
+            }
+            return dummy.next;
+        }
     }
 
     private static ListNode build(int... vals) {

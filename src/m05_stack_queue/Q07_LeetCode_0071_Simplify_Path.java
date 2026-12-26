@@ -62,9 +62,6 @@ public class Q07_LeetCode_0071_Simplify_Path {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -92,7 +89,84 @@ public class Q07_LeetCode_0071_Simplify_Path {
         check(solution.simplifyPath("/.hidden/a"), "/.hidden/a", "点开头目录");
         check(solution.simplifyPath("/../a"), "/a", "开头越界回退");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.simplifyPath("/home/"), "/home", "[暴力] 题面示例 1");
+        check(brute.simplifyPath("/../"), "/", "[暴力] 题面示例 2");
+        check(brute.simplifyPath("/home//foo/"), "/home/foo", "[暴力] 题面示例 3");
+        check(brute.simplifyPath("/"), "/", "[暴力] 根路径");
+        check(brute.simplifyPath("/."), "/", "[暴力] 单点");
+        check(brute.simplifyPath("/.."), "/", "[暴力] 根目录回退");
+        check(brute.simplifyPath("/a/./b/../../c/"), "/c", "[暴力] 多级回退");
+        check(brute.simplifyPath("/a/../../b/../c//.//"), "/c", "[暴力] 根以上回退忽略");
+        check(brute.simplifyPath("/a//b////c/d//././/.."), "/a/b/c", "[暴力] 大量斜杠与点");
+        check(brute.simplifyPath("/..."), "/...", "[暴力] 三点是合法目录");
+        check(brute.simplifyPath("/a/.."), "/", "[暴力] 回退到根");
+        check(brute.simplifyPath("/a/b/c/../../../.."), "/", "[暴力] 多次越界回退");
+        check(brute.simplifyPath("/.../a/../b/c/../d/./"), "/.../b/d", "[暴力] 混合特殊目录名");
+        check(brute.simplifyPath("/usr/local/bin/../lib"), "/usr/local/lib", "[暴力] 常见路径");
+        check(brute.simplifyPath("/a/.../b"), "/a/.../b", "[暴力] 中间三点目录");
+        check(brute.simplifyPath("//"), "/", "[暴力] 全斜杠");
+        check(brute.simplifyPath("/a/b/.."), "/a", "[暴力] 末尾回退");
+        check(brute.simplifyPath("/a/../b"), "/b", "[暴力] 中间回退");
+        check(brute.simplifyPath("/.hidden/a"), "/.hidden/a", "[暴力] 点开头目录");
+        check(brute.simplifyPath("/../a"), "/a", "[暴力] 开头越界回退");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：反复用字符串替换处理 "/./"、"//" 和 "/../" 直到不再变化。
+    // 最坏时间 O(n²) / 空间 O(n)。
+    static class BruteForce {
+        public String simplifyPath(String path) {
+            if (path == null || path.isEmpty()) {
+                return "/";
+            }
+            String cur = path.startsWith("/") ? path : "/" + path;
+            boolean changed = true;
+            while (changed) {
+                changed = false;
+                int idx;
+                while ((idx = cur.indexOf("/./")) >= 0) {
+                    cur = cur.substring(0, idx) + "/" + cur.substring(idx + 3);
+                    changed = true;
+                }
+                if (cur.endsWith("/.")) {
+                    cur = cur.substring(0, cur.length() - 2);
+                    if (cur.isEmpty()) {
+                        cur = "/";
+                    }
+                    changed = true;
+                }
+                while ((idx = cur.indexOf("//")) >= 0) {
+                    cur = cur.substring(0, idx) + cur.substring(idx + 1);
+                    changed = true;
+                }
+                while ((idx = cur.indexOf("/../")) >= 0) {
+                    int prev = cur.lastIndexOf('/', idx - 1);
+                    if (prev >= 0) {
+                        cur = cur.substring(0, prev) + cur.substring(idx + 3);
+                    } else {
+                        cur = "/" + cur.substring(idx + 4);
+                    }
+                    changed = true;
+                }
+                if (cur.endsWith("/..")) {
+                    int dotIdx = cur.length() - 3;
+                    int prev = cur.lastIndexOf('/', dotIdx - 1);
+                    cur = prev >= 0 ? cur.substring(0, prev) + "/" : "/";
+                    changed = true;
+                }
+                if (cur.length() > 1 && cur.endsWith("/")) {
+                    cur = cur.substring(0, cur.length() - 1);
+                    changed = true;
+                }
+            }
+            return cur.isEmpty() ? "/" : cur;
+        }
     }
 
     private static void check(String actual, String expected, String label) {

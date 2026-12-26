@@ -21,6 +21,9 @@
  */
 package m16_trie_design;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Q02_LeetCode_0211_Design_Add_and_Search_Words_Data_Structure {
 
     // 提交到 LeetCode 时，把 WordDictionary 类取出并去掉 static；本地调试保留外层包装。
@@ -73,9 +76,6 @@ public class Q02_LeetCode_0211_Design_Add_and_Search_Words_Data_Structure {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         // LeetCode 示例
         WordDictionary wd = new WordDictionary();
@@ -116,7 +116,78 @@ public class Q02_LeetCode_0211_Design_Add_and_Search_Words_Data_Structure {
         check(w3.search("b.t"), true, "b.t 命中 bat");
         check(w3.search("b.."), true, "b.. 命中 bat");
 
+        // 暴力解法：同一批场景在全新实例上重放
+        BruteForce b1 = new BruteForce();
+        b1.addWord("bad");
+        b1.addWord("dad");
+        b1.addWord("mad");
+        check(b1.search("pad"), false, "[暴力] 示例 search(pad)");
+        check(b1.search("bad"), true, "[暴力] 示例 search(bad)");
+        check(b1.search(".ad"), true, "[暴力] 示例 search(.ad)");
+        check(b1.search("b.."), true, "[暴力] 示例 search(b..)");
+
+        BruteForce b2 = new BruteForce();
+        b2.addWord("a");
+        b2.addWord("ab");
+        check(b2.search("."), true, "[暴力] 单字符通配 .");
+        check(b2.search("a"), true, "[暴力] 精确 a");
+        check(b2.search(".."), true, "[暴力] 两位通配 ..");
+        check(b2.search("..."), false, "[暴力] 长度过长 ...");
+        check(b2.search(".b"), true, "[暴力] .b 命中 ab");
+        check(b2.search("a."), true, "[暴力] a. 命中 ab");
+        check(b2.search("b"), false, "[暴力] 未插入 b");
+        check(b2.search("a.b"), false, "[暴力] 长度不匹配 a.b");
+
+        BruteForce b3 = new BruteForce();
+        b3.addWord("at");
+        b3.addWord("and");
+        b3.addWord("an");
+        b3.addWord("add");
+        check(b3.search("a"), false, "[暴力] 前缀 an 不是完整单词");
+        check(b3.search(".at"), false, "[暴力] 缺少 ?at 匹配");
+        b3.addWord("bat");
+        check(b3.search(".at"), true, "[暴力] 补 bat 后 .at");
+        check(b3.search("an."), true, "[暴力] an. 命中 and");
+        check(b3.search("a.d"), true, "[暴力] a.d 命中 and/add");
+        check(b3.search("a.."), true, "[暴力] a.. 命中 and/add");
+        check(b3.search("a..."), false, "[暴力] a... 无匹配");
+        check(b3.search("b.t"), true, "[暴力] b.t 命中 bat");
+        check(b3.search("b.."), true, "[暴力] b.. 命中 bat");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：HashSet 存所有单词；search 时遍历同长度单词逐字符比较，遇 '.' 跳过。
+    // 时间：addWord O(1)，search O(n·L)（n 为单词总数，L 为单词长度） / 空间 O(总字符数)。
+    static class BruteForce {
+        private final Set<String> words = new HashSet<>();
+
+        public void addWord(String word) {
+            words.add(word);
+        }
+
+        public boolean search(String word) {
+            for (String w : words) {
+                if (w.length() != word.length()) {
+                    continue;
+                }
+                boolean match = true;
+                for (int i = 0; i < word.length(); i++) {
+                    char c = word.charAt(i);
+                    if (c != '.' && c != w.charAt(i)) {
+                        match = false;
+                        break;
+                    }
+                }
+                if (match) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

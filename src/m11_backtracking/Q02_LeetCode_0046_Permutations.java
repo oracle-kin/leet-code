@@ -69,7 +69,50 @@ public class Q02_LeetCode_0046_Permutations {
                 List.of(List.of(-1, 0, 5), List.of(-1, 5, 0), List.of(0, -1, 5),
                         List.of(0, 5, -1), List.of(5, -1, 0), List.of(5, 0, -1)));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example [1,2,3]", brute.permute(new int[]{1, 2, 3}),
+                List.of(List.of(1, 2, 3), List.of(1, 3, 2), List.of(2, 1, 3),
+                        List.of(2, 3, 1), List.of(3, 1, 2), List.of(3, 2, 1)));
+        check("[暴力] two elements [0,1]", brute.permute(new int[]{0, 1}),
+                List.of(List.of(0, 1), List.of(1, 0)));
+        check("[暴力] single [1]", brute.permute(new int[]{1}), List.of(List.of(1)));
+        check("[暴力] negative + zero [-1,0,5]", brute.permute(new int[]{-1, 0, 5}),
+                List.of(List.of(-1, 0, 5), List.of(-1, 5, 0), List.of(0, -1, 5),
+                        List.of(0, 5, -1), List.of(5, -1, 0), List.of(5, 0, -1)));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：把当前位与后续每个位置交换后递归枚举全部排列；时间 O(n·n!) / 空间 O(n)
+    static class BruteForce {
+        public List<List<Integer>> permute(int[] nums) {
+            List<List<Integer>> res = new ArrayList<>();
+            enumerate(nums.clone(), 0, res);
+            return res;
+        }
+
+        private void enumerate(int[] a, int start, List<List<Integer>> res) {
+            if (start == a.length) {
+                List<Integer> perm = new ArrayList<>();
+                for (int x : a) {
+                    perm.add(x);
+                }
+                res.add(perm);
+                return;
+            }
+            for (int i = start; i < a.length; i++) {
+                swap(a, start, i);
+                enumerate(a, start + 1, res);
+                swap(a, start, i);
+            }
+        }
+
+        private void swap(int[] a, int i, int j) {
+            int t = a[i];
+            a[i] = a[j];
+            a[j] = t;
+        }
     }
 
     // 排列内部有序；仅对结果集按字典序排序以忽略外层顺序

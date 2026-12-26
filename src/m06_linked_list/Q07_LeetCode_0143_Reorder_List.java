@@ -114,7 +114,58 @@ public class Q07_LeetCode_0143_Reorder_List {
         s.reorderList(h);
         check("负数 [ -3,-2,-1,0,1 ]", toList(h), List.of(-3, 1, -2, 0, -1));
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新链表）
+        BruteForce brute = new BruteForce();
+
+        ListNode ba = build(1, 2, 3, 4);
+        brute.reorderList(ba);
+        check("[暴力] 示例1 [1,2,3,4]", toList(ba), List.of(1, 4, 2, 3));
+
+        ListNode bb = build(1, 2, 3, 4, 5);
+        brute.reorderList(bb);
+        check("[暴力] 示例2 [1,2,3,4,5]", toList(bb), List.of(1, 5, 2, 4, 3));
+
+        ListNode bc = build(1, 2);
+        brute.reorderList(bc);
+        check("[暴力] 双节点 [1,2]", toList(bc), List.of(1, 2));
+
+        ListNode bd = build(1);
+        brute.reorderList(bd);
+        check("[暴力] 单节点 [1]", toList(bd), List.of(1));
+
+        ListNode be = null;
+        brute.reorderList(be);
+        check("[暴力] 空链表", toList(be), List.of());
+
+        ListNode bf = build(1, 1, 2, 2);
+        brute.reorderList(bf);
+        check("[暴力] 重复值 [1,1,2,2]", toList(bf), List.of(1, 2, 1, 2));
+
+        ListNode bg = build(1, 2, 3, 4, 5, 6);
+        brute.reorderList(bg);
+        check("[暴力] 偶数长 [1..6]", toList(bg), List.of(1, 6, 2, 5, 3, 4));
+
+        ListNode bh = build(-3, -2, -1, 0, 1);
+        brute.reorderList(bh);
+        check("[暴力] 负数 [ -3,-2,-1,0,1 ]", toList(bh), List.of(-3, 1, -2, 0, -1));
+
         summary();
+    }
+
+    // 暴力解法：把节点值存入数组，再按 L0, Ln-1, L1, Ln-2... 顺序写回链表。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public void reorderList(ListNode head) {
+            List<Integer> vals = new ArrayList<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                vals.add(cur.val);
+            }
+            int n = vals.size();
+            int i = 0;
+            for (ListNode cur = head; cur != null; cur = cur.next, i++) {
+                cur.val = (i % 2 == 0) ? vals.get(i / 2) : vals.get(n - 1 - i / 2);
+            }
+        }
     }
 
     private static ListNode build(int... vals) {

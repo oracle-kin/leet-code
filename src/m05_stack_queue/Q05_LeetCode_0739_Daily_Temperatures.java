@@ -33,31 +33,6 @@ import java.util.Deque;
 
 public class Q05_LeetCode_0739_Daily_Temperatures {
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public int[] dailyTemperatures(int[] temperatures) {
-            if (temperatures == null) {
-                return new int[0];
-            }
-            int n = temperatures.length;
-            int[] answer = new int[n];
-            Deque<Integer> stack = new ArrayDeque<>(); // 存下标，对应温度非递增
-
-            for (int i = 0; i < n; i++) {
-                while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
-                    // 栈顶等到第一个更高温度 i
-                    int idx = stack.pop();
-                    answer[idx] = i - idx;
-                }
-                stack.push(i);
-            }
-            return answer;
-        }
-    }
-
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -89,7 +64,80 @@ public class Q05_LeetCode_0739_Daily_Temperatures {
         check(solution.dailyTemperatures(new int[] {40, 40, 41, 41, 42}),
                 new int[] {2, 1, 2, 1, 0}, "重复温度分两批");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.dailyTemperatures(new int[]{73, 74, 75, 71, 69, 72, 76, 73}),
+                new int[]{1, 1, 4, 2, 1, 1, 0, 0}, "[暴力] 题面示例 1");
+        check(brute.dailyTemperatures(new int[]{30, 40, 50, 60}),
+                new int[]{1, 1, 1, 0}, "[暴力] 题面示例 2");
+        check(brute.dailyTemperatures(new int[]{30, 60, 90}),
+                new int[]{1, 1, 0}, "[暴力] 题面示例 3");
+        check(brute.dailyTemperatures(new int[]{90, 60, 30}),
+                new int[]{0, 0, 0}, "[暴力] 递减无更高");
+        check(brute.dailyTemperatures(new int[]{50}),
+                new int[]{0}, "[暴力] 单元素");
+        check(brute.dailyTemperatures(new int[]{}),
+                new int[]{}, "[暴力] 空数组");
+        check(brute.dailyTemperatures(new int[]{70, 70, 70}),
+                new int[]{0, 0, 0}, "[暴力] 全部相等");
+        check(brute.dailyTemperatures(new int[]{71, 70, 72}),
+                new int[]{2, 1, 0}, "[暴力] 末尾更高");
+        check(brute.dailyTemperatures(new int[]{50, 50, 51}),
+                new int[]{2, 1, 0}, "[暴力] 相等后更高");
+        check(brute.dailyTemperatures(new int[]{73, 72, 71, 70, 69, 68}),
+                new int[]{0, 0, 0, 0, 0, 0}, "[暴力] 长递减");
+        check(brute.dailyTemperatures(new int[]{60, 50, 60, 40, 50, 70}),
+                new int[]{5, 1, 3, 1, 1, 0}, "[暴力] 多段起伏");
+        check(brute.dailyTemperatures(new int[]{40, 40, 41, 41, 42}),
+                new int[]{2, 1, 2, 1, 0}, "[暴力] 重复温度分两批");
+
         summary();
+    }
+
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public int[] dailyTemperatures(int[] temperatures) {
+            if (temperatures == null) {
+                return new int[0];
+            }
+            int n = temperatures.length;
+            int[] answer = new int[n];
+            Deque<Integer> stack = new ArrayDeque<>(); // 存下标，对应温度非递增
+
+            for (int i = 0; i < n; i++) {
+                while (!stack.isEmpty() && temperatures[i] > temperatures[stack.peek()]) {
+                    // 栈顶等到第一个更高温度 i
+                    int idx = stack.pop();
+                    answer[idx] = i - idx;
+                }
+                stack.push(i);
+            }
+            return answer;
+        }
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：对每个位置 i 向后扫描，找第一个温度更高的位置 j，答案为 j - i，找不到为 0。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int[] dailyTemperatures(int[] temperatures) {
+            if (temperatures == null) {
+                return new int[0];
+            }
+            int n = temperatures.length;
+            int[] answer = new int[n];
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    if (temperatures[j] > temperatures[i]) {
+                        answer[i] = j - i;
+                        break;
+                    }
+                }
+            }
+            return answer;
+        }
     }
 
     private static void check(int[] actual, int[] expected, String label) {

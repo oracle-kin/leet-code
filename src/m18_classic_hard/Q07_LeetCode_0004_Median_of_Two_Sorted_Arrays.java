@@ -64,6 +64,7 @@ public class Q07_LeetCode_0004_Median_of_Two_Sorted_Arrays {
 
     public static void main(String[] args) {
         Solution solution = new Solution();
+        BruteForce brute = new BruteForce();
         int passed = 0, failed = 0;
 
         // 题面示例
@@ -96,8 +97,78 @@ public class Q07_LeetCode_0004_Median_of_Two_Sorted_Arrays {
         if (check(solution.findMedianSortedArrays(new int[]{1, 2, 3}, new int[]{4, 5, 6}),
                 3.5, "[1,2,3], [4,5,6]")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍
+        if (check(brute.findMedianSortedArrays(new int[]{1, 3}, new int[]{2}),
+                2.0, "[暴力] [1,3], [2]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 2}, new int[]{3, 4}),
+                2.5, "[暴力] [1,2], [3,4]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{}, new int[]{1}),
+                1.0, "[暴力] [], [1]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{2}, new int[]{}),
+                2.0, "[暴力] [2], []")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 2, 3, 4, 5}, new int[]{}),
+                3.0, "[暴力] [1..5], []")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{0, 0}, new int[]{0, 0}),
+                0.0, "[暴力] [0,0], [0,0]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 1, 1}, new int[]{1, 1, 1}),
+                1.0, "[暴力] 全 1")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 3}, new int[]{2, 4, 5}),
+                3.0, "[暴力] [1,3], [2,4,5]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{-5, -3, -1}, new int[]{2, 4}),
+                -1.0, "[暴力] [-5,-3,-1], [2,4]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{-5, -3}, new int[]{2, 4}),
+                -0.5, "[暴力] [-5,-3], [2,4] 偶数长度负数")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 2}, new int[]{3, 4, 5, 6}),
+                3.5, "[暴力] [1,2], [3,4,5,6] 长度悬殊")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{Integer.MIN_VALUE, Integer.MAX_VALUE}, new int[]{0}),
+                0.0, "[暴力] int 极值 + [0]")) passed++;
+        else failed++;
+        if (check(brute.findMedianSortedArrays(new int[]{1, 2, 3}, new int[]{4, 5, 6}),
+                3.5, "[暴力] [1,2,3], [4,5,6]")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：合并两个有序数组到新数组，再按总长度奇偶取中位数。
+    // 时间 O(m+n) / 空间 O(m+n)。
+    static class BruteForce {
+        public double findMedianSortedArrays(int[] nums1, int[] nums2) {
+            int m = nums1.length, n = nums2.length;
+            int total = m + n;
+            if (total == 0) {
+                return 0.0;
+            }
+            int[] merged = new int[total];
+            int i = 0, j = 0, k = 0;
+            while (i < m && j < n) {
+                merged[k++] = nums1[i] <= nums2[j] ? nums1[i++] : nums2[j++];
+            }
+            while (i < m) {
+                merged[k++] = nums1[i++];
+            }
+            while (j < n) {
+                merged[k++] = nums2[j++];
+            }
+            if ((total & 1) == 1) {
+                return merged[total / 2];
+            }
+            // 用 long 求和避免 int 极值相加溢出
+            long sum = (long) merged[total / 2 - 1] + merged[total / 2];
+            return sum / 2.0;
+        }
     }
 
     private static boolean check(double actual, double expected, String label) {

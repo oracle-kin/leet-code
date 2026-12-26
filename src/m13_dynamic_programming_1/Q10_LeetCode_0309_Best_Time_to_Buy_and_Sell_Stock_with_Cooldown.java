@@ -57,7 +57,50 @@ public class Q10_LeetCode_0309_Best_Time_to_Buy_and_Sell_Stock_with_Cooldown {
         check("需要冷冻 [6,1,3,2,4,7]", s.maxProfit(new int[]{6, 1, 3, 2, 4, 7}), 6);
         check("含零 [0,0,1]", s.maxProfit(new int[]{0, 0, 1}), 1);
         check("冷冻限制 [1,10000,1,10000]", s.maxProfit(new int[]{1, 10000, 1, 10000}), 9999);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,0,2]", brute.maxProfit(new int[]{1, 2, 3, 0, 2}), 3);
+        check("[暴力] 示例2 [1]", brute.maxProfit(new int[]{1}), 0);
+        check("[暴力] 空数组", brute.maxProfit(new int[]{}), 0);
+        check("[暴力] 单次交易 [2,1,4]", brute.maxProfit(new int[]{2, 1, 4}), 3);
+        check("[暴力] 两连涨 [1,2]", brute.maxProfit(new int[]{1, 2}), 1);
+        check("[暴力] 连续上涨 [2,3,4]", brute.maxProfit(new int[]{2, 3, 4}), 2);
+        check("[暴力] 需要冷冻 [6,1,3,2,4,7]", brute.maxProfit(new int[]{6, 1, 3, 2, 4, 7}), 6);
+        check("[暴力] 含零 [0,0,1]", brute.maxProfit(new int[]{0, 0, 1}), 1);
+        check("[暴力] 冷冻限制 [1,10000,1,10000]", brute.maxProfit(new int[]{1, 10000, 1, 10000}), 9999);
         printSummary();
+    }
+
+    // 暴力解法：DFS 枚举每天持有/买入/卖出/冷冻的选择，取最大利润。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int maxProfit(int[] prices) {
+            if (prices == null || prices.length == 0) {
+                return 0;
+            }
+            return dfs(prices, 0, false, false, 0);
+        }
+
+        private int dfs(int[] prices, int day, boolean holding, boolean cooldown, int profit) {
+            if (day == prices.length) {
+                return profit;
+            }
+            if (cooldown) {
+                // 冷冻期：今天只能继续空仓
+                return dfs(prices, day + 1, false, false, profit);
+            }
+            // 今天不操作
+            int best = dfs(prices, day + 1, holding, false, profit);
+            if (holding) {
+                // 今天卖出，明天进入冷冻期
+                best = Math.max(best, dfs(prices, day + 1, false, true, profit + prices[day]));
+            } else {
+                // 今天买入
+                best = Math.max(best, dfs(prices, day + 1, true, false, profit - prices[day]));
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

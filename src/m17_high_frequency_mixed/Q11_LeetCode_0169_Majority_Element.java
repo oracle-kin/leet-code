@@ -22,6 +22,9 @@
  */
 package m17_high_frequency_mixed;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Q11_LeetCode_0169_Majority_Element {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
@@ -40,9 +43,6 @@ public class Q11_LeetCode_0169_Majority_Element {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -60,7 +60,40 @@ public class Q11_LeetCode_0169_Majority_Element {
         check(solution.majorityElement(new int[]{9, 9, 9, 1, 1, 1, 9}), 9, "抵消后重新累积");
         check(solution.majorityElement(new int[]{7, 7, 8, 8, 8}), 8, "长度 5 众数在后");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.majorityElement(new int[]{3, 2, 3}), 3, "[暴力] 示例 [3,2,3]");
+        check(brute.majorityElement(new int[]{2, 2, 1, 1, 1, 2, 2}), 2, "[暴力] 示例 [2,2,1,1,1,2,2]");
+        check(brute.majorityElement(new int[]{1}), 1, "[暴力] 单元素 [1]");
+        check(brute.majorityElement(new int[]{7, 7, 7, 7}), 7, "[暴力] 全相同");
+        check(brute.majorityElement(new int[]{1, 1, 2}), 1, "[暴力] 众数在开头");
+        check(brute.majorityElement(new int[]{2, 1, 1}), 1, "[暴力] 众数在结尾");
+        check(brute.majorityElement(new int[]{6, 5, 5}), 5, "[暴力] 长度 3 众数 5");
+        check(brute.majorityElement(new int[]{-1, -1, 2}), -1, "[暴力] 负数众数");
+        check(brute.majorityElement(new int[]{9, 9, 9, 1, 1, 1, 9}), 9, "[暴力] 抵消后重新累积");
+        check(brute.majorityElement(new int[]{7, 7, 8, 8, 8}), 8, "[暴力] 长度 5 众数在后");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：HashMap 统计每个元素出现次数，返回次数 > n/2 的元素。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public int majorityElement(int[] nums) {
+            Map<Integer, Integer> count = new HashMap<>();
+            for (int num : nums) {
+                count.put(num, count.getOrDefault(num, 0) + 1);
+            }
+            for (Map.Entry<Integer, Integer> entry : count.entrySet()) {
+                if (entry.getValue() > nums.length / 2) {
+                    return entry.getKey();
+                }
+            }
+            return -1;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

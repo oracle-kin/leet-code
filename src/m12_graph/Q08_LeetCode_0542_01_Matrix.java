@@ -95,7 +95,96 @@ public class Q08_LeetCode_0542_01_Matrix {
         check("single zero", new int[][]{{0}}, new int[][]{{0}});
         check("single row", new int[][]{{0, 1, 1}}, new int[][]{{0, 1, 2}});
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新输入矩阵）
+        checkBrute("[暴力] example1 center one adjacent zero", new int[][]{
+                {0, 0, 0}, {0, 1, 0}, {0, 0, 0}
+        }, new int[][]{
+                {0, 0, 0}, {0, 1, 0}, {0, 0, 0}
+        });
+        checkBrute("[暴力] example2", new int[][]{
+                {0, 0, 0}, {0, 1, 0}, {1, 1, 1}
+        }, new int[][]{
+                {0, 0, 0}, {0, 1, 0}, {1, 2, 1}
+        });
+        checkBrute("[暴力] mixed zeros", new int[][]{
+                {1, 0, 1}, {1, 1, 0}, {1, 1, 1}
+        }, new int[][]{
+                {1, 0, 1}, {2, 1, 0}, {3, 2, 1}
+        });
+        checkBrute("[暴力] corner zeros", new int[][]{
+                {1, 1, 0}, {1, 1, 0}, {0, 0, 0}
+        }, new int[][]{
+                {2, 1, 0}, {1, 1, 0}, {0, 0, 0}
+        });
+        checkBrute("[暴力] center zero", new int[][]{
+                {1, 1, 1}, {1, 0, 1}, {1, 1, 1}
+        }, new int[][]{
+                {2, 1, 2}, {1, 0, 1}, {2, 1, 2}
+        });
+        checkBrute("[暴力] single zero", new int[][]{{0}}, new int[][]{{0}});
+        checkBrute("[暴力] single row", new int[][]{{0, 1, 1}}, new int[][]{{0, 1, 2}});
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    private static void checkBrute(String name, int[][] mat, int[][] expected) {
+        int[][] before = copy(mat);
+        int[][] actual = new BruteForce().updateMatrix(mat);
+        boolean unchanged = Arrays.deepEquals(before, mat);
+        boolean ok = Arrays.deepEquals(actual, expected) && unchanged;
+        if (ok) passed++;
+        else failed++;
+        System.out.println((ok ? "PASS" : "FAIL") + " " + name
+                + " actual=" + format(actual) + " expected=" + format(expected)
+                + " inputUnchanged=" + unchanged);
+    }
+
+    // 暴力解法：对每个格子单独做一次 BFS，找到最近的 0 并记录距离。
+    // 时间 O((m·n)²) / 空间 O(m·n)。
+    static class BruteForce {
+        private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        public int[][] updateMatrix(int[][] mat) {
+            int rows = mat.length;
+            if (rows == 0) {
+                return new int[0][];
+            }
+            int cols = mat[0].length;
+            int[][] dist = new int[rows][cols];
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (mat[r][c] == 0) {
+                        dist[r][c] = 0;
+                    } else {
+                        dist[r][c] = bfsNearestZero(mat, r, c);
+                    }
+                }
+            }
+            return dist;
+        }
+
+        private int bfsNearestZero(int[][] mat, int startR, int startC) {
+            int rows = mat.length, cols = mat[0].length;
+            boolean[][] visited = new boolean[rows][cols];
+            ArrayDeque<int[]> queue = new ArrayDeque<>();
+            visited[startR][startC] = true;
+            queue.offer(new int[]{startR, startC, 0});
+            while (!queue.isEmpty()) {
+                int[] cur = queue.poll();
+                for (int[] d : DIRS) {
+                    int nr = cur[0] + d[0], nc = cur[1] + d[1];
+                    if (nr < 0 || nr >= rows || nc < 0 || nc >= cols || visited[nr][nc]) {
+                        continue;
+                    }
+                    if (mat[nr][nc] == 0) {
+                        return cur[2] + 1;
+                    }
+                    visited[nr][nc] = true;
+                    queue.offer(new int[]{nr, nc, cur[2] + 1});
+                }
+            }
+            return -1; // 题目保证至少有一个 0
+        }
     }
 
     private static void check(String name, int[][] mat, int[][] expected) {

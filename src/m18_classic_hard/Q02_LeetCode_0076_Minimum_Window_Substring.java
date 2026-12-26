@@ -23,6 +23,71 @@ package m18_classic_hard;
 
 public class Q02_LeetCode_0076_Minimum_Window_Substring {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+        BruteForce brute = new BruteForce();
+        int passed = 0, failed = 0;
+
+        // 题面示例
+        if (check(solution.minWindow("ADOBECODEBANC", "ABC"), "BANC",
+                "\"ADOBECODEBANC\", \"ABC\"")) passed++; else failed++;
+        if (check(solution.minWindow("a", "a"), "a",
+                "\"a\", \"a\"")) passed++; else failed++;
+        if (check(solution.minWindow("a", "aa"), "",
+                "\"a\", \"aa\" t 更长")) passed++; else failed++;
+
+        // 边界：相同字符重复、顺序要求、无解、空串、全同字符、t 为空
+        if (check(solution.minWindow("aa", "aa"), "aa",
+                "\"aa\", \"aa\"")) passed++; else failed++;
+        if (check(solution.minWindow("bba", "ab"), "ba",
+                "\"bba\", \"ab\" 顺序")) passed++; else failed++;
+        if (check(solution.minWindow("abc", "xyz"), "",
+                "\"abc\", \"xyz\" 无解")) passed++; else failed++;
+        if (check(solution.minWindow("", "a"), "",
+                "\"\" 空源串")) passed++; else failed++;
+        if (check(solution.minWindow("aaaaa", "aa"), "aa",
+                "\"aaaaa\", \"aa\" 全同")) passed++; else failed++;
+        if (check(solution.minWindow("abc", ""), "",
+                "\"abc\", \"\" 空模式串")) passed++; else failed++;
+        if (check(solution.minWindow("acbbaca", "aba"), "baca",
+                "\"acbbaca\", \"aba\" 重复字符")) passed++; else failed++;
+
+        // 暴力解法：同一批用例再跑一遍
+        if (check(brute.minWindow("ADOBECODEBANC", "ABC"), "BANC",
+                "[暴力] \"ADOBECODEBANC\", \"ABC\"")) passed++;
+        else failed++;
+        if (check(brute.minWindow("a", "a"), "a",
+                "[暴力] \"a\", \"a\"")) passed++;
+        else failed++;
+        if (check(brute.minWindow("a", "aa"), "",
+                "[暴力] \"a\", \"aa\" t 更长")) passed++;
+        else failed++;
+        if (check(brute.minWindow("aa", "aa"), "aa",
+                "[暴力] \"aa\", \"aa\"")) passed++;
+        else failed++;
+        if (check(brute.minWindow("bba", "ab"), "ba",
+                "[暴力] \"bba\", \"ab\" 顺序")) passed++;
+        else failed++;
+        if (check(brute.minWindow("abc", "xyz"), "",
+                "[暴力] \"abc\", \"xyz\" 无解")) passed++;
+        else failed++;
+        if (check(brute.minWindow("", "a"), "",
+                "[暴力] \"\" 空源串")) passed++;
+        else failed++;
+        if (check(brute.minWindow("aaaaa", "aa"), "aa",
+                "[暴力] \"aaaaa\", \"aa\" 全同")) passed++;
+        else failed++;
+        if (check(brute.minWindow("abc", ""), "",
+                "[暴力] \"abc\", \"\" 空模式串")) passed++;
+        else failed++;
+        if (check(brute.minWindow("acbbaca", "aba"), "baca",
+                "[暴力] \"acbbaca\", \"aba\" 重复字符")) passed++;
+        else failed++;
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
+                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public String minWindow(String s, String t) {
@@ -72,36 +137,48 @@ public class Q02_LeetCode_0076_Minimum_Window_Substring {
         }
     }
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-        int passed = 0, failed = 0;
+    // 暴力解法：枚举每个左端点，向右扩展并维护计数，首次覆盖 t 即记录该左端点的最短窗口。
+    // 时间 O(n²)（字符集固定 128，计数 O(1)） / 空间 O(1)。
+    static class BruteForce {
+        public String minWindow(String s, String t) {
+            if (s == null || t == null || t.length() == 0 || s.length() < t.length()) {
+                return "";
+            }
+            int[] need = new int[128];
+            for (int i = 0; i < t.length(); i++) {
+                need[t.charAt(i)]++;
+            }
+            int required = 0;
+            for (int x : need) {
+                if (x > 0) {
+                    required++;
+                }
+            }
 
-        // 题面示例
-        if (check(solution.minWindow("ADOBECODEBANC", "ABC"), "BANC",
-                "\"ADOBECODEBANC\", \"ABC\"")) passed++; else failed++;
-        if (check(solution.minWindow("a", "a"), "a",
-                "\"a\", \"a\"")) passed++; else failed++;
-        if (check(solution.minWindow("a", "aa"), "",
-                "\"a\", \"aa\" t 更长")) passed++; else failed++;
-
-        // 边界：相同字符重复、顺序要求、无解、空串、全同字符、t 为空
-        if (check(solution.minWindow("aa", "aa"), "aa",
-                "\"aa\", \"aa\"")) passed++; else failed++;
-        if (check(solution.minWindow("bba", "ab"), "ba",
-                "\"bba\", \"ab\" 顺序")) passed++; else failed++;
-        if (check(solution.minWindow("abc", "xyz"), "",
-                "\"abc\", \"xyz\" 无解")) passed++; else failed++;
-        if (check(solution.minWindow("", "a"), "",
-                "\"\" 空源串")) passed++; else failed++;
-        if (check(solution.minWindow("aaaaa", "aa"), "aa",
-                "\"aaaaa\", \"aa\" 全同")) passed++; else failed++;
-        if (check(solution.minWindow("abc", ""), "",
-                "\"abc\", \"\" 空模式串")) passed++; else failed++;
-        if (check(solution.minWindow("acbbaca", "aba"), "baca",
-                "\"acbbaca\", \"aba\" 重复字符")) passed++; else failed++;
-
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
-                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+            int bestStart = 0;
+            int bestLen = Integer.MAX_VALUE;
+            for (int left = 0; left < s.length(); left++) {
+                int[] window = new int[128];
+                int formed = 0;
+                for (int right = left; right < s.length(); right++) {
+                    char rc = s.charAt(right);
+                    window[rc]++;
+                    if (need[rc] > 0 && window[rc] == need[rc]) {
+                        formed++;
+                    }
+                    if (formed == required) {
+                        // 对当前左端点，首次覆盖时就是最短窗口
+                        int len = right - left + 1;
+                        if (len < bestLen) {
+                            bestLen = len;
+                            bestStart = left;
+                        }
+                        break;
+                    }
+                }
+            }
+            return bestLen == Integer.MAX_VALUE ? "" : s.substring(bestStart, bestStart + bestLen);
+        }
     }
 
     private static boolean check(String actual, String expected, String label) {

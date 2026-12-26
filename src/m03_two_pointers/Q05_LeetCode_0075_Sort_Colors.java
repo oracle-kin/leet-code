@@ -86,6 +86,29 @@ public class Q05_LeetCode_0075_Sort_Colors {
         check(solution, new int[] {2, 1, 0}, new int[] {0, 1, 2}, "逆序");
         check(solution, new int[] {1, 0}, new int[] {0, 1}, "两个元素");
         check(solution, new int[] {2, 1, 0, 2, 1, 0}, new int[] {0, 0, 1, 1, 2, 2}, "重复多色");
+
+        // 暴力解法：同一批用例再跑一遍（输入需重新构造，helper 内部已 clone）
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{2, 0, 2, 1, 1, 0}, new int[]{0, 0, 1, 1, 2, 2}, "[暴力] 题面示例 1");
+        check(brute, new int[]{2, 0, 1}, new int[]{0, 1, 2}, "[暴力] 题面示例 2");
+        check(brute, new int[]{0}, new int[]{0}, "[暴力] 单元素 0");
+        check(brute, new int[]{1}, new int[]{1}, "[暴力] 单元素 1");
+        check(brute, new int[]{2}, new int[]{2}, "[暴力] 单元素 2");
+        check(brute, new int[]{}, new int[]{}, "[暴力] 空数组");
+        check(brute, new int[]{2, 2, 2}, new int[]{2, 2, 2}, "[暴力] 全 2");
+        check(brute, new int[]{1, 1, 1}, new int[]{1, 1, 1}, "[暴力] 全 1");
+        check(brute, new int[]{0, 0, 0}, new int[]{0, 0, 0}, "[暴力] 全 0");
+        check(brute, new int[]{2, 1, 0}, new int[]{0, 1, 2}, "[暴力] 逆序");
+        check(brute, new int[]{1, 0}, new int[]{0, 1}, "[暴力] 两个元素");
+        check(brute, new int[]{2, 1, 0, 2, 1, 0}, new int[]{0, 0, 1, 1, 2, 2}, "[暴力] 重复多色");
+    }
+
+    private static void check(BruteForce brute, int[] input, int[] expected, String label) {
+        int[] actual = input.clone();
+        brute.sortColors(actual);
+        System.out.printf("%-20s actual=%-20s expected=%-20s %s%n",
+                label, Arrays.toString(actual), Arrays.toString(expected),
+                Arrays.equals(actual, expected) ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, int[] input, int[] expected, String label) {
@@ -94,6 +117,34 @@ public class Q05_LeetCode_0075_Sort_Colors {
         System.out.printf("%-20s actual=%-20s expected=%-20s %s%n",
                 label, Arrays.toString(actual), Arrays.toString(expected),
                 Arrays.equals(actual, expected) ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：统计 0、1、2 的个数，再按个数依次重写原数组；时间 O(n) / 空间 O(1)
+    static class BruteForce {
+        public void sortColors(int[] nums) {
+            int count0 = 0;
+            int count1 = 0;
+            int count2 = 0;
+            for (int x : nums) {
+                if (x == 0) {
+                    count0++;
+                } else if (x == 1) {
+                    count1++;
+                } else {
+                    count2++;
+                }
+            }
+            int idx = 0;
+            for (int i = 0; i < count0; i++) {
+                nums[idx++] = 0;
+            }
+            for (int i = 0; i < count1; i++) {
+                nums[idx++] = 1;
+            }
+            for (int i = 0; i < count2; i++) {
+                nums[idx++] = 2;
+            }
+        }
     }
 
 }

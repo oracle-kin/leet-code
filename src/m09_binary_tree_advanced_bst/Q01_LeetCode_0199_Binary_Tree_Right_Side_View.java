@@ -35,6 +35,46 @@ public class Q01_LeetCode_0199_Binary_Tree_Right_Side_View {
             this.right = right;
         }
     }
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [1,2,3,null,5,null,4]",
+                sol.rightSideView(build(new Integer[]{1, 2, 3, null, 5, null, 4})),
+                Arrays.asList(1, 3, 4));
+        check("示例2 [1,null,3]",
+                sol.rightSideView(build(new Integer[]{1, null, 3})), Arrays.asList(1, 3));
+        check("空树 []", sol.rightSideView(build(new Integer[]{})), Arrays.asList());
+        check("null root", sol.rightSideView(null), Arrays.asList());
+        check("单节点 [1]", sol.rightSideView(build(new Integer[]{1})), Arrays.asList(1));
+        check("左偏 [1,2,3,4]",
+                sol.rightSideView(build(new Integer[]{1, 2, 3, 4})), Arrays.asList(1, 3, 4));
+        check("右子树补位 [1,2,3,null,5,6]",
+                sol.rightSideView(build(new Integer[]{1, 2, 3, null, 5, 6})),
+                Arrays.asList(1, 3, 6));
+        check("负值 [-1,-2,-3]",
+                sol.rightSideView(build(new Integer[]{-1, -2, -3})), Arrays.asList(-1, -3));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,null,5,null,4]",
+                brute.rightSideView(build(new Integer[]{1, 2, 3, null, 5, null, 4})),
+                Arrays.asList(1, 3, 4));
+        check("[暴力] 示例2 [1,null,3]",
+                brute.rightSideView(build(new Integer[]{1, null, 3})), Arrays.asList(1, 3));
+        check("[暴力] 空树 []", brute.rightSideView(build(new Integer[]{})), Arrays.asList());
+        check("[暴力] null root", brute.rightSideView(null), Arrays.asList());
+        check("[暴力] 单节点 [1]", brute.rightSideView(build(new Integer[]{1})), Arrays.asList(1));
+        check("[暴力] 左偏 [1,2,3,4]",
+                brute.rightSideView(build(new Integer[]{1, 2, 3, 4})), Arrays.asList(1, 3, 4));
+        check("[暴力] 右子树补位 [1,2,3,null,5,6]",
+                brute.rightSideView(build(new Integer[]{1, 2, 3, null, 5, 6})),
+                Arrays.asList(1, 3, 6));
+        check("[暴力] 负值 [-1,-2,-3]",
+                brute.rightSideView(build(new Integer[]{-1, -2, -3})), Arrays.asList(-1, -3));
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<Integer> rightSideView(TreeNode root) {
@@ -102,25 +142,31 @@ public class Q01_LeetCode_0199_Binary_Tree_Right_Side_View {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [1,2,3,null,5,null,4]",
-                sol.rightSideView(build(new Integer[]{1, 2, 3, null, 5, null, 4})),
-                Arrays.asList(1, 3, 4));
-        check("示例2 [1,null,3]",
-                sol.rightSideView(build(new Integer[]{1, null, 3})), Arrays.asList(1, 3));
-        check("空树 []", sol.rightSideView(build(new Integer[]{})), Arrays.asList());
-        check("null root", sol.rightSideView(null), Arrays.asList());
-        check("单节点 [1]", sol.rightSideView(build(new Integer[]{1})), Arrays.asList(1));
-        check("左偏 [1,2,3,4]",
-                sol.rightSideView(build(new Integer[]{1, 2, 3, 4})), Arrays.asList(1, 3, 4));
-        check("右子树补位 [1,2,3,null,5,6]",
-                sol.rightSideView(build(new Integer[]{1, 2, 3, null, 5, 6})),
-                Arrays.asList(1, 3, 6));
-        check("负值 [-1,-2,-3]",
-                sol.rightSideView(build(new Integer[]{-1, -2, -3})), Arrays.asList(-1, -3));
-
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+    // 暴力解法：层序遍历每层并保存整层节点列表，最后取每层最右节点；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public List<Integer> rightSideView(TreeNode root) {
+            List<Integer> res = new ArrayList<>();
+            if (root == null) {
+                return res;
+            }
+            Deque<TreeNode> queue = new ArrayDeque<>();
+            queue.offer(root);
+            while (!queue.isEmpty()) {
+                int size = queue.size();
+                List<TreeNode> level = new ArrayList<>();
+                for (int i = 0; i < size; i++) {
+                    TreeNode cur = queue.poll();
+                    level.add(cur);
+                    if (cur.left != null) {
+                        queue.offer(cur.left);
+                    }
+                    if (cur.right != null) {
+                        queue.offer(cur.right);
+                    }
+                }
+                res.add(level.get(level.size() - 1).val);
+            }
+            return res;
+        }
     }
 }

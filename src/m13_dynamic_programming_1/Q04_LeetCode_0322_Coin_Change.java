@@ -61,7 +61,51 @@ public class Q04_LeetCode_0322_Coin_Change {
         check("[2,5,10], 0", s.coinChange(new int[]{2, 5, 10}, 0), 0);
         check("[1], 10000 最大金额", s.coinChange(new int[]{1}, 10000), 10000);
         check("[2], 10000 最大金额", s.coinChange(new int[]{2}, 10000), 5000);
+
+        // 暴力解法：只跑小规模用例（amount=6249/10000 时递归枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,5], 11", brute.coinChange(new int[]{1, 2, 5}, 11), 3);
+        check("[暴力] 示例2 [2], 3", brute.coinChange(new int[]{2}, 3), -1);
+        check("[暴力] amount=0 且有硬币", brute.coinChange(new int[]{1, 2, 5}, 0), 0);
+        check("[暴力] amount=0 且无硬币", brute.coinChange(new int[]{}, 0), 0);
+        check("[暴力] 无法凑出 [3,7], 5", brute.coinChange(new int[]{3, 7}, 5), -1);
+        check("[暴力] [2,5,10], 0", brute.coinChange(new int[]{2, 5, 10}, 0), 0);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举每种硬币用 0..k 枚，取硬币数最少且能凑出 amount 的方案。
+    // 时间指数级 / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        private static final int INF = Integer.MAX_VALUE / 2;
+
+        public int coinChange(int[] coins, int amount) {
+            if (amount < 0) {
+                return -1;
+            }
+            int res = dfs(coins, 0, amount);
+            return res >= INF ? -1 : res;
+        }
+
+        private int dfs(int[] coins, int idx, int remaining) {
+            if (remaining == 0) {
+                return 0;
+            }
+            if (idx == coins.length) {
+                return INF;
+            }
+            int coin = coins[idx];
+            if (coin <= 0) {
+                return dfs(coins, idx + 1, remaining);
+            }
+            int best = INF;
+            for (int use = 0; (long) use * coin <= remaining; use++) {
+                int rest = dfs(coins, idx + 1, remaining - use * coin);
+                if (rest < INF) {
+                    best = Math.min(best, use + rest);
+                }
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

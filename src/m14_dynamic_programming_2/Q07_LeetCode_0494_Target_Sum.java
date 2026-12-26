@@ -61,7 +61,39 @@ public class Q07_LeetCode_0494_Target_Sum {
         check("奇数差异 [2,2], 1", s.findTargetSumWays(new int[]{2, 2}, 1), 0);
         check("20 个 1, 0", s.findTargetSumWays(repeat(20, 1), 0), 184756);
         check("20 个 1000, 20000 边界", s.findTargetSumWays(repeat(20, 1000), 20000), 1);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,1,1,1,1], 3", brute.findTargetSumWays(new int[]{1, 1, 1, 1, 1}, 3), 5);
+        check("[暴力] 示例2 [1], 1", brute.findTargetSumWays(new int[]{1}, 1), 1);
+        check("[暴力] [1], 2 超出总和", brute.findTargetSumWays(new int[]{1}, 2), 0);
+        check("[暴力] [1], -1", brute.findTargetSumWays(new int[]{1}, -1), 1);
+        check("[暴力] 全零 [0,0,0,0], 0", brute.findTargetSumWays(new int[]{0, 0, 0, 0}, 0), 16);
+        check("[暴力] [0], 1", brute.findTargetSumWays(new int[]{0}, 1), 0);
+        check("[暴力] [1,1], 0", brute.findTargetSumWays(new int[]{1, 1}, 0), 2);
+        check("[暴力] [1,2,3], 0", brute.findTargetSumWays(new int[]{1, 2, 3}, 0), 2);
+        check("[暴力] [1,2,3,4,5], 3", brute.findTargetSumWays(new int[]{1, 2, 3, 4, 5}, 3), 3);
+        check("[暴力] [5,5], 0", brute.findTargetSumWays(new int[]{5, 5}, 0), 2);
+        check("[暴力] 奇数差异 [2,2], 1", brute.findTargetSumWays(new int[]{2, 2}, 1), 0);
+        check("[暴力] 20 个 1, 0", brute.findTargetSumWays(repeat(20, 1), 0), 184756);
+        check("[暴力] 20 个 1000, 20000 边界", brute.findTargetSumWays(repeat(20, 1000), 20000), 1);
         printSummary();
+    }
+
+    // 暴力解法：dfs 枚举每个数前加 + 或 -，统计和等于 target 的方案数。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int findTargetSumWays(int[] nums, int target) {
+            return dfs(nums, 0, 0L, target);
+        }
+
+        private int dfs(int[] nums, int idx, long sum, int target) {
+            if (idx == nums.length) {
+                return sum == target ? 1 : 0;
+            }
+            return dfs(nums, idx + 1, sum + nums[idx], target)
+                    + dfs(nums, idx + 1, sum - nums[idx], target);
+        }
     }
 
     private static int[] repeat(int n, int value) {

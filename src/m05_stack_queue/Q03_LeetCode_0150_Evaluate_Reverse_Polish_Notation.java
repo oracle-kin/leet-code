@@ -27,8 +27,7 @@
  */
 package m05_stack_queue;
 
-import java.util.ArrayDeque;
-import java.util.Deque;
+import java.util.*;
 
 public class Q03_LeetCode_0150_Evaluate_Reverse_Polish_Notation {
 
@@ -67,9 +66,6 @@ public class Q03_LeetCode_0150_Evaluate_Reverse_Polish_Notation {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -93,7 +89,71 @@ public class Q03_LeetCode_0150_Evaluate_Reverse_Polish_Notation {
         check(solution.evalRPN(new String[] {"100", "200", "-"}), -100, "减法顺序");
         check(solution.evalRPN(new String[] {"5", "1", "-", "3", "*"}), 12, "减法后乘法");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.evalRPN(new String[]{"2", "1", "+", "3", "*"}), 9, "[暴力] 题面示例 1");
+        check(brute.evalRPN(new String[]{"4", "13", "5", "/", "+"}), 6, "[暴力] 题面示例 2");
+        check(brute.evalRPN(new String[]{"10", "6", "9", "3", "+", "-11", "*", "/", "*", "17", "+", "5", "+"}),
+                22, "[暴力] 题面示例 3");
+        check(brute.evalRPN(new String[]{"3"}), 3, "[暴力] 单个数字");
+        check(brute.evalRPN(new String[]{"-2"}), -2, "[暴力] 单个负数");
+        check(brute.evalRPN(new String[]{"1", "2", "+"}), 3, "[暴力] 单次加法");
+        check(brute.evalRPN(new String[]{"5", "1", "2", "+", "4", "*", "+", "3", "-"}), 14, "[暴力] 混合运算");
+        check(brute.evalRPN(new String[]{"7", "-2", "/"}), -3, "[暴力] 正除负向零截断");
+        check(brute.evalRPN(new String[]{"-7", "2", "/"}), -3, "[暴力] 负除正向零截断");
+        check(brute.evalRPN(new String[]{"0", "3", "/"}), 0, "[暴力] 0 作被除数");
+        check(brute.evalRPN(new String[]{"2", "-3", "*"}), -6, "[暴力] 负数乘法");
+        check(brute.evalRPN(new String[]{"-1", "-1", "*"}), 1, "[暴力] 负负得正");
+        check(brute.evalRPN(new String[]{"3", "4", "+", "5", "*"}), 35, "[暴力] 先加后乘");
+        check(brute.evalRPN(new String[]{"100", "200", "-"}), -100, "[暴力] 减法顺序");
+        check(brute.evalRPN(new String[]{"5", "1", "-", "3", "*"}), 12, "[暴力] 减法后乘法");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：反复找第一个运算符，取出它前面两个操作数计算并替换，直到只剩一个数。
+    // 时间 O(n²) / 空间 O(n)。
+    static class BruteForce {
+        public int evalRPN(String[] tokens) {
+            if (tokens == null || tokens.length == 0) {
+                return 0;
+            }
+            List<String> list = new ArrayList<>(Arrays.asList(tokens));
+            while (list.size() > 1) {
+                int opIdx = -1;
+                for (int i = 0; i < list.size(); i++) {
+                    String token = list.get(i);
+                    if (token.length() == 1 && "+-*/".indexOf(token.charAt(0)) >= 0) {
+                        opIdx = i;
+                        break;
+                    }
+                }
+                int b = Integer.parseInt(list.get(opIdx - 1));
+                int a = Integer.parseInt(list.get(opIdx - 2));
+                int value;
+                switch (list.get(opIdx).charAt(0)) {
+                    case '+':
+                        value = a + b;
+                        break;
+                    case '-':
+                        value = a - b;
+                        break;
+                    case '*':
+                        value = a * b;
+                        break;
+                    default: // '/'
+                        value = a / b;
+                        break;
+                }
+                list.remove(opIdx);
+                list.remove(opIdx - 1);
+                list.set(opIdx - 2, String.valueOf(value));
+            }
+            return Integer.parseInt(list.get(0));
+        }
     }
 
     private static void check(int actual, int expected, String label) {

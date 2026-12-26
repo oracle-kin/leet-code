@@ -23,6 +23,8 @@
 package m17_high_frequency_mixed;
 
 import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 public class Q12_LeetCode_0041_First_Missing_Positive {
 
@@ -50,9 +52,6 @@ public class Q12_LeetCode_0041_First_Missing_Positive {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -77,7 +76,42 @@ public class Q12_LeetCode_0041_First_Missing_Positive {
         check(solution, new int[]{-1, 4, 2, 1, 3}, 5, new int[]{1, 2, 3, 4, -1}, "含负数的全齐");
         check(solution, new int[]{2, 2, 2}, 1, new int[]{2, 2, 2}, "全重复 2");
 
+        // 暴力解法：同一批用例再跑一遍（暴力版不修改数组，仅校验返回值）
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{1, 2, 0}, 3, "[暴力] 示例 [1,2,0]");
+        check(brute, new int[]{3, 4, -1, 1}, 2, "[暴力] 示例 [3,4,-1,1]");
+        check(brute, new int[]{7, 8, 9, 11, 12}, 1, "[暴力] 示例 全大于 n");
+        check(brute, new int[]{-1, -2}, 1, "[暴力] 全负数");
+        check(brute, new int[]{0}, 1, "[暴力] 单 0");
+        check(brute, new int[]{1}, 2, "[暴力] 单 1 -> 缺 2");
+        check(brute, new int[]{2}, 1, "[暴力] 单 2 -> 缺 1");
+        check(brute, new int[]{1, 1}, 2, "[暴力] 重复 [1,1]");
+        check(brute, new int[]{2, 2}, 1, "[暴力] 重复 [2,2]");
+        check(brute, new int[]{1, 2, 3, 4, 5}, 6, "[暴力] 1..n 全齐 -> n+1");
+        check(brute, new int[]{5, 4, 3, 2, 1}, 6, "[暴力] 逆序全齐");
+        check(brute, new int[]{3, 1, 2}, 4, "[暴力] 乱序全齐");
+        check(brute, new int[]{2, 1, 3}, 4, "[暴力] 相邻交换全齐");
+        check(brute, new int[]{1, 2, 0, 4}, 3, "[暴力] 缺 3");
+        check(brute, new int[]{2, 0, 1}, 3, "[暴力] 含 0 乱序 [2,0,1]");
+        check(brute, new int[]{-1, 4, 2, 1, 3}, 5, "[暴力] 含负数的全齐");
+        check(brute, new int[]{2, 2, 2}, 1, "[暴力] 全重复 2");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    /**
+     * 暴力解法不修改数组，只校验返回值。
+     */
+    private static void check(BruteForce brute, int[] input, int expected, String label) {
+        int actual = brute.firstMissingPositive(input.clone());
+        boolean ok = actual == expected;
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-32s result=%-3d (exp %-3d) %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
     }
 
     /** 校验返回值，并同时校验原地交换后的数组内容。 */
@@ -91,6 +125,24 @@ public class Q12_LeetCode_0041_First_Missing_Positive {
                 label, actual, expected, Arrays.toString(actualArr), ok ? "PASS" : "FAIL");
         if (!ok) {
             System.out.println("  expected arr=" + Arrays.toString(expectedArr));
+        }
+    }
+
+    // 暴力解法：HashSet 存所有正整数，从 1 开始递增检查缺失值（不修改原数组）。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public int firstMissingPositive(int[] nums) {
+            Set<Integer> present = new HashSet<>();
+            for (int num : nums) {
+                if (num > 0) {
+                    present.add(num);
+                }
+            }
+            int candidate = 1;
+            while (present.contains(candidate)) {
+                candidate++;
+            }
+            return candidate;
         }
     }
 

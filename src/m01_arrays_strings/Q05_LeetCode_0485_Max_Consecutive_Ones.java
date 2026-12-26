@@ -23,6 +23,28 @@ package m01_arrays_strings;
 
 public class Q05_LeetCode_0485_Max_Consecutive_Ones {
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(s.findMaxConsecutiveOnes(new int[]{1, 1, 0, 1, 1, 1}), 3);
+        check(s.findMaxConsecutiveOnes(new int[]{1, 0, 1, 1, 0, 1}), 2);
+        check(s.findMaxConsecutiveOnes(new int[]{0}), 0);
+        check(s.findMaxConsecutiveOnes(new int[]{1, 1, 1}), 3);
+        check(s.findMaxConsecutiveOnes(new int[]{}), 0); // 题面保证 n >= 1，这里仅自测空输入
+
+        // 暴力解法：同一批用例再跑一遍（使用全新输入）
+        BruteForce brute = new BruteForce();
+        check(brute.findMaxConsecutiveOnes(new int[]{1, 1, 0, 1, 1, 1}), 3, "[暴力] 1,1,0,1,1,1");
+        check(brute.findMaxConsecutiveOnes(new int[]{1, 0, 1, 1, 0, 1}), 2, "[暴力] 1,0,1,1,0,1");
+        check(brute.findMaxConsecutiveOnes(new int[]{0}), 0, "[暴力] 单元素 0");
+        check(brute.findMaxConsecutiveOnes(new int[]{1, 1, 1}), 3, "[暴力] 全 1");
+        check(brute.findMaxConsecutiveOnes(new int[]{}), 0, "[暴力] 空数组");
+    }
+
+    private static void check(int actual, int expected, String label) {
+        System.out.printf("%s %s actual=%d expected=%d%n",
+                label, actual == expected ? "PASS" : "FAIL", actual, expected);
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int findMaxConsecutiveOnes(int[] nums) {
@@ -39,17 +61,26 @@ public class Q05_LeetCode_0485_Max_Consecutive_Ones {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check(s.findMaxConsecutiveOnes(new int[]{1, 1, 0, 1, 1, 1}), 3);
-        check(s.findMaxConsecutiveOnes(new int[]{1, 0, 1, 1, 0, 1}), 2);
-        check(s.findMaxConsecutiveOnes(new int[]{0}), 0);
-        check(s.findMaxConsecutiveOnes(new int[]{1, 1, 1}), 3);
-        check(s.findMaxConsecutiveOnes(new int[]{}), 0); // 题面保证 n >= 1，这里仅自测空输入
-    }
-
     private static void check(int actual, int expected) {
         System.out.printf("%s actual=%d expected=%d%n",
                 actual == expected ? "PASS" : "FAIL", actual, expected);
+    }
+
+    // 暴力解法：枚举每个 1 作为起点向后数连续 1，取最长长度。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int findMaxConsecutiveOnes(int[] nums) {
+            int best = 0;
+            for (int i = 0; i < nums.length; i++) {
+                if (nums[i] == 1) {
+                    int j = i;
+                    while (j < nums.length && nums[j] == 1) {
+                        j++;
+                    }
+                    best = Math.max(best, j - i);
+                }
+            }
+            return best;
+        }
     }
 }

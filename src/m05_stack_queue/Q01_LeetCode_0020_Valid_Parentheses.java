@@ -59,9 +59,6 @@ public class Q01_LeetCode_0020_Valid_Parentheses {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -86,7 +83,63 @@ public class Q01_LeetCode_0020_Valid_Parentheses {
         check(solution.isValid("((()))"), true, "三层圆括号");
         check(solution.isValid("({[}])"), false, "嵌套交叉错误");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.isValid("()"), true, "[暴力] 题面示例 1");
+        check(brute.isValid("()[]{}"), true, "[暴力] 题面示例 2");
+        check(brute.isValid("(]"), false, "[暴力] 题面示例 3");
+        check(brute.isValid("([])"), true, "[暴力] 嵌套匹配");
+        check(brute.isValid("([)]"), false, "[暴力] 交叉不匹配");
+        check(brute.isValid("{"), false, "[暴力] 只有左括号");
+        check(brute.isValid("}"), false, "[暴力] 只有右括号");
+        check(brute.isValid(""), true, "[暴力] 空串");
+        check(brute.isValid("((("), false, "[暴力] 全是左括号");
+        check(brute.isValid(")))"), false, "[暴力] 全是右括号");
+        check(brute.isValid("{[]}"), true, "[暴力] 花括号包方括号");
+        check(brute.isValid("(()"), false, "[暴力] 左括号多一个");
+        check(brute.isValid(")("), false, "[暴力] 右括号在前");
+        check(brute.isValid("{[()]}"), true, "[暴力] 三层嵌套");
+        check(brute.isValid("()()"), true, "[暴力] 并列括号");
+        check(brute.isValid("((()))"), true, "[暴力] 三层圆括号");
+        check(brute.isValid("({[}])"), false, "[暴力] 嵌套交叉错误");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：反复删除相邻的 "()"、"[]"、"{}" 直到无法删除，再看字符串是否为空。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public boolean isValid(String s) {
+            if (s == null) {
+                return false;
+            }
+            char[] chars = s.toCharArray();
+            int len = chars.length;
+            boolean changed = true;
+            while (changed) {
+                changed = false;
+                int write = 0;
+                for (int i = 0; i < len; i++) {
+                    if (i + 1 < len && isPair(chars[i], chars[i + 1])) {
+                        i++;
+                        changed = true;
+                    } else {
+                        chars[write++] = chars[i];
+                    }
+                }
+                len = write;
+            }
+            return len == 0;
+        }
+
+        private boolean isPair(char open, char close) {
+            return (open == '(' && close == ')')
+                    || (open == '[' && close == ']')
+                    || (open == '{' && close == '}');
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

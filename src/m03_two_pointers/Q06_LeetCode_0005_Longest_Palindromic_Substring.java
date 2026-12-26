@@ -86,6 +86,48 @@ public class Q06_LeetCode_0005_Longest_Palindromic_Substring {
         check(solution.longestPalindrome("aaaa"), "aaaa", "全相同字符");
         check(solution.longestPalindrome("abacdfgdcaba"), "aba", "多个同长回文");
         check(solution.longestPalindrome("abcda"), "a", "全不重复");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.longestPalindrome("babad"), "aba", "[暴力] 题面示例 1");
+        check(brute.longestPalindrome("cbbd"), "bb", "[暴力] 题面示例 2");
+        check(brute.longestPalindrome("a"), "a", "[暴力] 单字符");
+        check(brute.longestPalindrome("ac"), "c", "[暴力] 无回文取单字符");
+        check(brute.longestPalindrome("abb"), "bb", "[暴力] 末尾偶数回文");
+        check(brute.longestPalindrome("abba"), "abba", "[暴力] 整串偶数回文");
+        check(brute.longestPalindrome("racecar"), "racecar", "[暴力] 整串奇数回文");
+        check(brute.longestPalindrome("aaaa"), "aaaa", "[暴力] 全相同字符");
+        check(brute.longestPalindrome("abacdfgdcaba"), "aba", "[暴力] 多个同长回文");
+        check(brute.longestPalindrome("abcda"), "a", "[暴力] 全不重复");
+    }
+
+    // 暴力解法：枚举所有 (i, j)，逐个检查子串是否回文并记录最长；时间 O(n³) / 空间 O(1)
+    static class BruteForce {
+        public String longestPalindrome(String s) {
+            if (s == null || s.length() == 0) {
+                return s;
+            }
+            String best = "";
+            for (int i = 0; i < s.length(); i++) {
+                for (int j = i; j < s.length(); j++) {
+                    if (isPalindrome(s, i, j) && j - i + 1 >= best.length()) {
+                        best = s.substring(i, j + 1);
+                    }
+                }
+            }
+            return best;
+        }
+
+        private boolean isPalindrome(String s, int left, int right) {
+            while (left < right) {
+                if (s.charAt(left) != s.charAt(right)) {
+                    return false;
+                }
+                left++;
+                right--;
+            }
+            return true;
+        }
     }
 
     private static void check(String actual, String expected, String label) {

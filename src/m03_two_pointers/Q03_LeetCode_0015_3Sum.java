@@ -78,9 +78,6 @@ public class Q03_LeetCode_0015_3Sum {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -106,7 +103,54 @@ public class Q03_LeetCode_0015_3Sum {
                 List.of(List.of(-4, -2, 6), List.of(-4, 0, 4), List.of(-4, 1, 3),
                         List.of(-4, 2, 2), List.of(-2, -2, 4), List.of(-2, 0, 2)), "多解混合");
 
+        // 暴力解法：同一批用例再跑一遍（三元组顺序无关）
+        BruteForce brute = new BruteForce();
+        check(brute.threeSum(new int[]{-1, 0, 1, 2, -1, -4}),
+                List.of(List.of(-1, -1, 2), List.of(-1, 0, 1)), "[暴力] 题面示例 1");
+        check(brute.threeSum(new int[]{0, 1, 1}), List.of(), "[暴力] 题面示例 2");
+        check(brute.threeSum(new int[]{0, 0, 0}), List.of(List.of(0, 0, 0)), "[暴力] 题面示例 3");
+        check(brute.threeSum(new int[]{}), List.of(), "[暴力] 空数组");
+        check(brute.threeSum(new int[]{1, -1}), List.of(), "[暴力] 长度 2");
+        check(brute.threeSum(new int[]{1, 2, 3}), List.of(), "[暴力] 全正数");
+        check(brute.threeSum(new int[]{-1, -2, -3}), List.of(), "[暴力] 全负数");
+        check(brute.threeSum(new int[]{0, 0, 0, 0}), List.of(List.of(0, 0, 0)), "[暴力] 多个 0 去重");
+        check(brute.threeSum(new int[]{-2, 0, 0, 2, 2}),
+                List.of(List.of(-2, 0, 2)), "[暴力] 含重复解");
+        check(brute.threeSum(new int[]{-2, 0, 0, 0, 2}),
+                List.of(List.of(-2, 0, 2), List.of(0, 0, 0)), "[暴力] 中间多个 0");
+        check(brute.threeSum(new int[]{-1, -1, -1, 2, 2}),
+                List.of(List.of(-1, -1, 2)), "[暴力] 重复负数");
+        check(brute.threeSum(new int[]{-4, -2, -2, -2, 0, 1, 2, 2, 2, 3, 3, 4, 4, 6, 6}),
+                List.of(List.of(-4, -2, 6), List.of(-4, 0, 4), List.of(-4, 1, 3),
+                        List.of(-4, 2, 2), List.of(-2, -2, 4), List.of(-2, 0, 2)), "[暴力] 多解混合");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：三重循环枚举 i < j < k，用 Set 对三元组去重；时间 O(n³) / 空间 O(n)
+    static class BruteForce {
+        public List<List<Integer>> threeSum(int[] nums) {
+            if (nums == null || nums.length < 3) {
+                return new ArrayList<>();
+            }
+            java.util.Set<List<Integer>> seen = new java.util.HashSet<>();
+            for (int i = 0; i < nums.length - 2; i++) {
+                for (int j = i + 1; j < nums.length - 1; j++) {
+                    for (int k = j + 1; k < nums.length; k++) {
+                        if ((long) nums[i] + nums[j] + nums[k] == 0) {
+                            List<Integer> triple = new ArrayList<>(
+                                    Arrays.asList(nums[i], nums[j], nums[k]));
+                            Collections.sort(triple);
+                            seen.add(triple);
+                        }
+                    }
+                }
+            }
+            return new ArrayList<>(seen);
+        }
     }
 
     // 三元组顺序无关：组内排序、组间按字典序排序后再比较

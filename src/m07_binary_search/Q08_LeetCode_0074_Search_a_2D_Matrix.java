@@ -22,6 +22,43 @@ package m07_binary_search;
 
 public class Q08_LeetCode_0074_Search_a_2D_Matrix {
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        int[][] m1 = {{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}};
+        check("示例1 找到 3", s.searchMatrix(m1, 3), true);
+        check("示例2 找不到 13", s.searchMatrix(m1, 13), false);
+        check("单元素命中", s.searchMatrix(new int[][]{{1}}, 1), true);
+        check("单元素未命中", s.searchMatrix(new int[][]{{1}}, 2), false);
+        check("2x2 命中 5", s.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 5), true);
+        check("2x2 未命中 4", s.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 4), false);
+        check("单行命中", s.searchMatrix(new int[][]{{1, 3, 5}}, 3), true);
+        check("单行未命中", s.searchMatrix(new int[][]{{1, 3, 5}}, 4), false);
+        check("单列命中", s.searchMatrix(new int[][]{{1}, {3}, {5}}, 5), true);
+        check("单列未命中", s.searchMatrix(new int[][]{{1}, {3}, {5}}, 2), false);
+        check("空矩阵", s.searchMatrix(new int[][]{}, 1), false);
+        check("空行矩阵", s.searchMatrix(new int[][]{{}}, 1), false);
+        check("负数命中 -1", s.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -1), true);
+        check("负数未命中 -3", s.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -3), false);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        int[][] bm1 = {{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}};
+        check("[暴力] 示例1 找到 3", brute.searchMatrix(bm1, 3), true);
+        check("[暴力] 示例2 找不到 13", brute.searchMatrix(bm1, 13), false);
+        check("[暴力] 单元素命中", brute.searchMatrix(new int[][]{{1}}, 1), true);
+        check("[暴力] 单元素未命中", brute.searchMatrix(new int[][]{{1}}, 2), false);
+        check("[暴力] 2x2 命中 5", brute.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 5), true);
+        check("[暴力] 2x2 未命中 4", brute.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 4), false);
+        check("[暴力] 单行命中", brute.searchMatrix(new int[][]{{1, 3, 5}}, 3), true);
+        check("[暴力] 单行未命中", brute.searchMatrix(new int[][]{{1, 3, 5}}, 4), false);
+        check("[暴力] 单列命中", brute.searchMatrix(new int[][]{{1}, {3}, {5}}, 5), true);
+        check("[暴力] 单列未命中", brute.searchMatrix(new int[][]{{1}, {3}, {5}}, 2), false);
+        check("[暴力] 空矩阵", brute.searchMatrix(new int[][]{}, 1), false);
+        check("[暴力] 空行矩阵", brute.searchMatrix(new int[][]{{}}, 1), false);
+        check("[暴力] 负数命中 -1", brute.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -1), true);
+        check("[暴力] 负数未命中 -3", brute.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -3), false);
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public boolean searchMatrix(int[][] matrix, int target) {
@@ -48,24 +85,22 @@ public class Q08_LeetCode_0074_Search_a_2D_Matrix {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        int[][] m1 = {{1, 3, 5, 7}, {10, 11, 16, 20}, {23, 30, 34, 60}};
-        check("示例1 找到 3", s.searchMatrix(m1, 3), true);
-        check("示例2 找不到 13", s.searchMatrix(m1, 13), false);
-        check("单元素命中", s.searchMatrix(new int[][]{{1}}, 1), true);
-        check("单元素未命中", s.searchMatrix(new int[][]{{1}}, 2), false);
-        check("2x2 命中 5", s.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 5), true);
-        check("2x2 未命中 4", s.searchMatrix(new int[][]{{1, 3}, {5, 7}}, 4), false);
-        check("单行命中", s.searchMatrix(new int[][]{{1, 3, 5}}, 3), true);
-        check("单行未命中", s.searchMatrix(new int[][]{{1, 3, 5}}, 4), false);
-        check("单列命中", s.searchMatrix(new int[][]{{1}, {3}, {5}}, 5), true);
-        check("单列未命中", s.searchMatrix(new int[][]{{1}, {3}, {5}}, 2), false);
-        check("空矩阵", s.searchMatrix(new int[][]{}, 1), false);
-        check("空行矩阵", s.searchMatrix(new int[][]{{}}, 1), false);
-        check("负数命中 -1", s.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -1), true);
-        check("负数未命中 -3", s.searchMatrix(new int[][]{{-5, -1}, {0, 2}}, -3), false);
-        summary();
+    // 暴力解法：逐行逐列扫描找 target。
+    // 时间 O(mn) / 空间 O(1)。
+    static class BruteForce {
+        public boolean searchMatrix(int[][] matrix, int target) {
+            if (matrix == null) {
+                return false;
+            }
+            for (int[] row : matrix) {
+                for (int val : row) {
+                    if (val == target) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     private static int passed = 0, failed = 0;

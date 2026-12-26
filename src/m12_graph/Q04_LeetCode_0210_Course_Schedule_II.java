@@ -88,7 +88,75 @@ public class Q04_LeetCode_0210_Course_Schedule_II {
         check("isolated + cycle", 4, new int[][]{{1, 0}, {3, 2}, {2, 3}},
                 s.findOrder(4, new int[][]{{1, 0}, {3, 2}, {2, 3}}), true);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 2 courses [[1,0]]", 2, new int[][]{{1, 0}}, brute.findOrder(2, new int[][]{{1, 0}}), false);
+        check("[暴力] example 4 courses", 4, new int[][]{{1, 0}, {2, 0}, {3, 1}, {3, 2}},
+                brute.findOrder(4, new int[][]{{1, 0}, {2, 0}, {3, 1}, {3, 2}}), false);
+        check("[暴力] single course", 1, new int[][]{}, brute.findOrder(1, new int[][]{}), false);
+        check("[暴力] chain 0<-1<-2", 3, new int[][]{{1, 0}, {2, 1}},
+                brute.findOrder(3, new int[][]{{1, 0}, {2, 1}}), false);
+        check("[暴力] reverse chain 2<-1<-0", 3, new int[][]{{0, 1}, {0, 2}, {1, 2}},
+                brute.findOrder(3, new int[][]{{0, 1}, {0, 2}, {1, 2}}), false);
+        check("[暴力] disconnected DAG", 4, new int[][]{{1, 0}, {3, 2}},
+                brute.findOrder(4, new int[][]{{1, 0}, {3, 2}}), false);
+        check("[暴力] 2-course cycle", 2, new int[][]{{1, 0}, {0, 1}},
+                brute.findOrder(2, new int[][]{{1, 0}, {0, 1}}), true);
+        check("[暴力] 4-node cycle", 4, new int[][]{{1, 0}, {2, 1}, {3, 2}, {1, 3}},
+                brute.findOrder(4, new int[][]{{1, 0}, {2, 1}, {3, 2}, {1, 3}}), true);
+        check("[暴力] isolated + cycle", 4, new int[][]{{1, 0}, {3, 2}, {2, 3}},
+                brute.findOrder(4, new int[][]{{1, 0}, {3, 2}, {2, 3}}), true);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：DFS 后序记录完成的课程，逆序即拓扑序；三色标记检测到环则返回空数组。
+    // 时间 O(V+E) / 空间 O(V+E)。
+    static class BruteForce {
+        private boolean cycle;
+
+        public int[] findOrder(int numCourses, int[][] prerequisites) {
+            List<List<Integer>> adj = new ArrayList<>(numCourses);
+            for (int i = 0; i < numCourses; i++) {
+                adj.add(new ArrayList<>());
+            }
+            if (prerequisites != null) {
+                for (int[] p : prerequisites) {
+                    adj.get(p[1]).add(p[0]); // 先修课 p[1] -> 课程 p[0]
+                }
+            }
+            int[] state = new int[numCourses];
+            List<Integer> postOrder = new ArrayList<>(numCourses);
+            cycle = false;
+            for (int i = 0; i < numCourses; i++) {
+                if (state[i] == 0) {
+                    dfs(i, adj, state, postOrder);
+                }
+            }
+            if (cycle) {
+                return new int[0];
+            }
+            int[] order = new int[numCourses];
+            for (int i = 0; i < numCourses; i++) {
+                order[i] = postOrder.get(numCourses - 1 - i);
+            }
+            return order;
+        }
+
+        private void dfs(int cur, List<List<Integer>> adj, int[] state, List<Integer> postOrder) {
+            state[cur] = 1;
+            for (int next : adj.get(cur)) {
+                if (state[next] == 1) {
+                    cycle = true;
+                    return;
+                }
+                if (state[next] == 0) {
+                    dfs(next, adj, state, postOrder);
+                }
+            }
+            state[cur] = 2;
+            postOrder.add(cur);
+        }
     }
 
     private static void check(String name, int numCourses, int[][] prerequisites,

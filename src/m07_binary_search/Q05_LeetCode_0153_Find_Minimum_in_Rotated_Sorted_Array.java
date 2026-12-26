@@ -54,7 +54,33 @@ public class Q05_LeetCode_0153_Find_Minimum_in_Rotated_Sorted_Array {
         check("旋转点靠后 [2,3,1]", s.findMin(new int[]{2, 3, 1}), 1);
         check("旋转点在首 [5,1,2,3,4]", s.findMin(new int[]{5, 1, 2, 3, 4}), 1);
         check("负数旋转 [0,3,-5,-2,-1]", s.findMin(new int[]{0, 3, -5, -2, -1}), -5);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [3,4,5,1,2]", brute.findMin(new int[]{3, 4, 5, 1, 2}), 1);
+        check("[暴力] 示例2 [4,5,6,7,0,1,2]", brute.findMin(new int[]{4, 5, 6, 7, 0, 1, 2}), 0);
+        check("[暴力] 示例3 未旋转 [11,13,15,17]", brute.findMin(new int[]{11, 13, 15, 17}), 11);
+        check("[暴力] 双元素旋转 [2,1]", brute.findMin(new int[]{2, 1}), 1);
+        check("[暴力] 双元素未旋转 [1,2]", brute.findMin(new int[]{1, 2}), 1);
+        check("[暴力] 单元素 [1]", brute.findMin(new int[]{1}), 1);
+        check("[暴力] 旋转点在中部 [5,1,3]", brute.findMin(new int[]{5, 1, 3}), 1);
+        check("[暴力] 旋转点靠后 [2,3,1]", brute.findMin(new int[]{2, 3, 1}), 1);
+        check("[暴力] 旋转点在首 [5,1,2,3,4]", brute.findMin(new int[]{5, 1, 2, 3, 4}), 1);
+        check("[暴力] 负数旋转 [0,3,-5,-2,-1]", brute.findMin(new int[]{0, 3, -5, -2, -1}), -5);
         summary();
+    }
+
+    // 暴力解法：线性扫描取最小值。
+    // 时间 O(n) / 空间 O(1)。
+    static class BruteForce {
+        public int findMin(int[] nums) {
+            int min = nums[0];
+            for (int i = 1; i < nums.length; i++) {
+                if (nums[i] < min) {
+                    min = nums[i];
+                }
+            }
+            return min;
+        }
     }
 
     private static int passed = 0, failed = 0;

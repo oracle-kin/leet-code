@@ -60,7 +60,45 @@ public class Q03_LeetCode_0213_House_Robber_II {
         check("全零 [0,0,0]", s.rob(new int[]{0, 0, 0}), 0);
         check("负值 [-1,-2]", s.rob(new int[]{-1, -2}), 0);
         check("五间 [1,3,1,3,100]", s.rob(new int[]{1, 3, 1, 3, 100}), 103);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [2,3,2]", brute.rob(new int[]{2, 3, 2}), 3);
+        check("[暴力] 示例2 [1,2,3,1]", brute.rob(new int[]{1, 2, 3, 1}), 4);
+        check("[暴力] 空数组", brute.rob(new int[]{}), 0);
+        check("[暴力] 单元素 [5]", brute.rob(new int[]{5}), 5);
+        check("[暴力] 两元素 [1,2]", brute.rob(new int[]{1, 2}), 2);
+        check("[暴力] 两元素 [7,3]", brute.rob(new int[]{7, 3}), 7);
+        check("[暴力] 首尾冲突 [2,1,1,2]", brute.rob(new int[]{2, 1, 1, 2}), 3);
+        check("[暴力] 全零 [0,0,0]", brute.rob(new int[]{0, 0, 0}), 0);
+        check("[暴力] 负值 [-1,-2]", brute.rob(new int[]{-1, -2}), 0);
+        check("[暴力] 五间 [1,3,1,3,100]", brute.rob(new int[]{1, 3, 1, 3, 100}), 103);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举每间偷或不偷，跳过相邻并检查首尾冲突。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int rob(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            return dfs(nums, 0, false, false, 0);
+        }
+
+        private int dfs(int[] nums, int index, boolean prevTaken, boolean firstTaken, int sum) {
+            if (index == nums.length) {
+                return sum;
+            }
+            // 不偷当前
+            int best = dfs(nums, index + 1, false, firstTaken, sum);
+            // 偷当前：不能与上一间相邻；最后一间不能与第一间同时偷
+            if (!prevTaken && !(index == nums.length - 1 && nums.length > 1 && firstTaken)) {
+                boolean newFirst = index == 0 || firstTaken;
+                best = Math.max(best, dfs(nums, index + 1, true, newFirst, sum + nums[index]));
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

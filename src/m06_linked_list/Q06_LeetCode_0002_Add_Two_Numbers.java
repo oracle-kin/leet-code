@@ -65,7 +65,46 @@ public class Q06_LeetCode_0002_Add_Two_Numbers {
                 List.of(8, 9, 9, 9, 0, 0, 0, 1));
         check("不同长度 [1]+[9,9]", toList(s.addTwoNumbers(build(1), build(9, 9))), List.of(0, 0, 1));
         check("无进位 [1,2,3]+[4,5,6]", toList(s.addTwoNumbers(build(1, 2, 3), build(4, 5, 6))), List.of(5, 7, 9));
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [2,4,3]+[5,6,4]", toList(brute.addTwoNumbers(build(2, 4, 3), build(5, 6, 4))), List.of(7, 0, 8));
+        check("[暴力] 示例2 [0]+[0]", toList(brute.addTwoNumbers(build(0), build(0))), List.of(0));
+        check("[暴力] 连续进位 [9,9,9]+[1]", toList(brute.addTwoNumbers(build(9, 9, 9), build(1))), List.of(0, 0, 0, 1));
+        check("[暴力] 最高位进位 [5]+[5]", toList(brute.addTwoNumbers(build(5), build(5))), List.of(0, 1));
+        check("[暴力] 长链进位 [9,9,9,9,9,9,9]+[9,9,9,9]",
+                toList(brute.addTwoNumbers(build(9, 9, 9, 9, 9, 9, 9), build(9, 9, 9, 9))),
+                List.of(8, 9, 9, 9, 0, 0, 0, 1));
+        check("[暴力] 不同长度 [1]+[9,9]", toList(brute.addTwoNumbers(build(1), build(9, 9))), List.of(0, 0, 1));
+        check("[暴力] 无进位 [1,2,3]+[4,5,6]", toList(brute.addTwoNumbers(build(1, 2, 3), build(4, 5, 6))), List.of(5, 7, 9));
         summary();
+    }
+
+    // 暴力解法：把两链表转成整数相加，再按位转回链表（链表很长时会溢出）。
+    // 时间 O(m+n) / 空间 O(m+n)。
+    static class BruteForce {
+        public ListNode addTwoNumbers(ListNode l1, ListNode l2) {
+            long a = toNumber(l1);
+            long b = toNumber(l2);
+            long sum = a + b;
+            ListNode dummy = new ListNode(0);
+            ListNode tail = dummy;
+            do {
+                tail.next = new ListNode((int) (sum % 10));
+                tail = tail.next;
+                sum /= 10;
+            } while (sum != 0);
+            return dummy.next;
+        }
+
+        private long toNumber(ListNode head) {
+            long value = 0;
+            long place = 1;
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                value += cur.val * place;
+                place *= 10;
+            }
+            return value;
+        }
     }
 
     private static ListNode build(int... vals) {

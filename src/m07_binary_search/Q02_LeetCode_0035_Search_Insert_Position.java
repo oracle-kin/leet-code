@@ -51,7 +51,32 @@ public class Q02_LeetCode_0035_Search_Insert_Position {
         check("空数组", s.searchInsert(new int[]{}, 3), 0);
         check("重复值取第一个", s.searchInsert(new int[]{1, 2, 2, 2, 3}, 2), 1);
         check("负数插入", s.searchInsert(new int[]{-5, -2, 0, 4}, -3), 1);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 找到 5", brute.searchInsert(new int[]{1, 3, 5, 6}, 5), 2);
+        check("[暴力] 示例2 插入 2", brute.searchInsert(new int[]{1, 3, 5, 6}, 2), 1);
+        check("[暴力] 示例3 插入 7", brute.searchInsert(new int[]{1, 3, 5, 6}, 7), 4);
+        check("[暴力] 插入 0（最前）", brute.searchInsert(new int[]{1, 3, 5, 6}, 0), 0);
+        check("[暴力] 单元素小于", brute.searchInsert(new int[]{1}, 0), 0);
+        check("[暴力] 单元素等于", brute.searchInsert(new int[]{1}, 1), 0);
+        check("[暴力] 单元素大于", brute.searchInsert(new int[]{1}, 2), 1);
+        check("[暴力] 空数组", brute.searchInsert(new int[]{}, 3), 0);
+        check("[暴力] 重复值取第一个", brute.searchInsert(new int[]{1, 2, 2, 2, 3}, 2), 1);
+        check("[暴力] 负数插入", brute.searchInsert(new int[]{-5, -2, 0, 4}, -3), 1);
         summary();
+    }
+
+    // 暴力解法：从左到右找第一个 >= target 的下标，找不到返回 n。
+    // 时间 O(n) / 空间 O(1)。
+    static class BruteForce {
+        public int searchInsert(int[] nums, int target) {
+            for (int i = 0; i < nums.length; i++) {
+                if (nums[i] >= target) {
+                    return i;
+                }
+            }
+            return nums.length;
+        }
     }
 
     private static int passed = 0, failed = 0;

@@ -72,7 +72,37 @@ public class Q03_LeetCode_0034_Find_First_and_Last_Position_of_Element_in_Sorted
         check("命中首元素", s.searchRange(new int[]{1, 2, 3}, 1), new int[]{0, 0});
         check("命中尾元素", s.searchRange(new int[]{1, 2, 3}, 3), new int[]{2, 2});
         check("负数重复", s.searchRange(new int[]{-3, -3, -1, 0, 0}, -3), new int[]{0, 1});
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [5,7,7,8,8,10], 8", brute.searchRange(new int[]{5, 7, 7, 8, 8, 10}, 8), new int[]{3, 4});
+        check("[暴力] 示例2 [5,7,7,8,8,10], 6", brute.searchRange(new int[]{5, 7, 7, 8, 8, 10}, 6), new int[]{-1, -1});
+        check("[暴力] 空数组", brute.searchRange(new int[]{}, 0), new int[]{-1, -1});
+        check("[暴力] 单元素命中", brute.searchRange(new int[]{5}, 5), new int[]{0, 0});
+        check("[暴力] 单元素未命中", brute.searchRange(new int[]{5}, 4), new int[]{-1, -1});
+        check("[暴力] 两元素全命中", brute.searchRange(new int[]{2, 2}, 2), new int[]{0, 1});
+        check("[暴力] 全相同", brute.searchRange(new int[]{1, 1, 1}, 1), new int[]{0, 2});
+        check("[暴力] 命中首元素", brute.searchRange(new int[]{1, 2, 3}, 1), new int[]{0, 0});
+        check("[暴力] 命中尾元素", brute.searchRange(new int[]{1, 2, 3}, 3), new int[]{2, 2});
+        check("[暴力] 负数重复", brute.searchRange(new int[]{-3, -3, -1, 0, 0}, -3), new int[]{0, 1});
         summary();
+    }
+
+    // 暴力解法：线性扫描记录 target 第一次与最后一次出现的下标。
+    // 时间 O(n) / 空间 O(1)。
+    static class BruteForce {
+        public int[] searchRange(int[] nums, int target) {
+            int first = -1;
+            int last = -1;
+            for (int i = 0; i < nums.length; i++) {
+                if (nums[i] == target) {
+                    if (first == -1) {
+                        first = i;
+                    }
+                    last = i;
+                }
+            }
+            return new int[]{first, last};
+        }
     }
 
     private static int passed = 0, failed = 0;

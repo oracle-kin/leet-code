@@ -29,6 +29,29 @@ public class Q03_LeetCode_0141_Linked_List_Cycle {
         ListNode(int val) { this.val = val; }
         ListNode(int val, ListNode next) { this.val = val; this.next = next; }
     }
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("示例1 [3,2,0,-4], pos=1", s.hasCycle(buildCycle(new int[]{3, 2, 0, -4}, 1)), true);
+        check("示例2 [1,2], pos=0", s.hasCycle(buildCycle(new int[]{1, 2}, 0)), true);
+        check("示例3 [1], pos=-1", s.hasCycle(buildCycle(new int[]{1}, -1)), false);
+        check("无环 [1,2,3]", s.hasCycle(buildCycle(new int[]{1, 2, 3}, -1)), false);
+        check("空链表", s.hasCycle(null), false);
+        check("单节点自环 [1], pos=0", s.hasCycle(buildCycle(new int[]{1}, 0)), true);
+        check("尾节点自环 [1,2,3], pos=2", s.hasCycle(buildCycle(new int[]{1, 2, 3}, 2)), true);
+        check("双节点成环 [1,2], pos=1", s.hasCycle(buildCycle(new int[]{1, 2}, 1)), true);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [3,2,0,-4], pos=1", brute.hasCycle(buildCycle(new int[]{3, 2, 0, -4}, 1)), true);
+        check("[暴力] 示例2 [1,2], pos=0", brute.hasCycle(buildCycle(new int[]{1, 2}, 0)), true);
+        check("[暴力] 示例3 [1], pos=-1", brute.hasCycle(buildCycle(new int[]{1}, -1)), false);
+        check("[暴力] 无环 [1,2,3]", brute.hasCycle(buildCycle(new int[]{1, 2, 3}, -1)), false);
+        check("[暴力] 空链表", brute.hasCycle(null), false);
+        check("[暴力] 单节点自环 [1], pos=0", brute.hasCycle(buildCycle(new int[]{1}, 0)), true);
+        check("[暴力] 尾节点自环 [1,2,3], pos=2", brute.hasCycle(buildCycle(new int[]{1, 2, 3}, 2)), true);
+        check("[暴力] 双节点成环 [1,2], pos=1", brute.hasCycle(buildCycle(new int[]{1, 2}, 1)), true);
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public boolean hasCycle(ListNode head) {
@@ -46,17 +69,18 @@ public class Q03_LeetCode_0141_Linked_List_Cycle {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("示例1 [3,2,0,-4], pos=1", s.hasCycle(buildCycle(new int[]{3, 2, 0, -4}, 1)), true);
-        check("示例2 [1,2], pos=0", s.hasCycle(buildCycle(new int[]{1, 2}, 0)), true);
-        check("示例3 [1], pos=-1", s.hasCycle(buildCycle(new int[]{1}, -1)), false);
-        check("无环 [1,2,3]", s.hasCycle(buildCycle(new int[]{1, 2, 3}, -1)), false);
-        check("空链表", s.hasCycle(null), false);
-        check("单节点自环 [1], pos=0", s.hasCycle(buildCycle(new int[]{1}, 0)), true);
-        check("尾节点自环 [1,2,3], pos=2", s.hasCycle(buildCycle(new int[]{1, 2, 3}, 2)), true);
-        check("双节点成环 [1,2], pos=1", s.hasCycle(buildCycle(new int[]{1, 2}, 1)), true);
-        summary();
+    // 暴力解法：HashSet 记录访问过的节点，再次遇到即说明有环。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public boolean hasCycle(ListNode head) {
+            java.util.HashSet<ListNode> seen = new java.util.HashSet<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                if (!seen.add(cur)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     // pos >= 0 时把尾节点接到下标为 pos 的节点；pos = -1 表示无环

@@ -24,6 +24,55 @@ package m18_classic_hard;
 
 public class Q01_LeetCode_0042_Trapping_Rain_Water {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+        BruteForce brute = new BruteForce();
+        int passed = 0, failed = 0;
+
+        // 题面示例
+        if (check(solution.trap(new int[]{0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}),
+                6, "[0,1,0,2,1,0,1,3,2,1,2,1]")) passed++; else failed++;
+        if (check(solution.trap(new int[]{4, 2, 0, 3, 2, 5}),
+                9, "[4,2,0,3,2,5]")) passed++; else failed++;
+
+        // 边界：空、单柱、两柱、全 0、全等高、V 形、单调
+        if (check(solution.trap(new int[]{}), 0, "[] 空数组")) passed++; else failed++;
+        if (check(solution.trap(new int[]{5}), 0, "[5] 单柱")) passed++; else failed++;
+        if (check(solution.trap(new int[]{1, 2}), 0, "[1,2] 两柱")) passed++; else failed++;
+        if (check(solution.trap(new int[]{0, 0, 0}), 0, "[0,0,0] 全 0")) passed++; else failed++;
+        if (check(solution.trap(new int[]{3, 3, 3}), 0, "[3,3,3] 全等高")) passed++; else failed++;
+        if (check(solution.trap(new int[]{5, 0, 5}), 5, "[5,0,5] V 形")) passed++; else failed++;
+        if (check(solution.trap(new int[]{5, 4, 3, 2, 1}), 0, "[5,4,3,2,1] 单调递减")) passed++; else failed++;
+        if (check(solution.trap(new int[]{2, 0, 2, 0, 2}), 4, "[2,0,2,0,2] 两个凹槽")) passed++; else failed++;
+
+        // 暴力解法：同一批用例再跑一遍
+        if (check(brute.trap(new int[]{0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}),
+                6, "[暴力] [0,1,0,2,1,0,1,3,2,1,2,1]")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{4, 2, 0, 3, 2, 5}),
+                9, "[暴力] [4,2,0,3,2,5]")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{}), 0, "[暴力] [] 空数组")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{5}), 0, "[暴力] [5] 单柱")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{1, 2}), 0, "[暴力] [1,2] 两柱")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{0, 0, 0}), 0, "[暴力] [0,0,0] 全 0")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{3, 3, 3}), 0, "[暴力] [3,3,3] 全等高")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{5, 0, 5}), 5, "[暴力] [5,0,5] V 形")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{5, 4, 3, 2, 1}), 0, "[暴力] [5,4,3,2,1] 单调递减")) passed++;
+        else failed++;
+        if (check(brute.trap(new int[]{2, 0, 2, 0, 2}), 4, "[暴力] [2,0,2,0,2] 两个凹槽")) passed++;
+        else failed++;
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
+                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int trap(int[] height) {
@@ -50,28 +99,26 @@ public class Q01_LeetCode_0042_Trapping_Rain_Water {
         }
     }
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-        int passed = 0, failed = 0;
-
-        // 题面示例
-        if (check(solution.trap(new int[]{0, 1, 0, 2, 1, 0, 1, 3, 2, 1, 2, 1}),
-                6, "[0,1,0,2,1,0,1,3,2,1,2,1]")) passed++; else failed++;
-        if (check(solution.trap(new int[]{4, 2, 0, 3, 2, 5}),
-                9, "[4,2,0,3,2,5]")) passed++; else failed++;
-
-        // 边界：空、单柱、两柱、全 0、全等高、V 形、单调
-        if (check(solution.trap(new int[]{}), 0, "[] 空数组")) passed++; else failed++;
-        if (check(solution.trap(new int[]{5}), 0, "[5] 单柱")) passed++; else failed++;
-        if (check(solution.trap(new int[]{1, 2}), 0, "[1,2] 两柱")) passed++; else failed++;
-        if (check(solution.trap(new int[]{0, 0, 0}), 0, "[0,0,0] 全 0")) passed++; else failed++;
-        if (check(solution.trap(new int[]{3, 3, 3}), 0, "[3,3,3] 全等高")) passed++; else failed++;
-        if (check(solution.trap(new int[]{5, 0, 5}), 5, "[5,0,5] V 形")) passed++; else failed++;
-        if (check(solution.trap(new int[]{5, 4, 3, 2, 1}), 0, "[5,4,3,2,1] 单调递减")) passed++; else failed++;
-        if (check(solution.trap(new int[]{2, 0, 2, 0, 2}), 4, "[2,0,2,0,2] 两个凹槽")) passed++; else failed++;
-
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
-                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    // 暴力解法：对每个位置 i 向左右扫描求 maxLeft/maxRight，累加 min(maxLeft, maxRight) - height[i]。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int trap(int[] height) {
+            if (height == null || height.length < 3) {
+                return 0;
+            }
+            int water = 0;
+            for (int i = 1; i < height.length - 1; i++) {
+                int maxLeft = 0, maxRight = 0;
+                for (int j = 0; j <= i; j++) {
+                    maxLeft = Math.max(maxLeft, height[j]);
+                }
+                for (int j = i; j < height.length; j++) {
+                    maxRight = Math.max(maxRight, height[j]);
+                }
+                water += Math.min(maxLeft, maxRight) - height[i];
+            }
+            return water;
+        }
     }
 
     private static boolean check(int actual, int expected, String label) {

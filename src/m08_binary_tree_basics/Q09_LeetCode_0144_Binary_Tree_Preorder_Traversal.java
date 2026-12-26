@@ -60,6 +60,34 @@ public class Q09_LeetCode_0144_Binary_Tree_Preorder_Traversal {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [1,null,2,3]", sol.preorderTraversal(build(new Integer[]{1, null, 2, 3})),
+                Arrays.asList(1, 2, 3));
+        check("空树 []", sol.preorderTraversal(build(new Integer[]{})), Arrays.asList());
+        check("null root", sol.preorderTraversal(null), Arrays.asList());
+        check("单节点 [1]", sol.preorderTraversal(build(new Integer[]{1})), Arrays.asList(1));
+        check("完全树 [1,2,3,4,5]", sol.preorderTraversal(build(new Integer[]{1, 2, 3, 4, 5})),
+                Arrays.asList(1, 2, 4, 5, 3));
+        check("负值 [2,-1,3]", sol.preorderTraversal(build(new Integer[]{2, -1, 3})),
+                Arrays.asList(2, -1, 3));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,null,2,3]", brute.preorderTraversal(build(new Integer[]{1, null, 2, 3})),
+                Arrays.asList(1, 2, 3));
+        check("[暴力] 空树 []", brute.preorderTraversal(build(new Integer[]{})), Arrays.asList());
+        check("[暴力] null root", brute.preorderTraversal(null), Arrays.asList());
+        check("[暴力] 单节点 [1]", brute.preorderTraversal(build(new Integer[]{1})), Arrays.asList(1));
+        check("[暴力] 完全树 [1,2,3,4,5]", brute.preorderTraversal(build(new Integer[]{1, 2, 3, 4, 5})),
+                Arrays.asList(1, 2, 4, 5, 3));
+        check("[暴力] 负值 [2,-1,3]", brute.preorderTraversal(build(new Integer[]{2, -1, 3})),
+                Arrays.asList(2, -1, 3));
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -98,19 +126,21 @@ public class Q09_LeetCode_0144_Binary_Tree_Preorder_Traversal {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [1,null,2,3]", sol.preorderTraversal(build(new Integer[]{1, null, 2, 3})),
-                Arrays.asList(1, 2, 3));
-        check("空树 []", sol.preorderTraversal(build(new Integer[]{})), Arrays.asList());
-        check("null root", sol.preorderTraversal(null), Arrays.asList());
-        check("单节点 [1]", sol.preorderTraversal(build(new Integer[]{1})), Arrays.asList(1));
-        check("完全树 [1,2,3,4,5]", sol.preorderTraversal(build(new Integer[]{1, 2, 3, 4, 5})),
-                Arrays.asList(1, 2, 4, 5, 3));
-        check("负值 [2,-1,3]", sol.preorderTraversal(build(new Integer[]{2, -1, 3})),
-                Arrays.asList(2, -1, 3));
+    // 暴力解法：递归按 根 → 左 → 右 访问并收集结果；时间 O(n) / 空间 O(h)
+    static class BruteForce {
+        public List<Integer> preorderTraversal(TreeNode root) {
+            List<Integer> res = new ArrayList<>();
+            dfs(root, res);
+            return res;
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private void dfs(TreeNode node, List<Integer> res) {
+            if (node == null) {
+                return;
+            }
+            res.add(node.val);
+            dfs(node.left, res);
+            dfs(node.right, res);
+        }
     }
 }

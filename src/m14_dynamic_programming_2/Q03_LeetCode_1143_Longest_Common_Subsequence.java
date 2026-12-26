@@ -62,7 +62,41 @@ public class Q03_LeetCode_1143_Longest_Common_Subsequence {
                 s.longestCommonSubsequence("bsbininm", "jmjkbkjkv"), 1);
         check("1000 个 a 边界",
                 s.longestCommonSubsequence("a".repeat(1000), "a".repeat(1000)), 1000);
+
+        // 暴力解法：只跑小规模用例（1000x1000 时递归枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 abcde/ace", brute.longestCommonSubsequence("abcde", "ace"), 3);
+        check("[暴力] 示例2 abc/abc", brute.longestCommonSubsequence("abc", "abc"), 3);
+        check("[暴力] 示例3 abc/def", brute.longestCommonSubsequence("abc", "def"), 0);
+        check("[暴力] 空串 text1", brute.longestCommonSubsequence("", "abc"), 0);
+        check("[暴力] 空串 text2", brute.longestCommonSubsequence("abc", ""), 0);
+        check("[暴力] 单字符相同 a/a", brute.longestCommonSubsequence("a", "a"), 1);
+        check("[暴力] 单字符不同 a/b", brute.longestCommonSubsequence("a", "b"), 0);
+        check("[暴力] 非连续 abcba/abcbc", brute.longestCommonSubsequence("abcba", "abcbc"), 4);
+        check("[暴力] 示例4 bsbininm/jmjkbkjkv",
+                brute.longestCommonSubsequence("bsbininm", "jmjkbkjkv"), 1);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举两串前缀的取/舍（不匹配时分别舍弃一边）。
+    // 时间最坏 O(2^(m+n)) / 空间 O(m+n)（递归栈）。
+    static class BruteForce {
+        public int longestCommonSubsequence(String text1, String text2) {
+            if (text1 == null || text2 == null || text1.isEmpty() || text2.isEmpty()) {
+                return 0;
+            }
+            return dfs(text1, text2, text1.length(), text2.length());
+        }
+
+        private int dfs(String a, String b, int i, int j) {
+            if (i == 0 || j == 0) {
+                return 0;
+            }
+            if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                return 1 + dfs(a, b, i - 1, j - 1);
+            }
+            return Math.max(dfs(a, b, i - 1, j), dfs(a, b, i, j - 1));
+        }
     }
 
     private static int passed = 0;

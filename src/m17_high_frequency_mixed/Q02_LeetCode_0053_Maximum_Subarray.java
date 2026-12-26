@@ -23,24 +23,6 @@ package m17_high_frequency_mixed;
 
 public class Q02_LeetCode_0053_Maximum_Subarray {
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public int maxSubArray(int[] nums) {
-            // 从第一个元素开始，避免全负数时错误返回 0
-            int cur = nums[0];
-            int best = nums[0];
-            for (int i = 1; i < nums.length; i++) {
-                // 要么接在前面最优后缀后，要么从当前元素重新开始
-                cur = Math.max(nums[i], cur + nums[i]);
-                best = Math.max(best, cur);
-            }
-            return best;
-        }
-    }
-
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -59,7 +41,55 @@ public class Q02_LeetCode_0053_Maximum_Subarray {
         check(solution.maxSubArray(new int[]{-2, 3, -1, 2, -5}), 4, "局部最优 [3,-1,2]");
         check(solution.maxSubArray(new int[]{Integer.MIN_VALUE / 2, -1}), -1, "大负数与 -1 取 -1");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.maxSubArray(new int[]{-2, 1, -3, 4, -1, 2, 1, -5, 4}), 6, "[暴力] 示例 [..,4,-1,2,1,..]");
+        check(brute.maxSubArray(new int[]{1}), 1, "[暴力] 示例 单元素 [1]");
+        check(brute.maxSubArray(new int[]{5, 4, -1, 7, 8}), 23, "[暴力] 示例 [5,4,-1,7,8]");
+        check(brute.maxSubArray(new int[]{-3, -1, -2}), -1, "[暴力] 全负数取最大 -1");
+        check(brute.maxSubArray(new int[]{-2, -1}), -1, "[暴力] 全负数 [-2,-1]");
+        check(brute.maxSubArray(new int[]{-5}), -5, "[暴力] 单负数 [-5]");
+        check(brute.maxSubArray(new int[]{0}), 0, "[暴力] 单 0");
+        check(brute.maxSubArray(new int[]{-1, 0, -2}), 0, "[暴力] 含 0 全负数");
+        check(brute.maxSubArray(new int[]{2, -1, 2}), 3, "[暴力] 跨越中间负值");
+        check(brute.maxSubArray(new int[]{-2, 3, -1, 2, -5}), 4, "[暴力] 局部最优 [3,-1,2]");
+        check(brute.maxSubArray(new int[]{Integer.MIN_VALUE / 2, -1}), -1, "[暴力] 大负数与 -1 取 -1");
+
         summary();
+    }
+
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public int maxSubArray(int[] nums) {
+            // 从第一个元素开始，避免全负数时错误返回 0
+            int cur = nums[0];
+            int best = nums[0];
+            for (int i = 1; i < nums.length; i++) {
+                // 要么接在前面最优后缀后，要么从当前元素重新开始
+                cur = Math.max(nums[i], cur + nums[i]);
+                best = Math.max(best, cur);
+            }
+            return best;
+        }
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：枚举所有左右端点，累加求每段子数组和并取最大。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int maxSubArray(int[] nums) {
+            int best = Integer.MIN_VALUE;
+            for (int i = 0; i < nums.length; i++) {
+                int sum = 0;
+                for (int j = i; j < nums.length; j++) {
+                    sum += nums[j];
+                    best = Math.max(best, sum);
+                }
+            }
+            return best;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

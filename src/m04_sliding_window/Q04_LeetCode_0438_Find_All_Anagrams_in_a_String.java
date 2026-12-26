@@ -33,6 +33,45 @@ import java.util.List;
 
 public class Q04_LeetCode_0438_Find_All_Anagrams_in_a_String {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.findAnagrams("cbaebabacd", "abc"), List.of(0, 6), "题面示例 1");
+        check(solution.findAnagrams("abab", "ab"), List.of(0, 1, 2), "题面示例 2");
+
+        // 边界
+        check(solution.findAnagrams("a", "a"), List.of(0), "单字符相同");
+        check(solution.findAnagrams("a", "b"), List.of(), "单字符不同");
+        check(solution.findAnagrams("", "a"), List.of(), "s 为空");
+        check(solution.findAnagrams("a", ""), List.of(), "p 为空");
+        check(solution.findAnagrams("abc", "abcd"), List.of(), "p 比 s 长");
+        check(solution.findAnagrams("baa", "aa"), List.of(1), "重复字符");
+        check(solution.findAnagrams("aa", "aa"), List.of(0), "整串相同");
+        check(solution.findAnagrams("aaaa", "aa"), List.of(0, 1, 2), "全相同字符");
+        check(solution.findAnagrams("ba", "ab"), List.of(0), "整串异位");
+        check(solution.findAnagrams("ababab", "ab"), List.of(0, 1, 2, 3, 4), "连续出现");
+        check(solution.findAnagrams("abacbabc", "abc"), List.of(1, 2, 3, 5), "多组分散");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.findAnagrams("cbaebabacd", "abc"), List.of(0, 6), "[暴力] 题面示例 1");
+        check(brute.findAnagrams("abab", "ab"), List.of(0, 1, 2), "[暴力] 题面示例 2");
+        check(brute.findAnagrams("a", "a"), List.of(0), "[暴力] 单字符相同");
+        check(brute.findAnagrams("a", "b"), List.of(), "[暴力] 单字符不同");
+        check(brute.findAnagrams("", "a"), List.of(), "[暴力] s 为空");
+        check(brute.findAnagrams("a", ""), List.of(), "[暴力] p 为空");
+        check(brute.findAnagrams("abc", "abcd"), List.of(), "[暴力] p 比 s 长");
+        check(brute.findAnagrams("baa", "aa"), List.of(1), "[暴力] 重复字符");
+        check(brute.findAnagrams("aa", "aa"), List.of(0), "[暴力] 整串相同");
+        check(brute.findAnagrams("aaaa", "aa"), List.of(0, 1, 2), "[暴力] 全相同字符");
+        check(brute.findAnagrams("ba", "ab"), List.of(0), "[暴力] 整串异位");
+        check(brute.findAnagrams("ababab", "ab"), List.of(0, 1, 2, 3, 4), "[暴力] 连续出现");
+        check(brute.findAnagrams("abacbabc", "abc"), List.of(1, 2, 3, 5), "[暴力] 多组分散");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<Integer> findAnagrams(String s, String p) {
@@ -93,27 +132,41 @@ public class Q04_LeetCode_0438_Find_All_Anagrams_in_a_String {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.findAnagrams("cbaebabacd", "abc"), List.of(0, 6), "题面示例 1");
-        check(solution.findAnagrams("abab", "ab"), List.of(0, 1, 2), "题面示例 2");
-
-        // 边界
-        check(solution.findAnagrams("a", "a"), List.of(0), "单字符相同");
-        check(solution.findAnagrams("a", "b"), List.of(), "单字符不同");
-        check(solution.findAnagrams("", "a"), List.of(), "s 为空");
-        check(solution.findAnagrams("a", ""), List.of(), "p 为空");
-        check(solution.findAnagrams("abc", "abcd"), List.of(), "p 比 s 长");
-        check(solution.findAnagrams("baa", "aa"), List.of(1), "重复字符");
-        check(solution.findAnagrams("aa", "aa"), List.of(0), "整串相同");
-        check(solution.findAnagrams("aaaa", "aa"), List.of(0, 1, 2), "全相同字符");
-        check(solution.findAnagrams("ba", "ab"), List.of(0), "整串异位");
-        check(solution.findAnagrams("ababab", "ab"), List.of(0, 1, 2, 3, 4), "连续出现");
-        check(solution.findAnagrams("abacbabc", "abc"), List.of(1, 2, 3, 5), "多组分散");
-
-        summary();
+    // 暴力解法：枚举 s 的每个长度为 m = p.length() 的窗口，统计频次与 p 比较。
+    // 时间 O((n - m + 1) · (m + 26)) ≈ O(n·m) / 空间 O(1)。
+    static class BruteForce {
+        public List<Integer> findAnagrams(String s, String p) {
+            List<Integer> result = new ArrayList<>();
+            if (s == null || p == null) {
+                return result;
+            }
+            int m = p.length();
+            int n = s.length();
+            if (m == 0 || m > n) {
+                return result;
+            }
+            int[] need = new int[26];
+            for (int i = 0; i < m; i++) {
+                need[p.charAt(i) - 'a']++;
+            }
+            for (int start = 0; start + m <= n; start++) {
+                int[] window = new int[26];
+                for (int i = 0; i < m; i++) {
+                    window[s.charAt(start + i) - 'a']++;
+                }
+                boolean same = true;
+                for (int c = 0; c < 26; c++) {
+                    if (need[c] != window[c]) {
+                        same = false;
+                        break;
+                    }
+                }
+                if (same) {
+                    result.add(start);
+                }
+            }
+            return result;
+        }
     }
 
     private static void check(List<Integer> actual, List<Integer> expected, String label) {

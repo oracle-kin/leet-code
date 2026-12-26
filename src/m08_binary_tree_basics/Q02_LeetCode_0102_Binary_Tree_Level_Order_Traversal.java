@@ -35,6 +35,42 @@ public class Q02_LeetCode_0102_Binary_Tree_Level_Order_Traversal {
             this.right = right;
         }
     }
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [3,9,20,null,null,15,7]",
+                sol.levelOrder(build(new Integer[]{3, 9, 20, null, null, 15, 7})),
+                Arrays.asList(Arrays.asList(3), Arrays.asList(9, 20), Arrays.asList(15, 7)));
+        check("空树 []", sol.levelOrder(build(new Integer[]{})), Arrays.asList());
+        check("null root", sol.levelOrder(null), Arrays.asList());
+        check("单节点 [1]", sol.levelOrder(build(new Integer[]{1})),
+                Arrays.asList(Arrays.asList(1)));
+        check("左斜树 [1,2,null,3]",
+                sol.levelOrder(build(new Integer[]{1, 2, null, 3})),
+                Arrays.asList(Arrays.asList(1), Arrays.asList(2), Arrays.asList(3)));
+        check("负值 [0,-1,1]",
+                sol.levelOrder(build(new Integer[]{0, -1, 1})),
+                Arrays.asList(Arrays.asList(0), Arrays.asList(-1, 1)));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [3,9,20,null,null,15,7]",
+                brute.levelOrder(build(new Integer[]{3, 9, 20, null, null, 15, 7})),
+                Arrays.asList(Arrays.asList(3), Arrays.asList(9, 20), Arrays.asList(15, 7)));
+        check("[暴力] 空树 []", brute.levelOrder(build(new Integer[]{})), Arrays.asList());
+        check("[暴力] null root", brute.levelOrder(null), Arrays.asList());
+        check("[暴力] 单节点 [1]", brute.levelOrder(build(new Integer[]{1})),
+                Arrays.asList(Arrays.asList(1)));
+        check("[暴力] 左斜树 [1,2,null,3]",
+                brute.levelOrder(build(new Integer[]{1, 2, null, 3})),
+                Arrays.asList(Arrays.asList(1), Arrays.asList(2), Arrays.asList(3)));
+        check("[暴力] 负值 [0,-1,1]",
+                brute.levelOrder(build(new Integer[]{0, -1, 1})),
+                Arrays.asList(Arrays.asList(0), Arrays.asList(-1, 1)));
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<List<Integer>> levelOrder(TreeNode root) {
@@ -102,23 +138,34 @@ public class Q02_LeetCode_0102_Binary_Tree_Level_Order_Traversal {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [3,9,20,null,null,15,7]",
-                sol.levelOrder(build(new Integer[]{3, 9, 20, null, null, 15, 7})),
-                Arrays.asList(Arrays.asList(3), Arrays.asList(9, 20), Arrays.asList(15, 7)));
-        check("空树 []", sol.levelOrder(build(new Integer[]{})), Arrays.asList());
-        check("null root", sol.levelOrder(null), Arrays.asList());
-        check("单节点 [1]", sol.levelOrder(build(new Integer[]{1})),
-                Arrays.asList(Arrays.asList(1)));
-        check("左斜树 [1,2,null,3]",
-                sol.levelOrder(build(new Integer[]{1, 2, null, 3})),
-                Arrays.asList(Arrays.asList(1), Arrays.asList(2), Arrays.asList(3)));
-        check("负值 [0,-1,1]",
-                sol.levelOrder(build(new Integer[]{0, -1, 1})),
-                Arrays.asList(Arrays.asList(0), Arrays.asList(-1, 1)));
-
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+    // 暴力解法：队列 BFS，并把每个节点与其所在层深度一并入队，按深度归入结果；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public List<List<Integer>> levelOrder(TreeNode root) {
+            List<List<Integer>> res = new ArrayList<>();
+            if (root == null) {
+                return res;
+            }
+            Deque<TreeNode> nodes = new ArrayDeque<>();
+            Deque<Integer> depths = new ArrayDeque<>();
+            nodes.offer(root);
+            depths.offer(0);
+            while (!nodes.isEmpty()) {
+                TreeNode cur = nodes.poll();
+                int depth = depths.poll();
+                if (res.size() == depth) {
+                    res.add(new ArrayList<>());
+                }
+                res.get(depth).add(cur.val);
+                if (cur.left != null) {
+                    nodes.offer(cur.left);
+                    depths.offer(depth + 1);
+                }
+                if (cur.right != null) {
+                    nodes.offer(cur.right);
+                    depths.offer(depth + 1);
+                }
+            }
+            return res;
+        }
     }
 }

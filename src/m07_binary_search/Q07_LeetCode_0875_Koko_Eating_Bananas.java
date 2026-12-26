@@ -22,6 +22,37 @@ package m07_binary_search;
 
 public class Q07_LeetCode_0875_Koko_Eating_Bananas {
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("示例1 [3,6,7,11], h=8", s.minEatingSpeed(new int[]{3, 6, 7, 11}, 8), 4);
+        check("示例2 [30,11,23,4,20], h=5", s.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 5), 30);
+        check("示例3 [30,11,23,4,20], h=6", s.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 6), 23);
+        check("单堆 h=1 [1]", s.minEatingSpeed(new int[]{1}, 1), 1);
+        check("单堆 h 富余 [1], h=2", s.minEatingSpeed(new int[]{1}, 2), 1);
+        check("h 等于堆数 [3,6,7,11], h=4", s.minEatingSpeed(new int[]{3, 6, 7, 11}, 4), 11);
+        check("三堆 h=3 [5,5,5]", s.minEatingSpeed(new int[]{5, 5, 5}, 3), 5);
+        check("三堆 h=15 [5,5,5]", s.minEatingSpeed(new int[]{5, 5, 5}, 15), 1);
+        check("两堆 [2,2], h=3", s.minEatingSpeed(new int[]{2, 2}, 3), 2);
+        check("大数单堆 [1e9], h=2", s.minEatingSpeed(new int[]{1000000000}, 2), 500000000);
+        check("大数两堆 [1e9,1e9], h=3", s.minEatingSpeed(new int[]{1000000000, 1000000000}, 3), 1000000000);
+        check("h 极大 [1,1,1], h=1e9", s.minEatingSpeed(new int[]{1, 1, 1}, 1000000000), 1);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [3,6,7,11], h=8", brute.minEatingSpeed(new int[]{3, 6, 7, 11}, 8), 4);
+        check("[暴力] 示例2 [30,11,23,4,20], h=5", brute.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 5), 30);
+        check("[暴力] 示例3 [30,11,23,4,20], h=6", brute.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 6), 23);
+        check("[暴力] 单堆 h=1 [1]", brute.minEatingSpeed(new int[]{1}, 1), 1);
+        check("[暴力] 单堆 h 富余 [1], h=2", brute.minEatingSpeed(new int[]{1}, 2), 1);
+        check("[暴力] h 等于堆数 [3,6,7,11], h=4", brute.minEatingSpeed(new int[]{3, 6, 7, 11}, 4), 11);
+        check("[暴力] 三堆 h=3 [5,5,5]", brute.minEatingSpeed(new int[]{5, 5, 5}, 3), 5);
+        check("[暴力] 三堆 h=15 [5,5,5]", brute.minEatingSpeed(new int[]{5, 5, 5}, 15), 1);
+        check("[暴力] 两堆 [2,2], h=3", brute.minEatingSpeed(new int[]{2, 2}, 3), 2);
+        check("[暴力] 大数单堆 [1e9], h=2", brute.minEatingSpeed(new int[]{1000000000}, 2), 500000000);
+        check("[暴力] 大数两堆 [1e9,1e9], h=3", brute.minEatingSpeed(new int[]{1000000000, 1000000000}, 3), 1000000000);
+        check("[暴力] h 极大 [1,1,1], h=1e9", brute.minEatingSpeed(new int[]{1, 1, 1}, 1000000000), 1);
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int minEatingSpeed(int[] piles, int h) {
@@ -54,21 +85,27 @@ public class Q07_LeetCode_0875_Koko_Eating_Bananas {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("示例1 [3,6,7,11], h=8", s.minEatingSpeed(new int[]{3, 6, 7, 11}, 8), 4);
-        check("示例2 [30,11,23,4,20], h=5", s.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 5), 30);
-        check("示例3 [30,11,23,4,20], h=6", s.minEatingSpeed(new int[]{30, 11, 23, 4, 20}, 6), 23);
-        check("单堆 h=1 [1]", s.minEatingSpeed(new int[]{1}, 1), 1);
-        check("单堆 h 富余 [1], h=2", s.minEatingSpeed(new int[]{1}, 2), 1);
-        check("h 等于堆数 [3,6,7,11], h=4", s.minEatingSpeed(new int[]{3, 6, 7, 11}, 4), 11);
-        check("三堆 h=3 [5,5,5]", s.minEatingSpeed(new int[]{5, 5, 5}, 3), 5);
-        check("三堆 h=15 [5,5,5]", s.minEatingSpeed(new int[]{5, 5, 5}, 15), 1);
-        check("两堆 [2,2], h=3", s.minEatingSpeed(new int[]{2, 2}, 3), 2);
-        check("大数单堆 [1e9], h=2", s.minEatingSpeed(new int[]{1000000000}, 2), 500000000);
-        check("大数两堆 [1e9,1e9], h=3", s.minEatingSpeed(new int[]{1000000000, 1000000000}, 3), 1000000000);
-        check("h 极大 [1,1,1], h=1e9", s.minEatingSpeed(new int[]{1, 1, 1}, 1000000000), 1);
-        summary();
+    // 暴力解法：从 k = 1 逐个尝试，判断能否在 h 小时内吃完。
+    // 时间 O(n * maxPile) / 空间 O(1)。
+    static class BruteForce {
+        public int minEatingSpeed(int[] piles, int h) {
+            for (int k = 1; ; k++) {
+                if (canFinish(piles, k, h)) {
+                    return k;
+                }
+            }
+        }
+
+        private boolean canFinish(int[] piles, int k, int h) {
+            long hours = 0;
+            for (int p : piles) {
+                hours += (p + k - 1L) / k;
+                if (hours > h) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     private static int passed = 0, failed = 0;

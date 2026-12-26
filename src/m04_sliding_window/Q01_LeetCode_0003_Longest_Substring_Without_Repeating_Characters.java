@@ -30,6 +30,47 @@ import java.util.Arrays;
 
 public class Q01_LeetCode_0003_Longest_Substring_Without_Repeating_Characters {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.lengthOfLongestSubstring("abcabcbb"), 3, "题面示例 1");
+        check(solution.lengthOfLongestSubstring("bbbbb"), 1, "题面示例 2");
+        check(solution.lengthOfLongestSubstring("pwwkew"), 3, "题面示例 3");
+
+        // 边界
+        check(solution.lengthOfLongestSubstring(""), 0, "空串");
+        check(solution.lengthOfLongestSubstring(" "), 1, "单空格");
+        check(solution.lengthOfLongestSubstring("a"), 1, "单字符");
+        check(solution.lengthOfLongestSubstring("au"), 2, "两个不同字符");
+        check(solution.lengthOfLongestSubstring("dvdf"), 3, "窗口内重复后回退");
+        check(solution.lengthOfLongestSubstring("abba"), 2, "left 不能倒退");
+        check(solution.lengthOfLongestSubstring("tmmzuxt"), 5, "末尾 t 不在窗口内");
+        check(solution.lengthOfLongestSubstring("a b!a"), 4, "含空格和符号");
+        check(solution.lengthOfLongestSubstring("abcdefg"), 7, "全不重复");
+        check(solution.lengthOfLongestSubstring("123451"), 5, "数字重复");
+        check(solution.lengthOfLongestSubstring("wobgrovw"), 6, "多次重复混合");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.lengthOfLongestSubstring("abcabcbb"), 3, "[暴力] 题面示例 1");
+        check(brute.lengthOfLongestSubstring("bbbbb"), 1, "[暴力] 题面示例 2");
+        check(brute.lengthOfLongestSubstring("pwwkew"), 3, "[暴力] 题面示例 3");
+        check(brute.lengthOfLongestSubstring(""), 0, "[暴力] 空串");
+        check(brute.lengthOfLongestSubstring(" "), 1, "[暴力] 单空格");
+        check(brute.lengthOfLongestSubstring("a"), 1, "[暴力] 单字符");
+        check(brute.lengthOfLongestSubstring("au"), 2, "[暴力] 两个不同字符");
+        check(brute.lengthOfLongestSubstring("dvdf"), 3, "[暴力] 窗口内重复后回退");
+        check(brute.lengthOfLongestSubstring("abba"), 2, "[暴力] left 不能倒退");
+        check(brute.lengthOfLongestSubstring("tmmzuxt"), 5, "[暴力] 末尾 t 不在窗口内");
+        check(brute.lengthOfLongestSubstring("a b!a"), 4, "[暴力] 含空格和符号");
+        check(brute.lengthOfLongestSubstring("abcdefg"), 7, "[暴力] 全不重复");
+        check(brute.lengthOfLongestSubstring("123451"), 5, "[暴力] 数字重复");
+        check(brute.lengthOfLongestSubstring("wobgrovw"), 6, "[暴力] 多次重复混合");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int lengthOfLongestSubstring(String s) {
@@ -57,28 +98,27 @@ public class Q01_LeetCode_0003_Longest_Substring_Without_Repeating_Characters {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.lengthOfLongestSubstring("abcabcbb"), 3, "题面示例 1");
-        check(solution.lengthOfLongestSubstring("bbbbb"), 1, "题面示例 2");
-        check(solution.lengthOfLongestSubstring("pwwkew"), 3, "题面示例 3");
-
-        // 边界
-        check(solution.lengthOfLongestSubstring(""), 0, "空串");
-        check(solution.lengthOfLongestSubstring(" "), 1, "单空格");
-        check(solution.lengthOfLongestSubstring("a"), 1, "单字符");
-        check(solution.lengthOfLongestSubstring("au"), 2, "两个不同字符");
-        check(solution.lengthOfLongestSubstring("dvdf"), 3, "窗口内重复后回退");
-        check(solution.lengthOfLongestSubstring("abba"), 2, "left 不能倒退");
-        check(solution.lengthOfLongestSubstring("tmmzuxt"), 5, "末尾 t 不在窗口内");
-        check(solution.lengthOfLongestSubstring("a b!a"), 4, "含空格和符号");
-        check(solution.lengthOfLongestSubstring("abcdefg"), 7, "全不重复");
-        check(solution.lengthOfLongestSubstring("123451"), 5, "数字重复");
-        check(solution.lengthOfLongestSubstring("wobgrovw"), 6, "多次重复混合");
-
-        summary();
+    // 暴力解法：枚举每个起点，向右扩展直到遇到窗口内重复字符，记录最长长度。
+    // 时间 O(n²) / 空间 O(1)（字符集固定）。
+    static class BruteForce {
+        public int lengthOfLongestSubstring(String s) {
+            if (s == null || s.isEmpty()) {
+                return 0;
+            }
+            int best = 0;
+            for (int left = 0; left < s.length(); left++) {
+                boolean[] seen = new boolean[128];
+                for (int right = left; right < s.length(); right++) {
+                    char c = s.charAt(right);
+                    if (seen[c]) {
+                        break;
+                    }
+                    seen[c] = true;
+                    best = Math.max(best, right - left + 1);
+                }
+            }
+            return best;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

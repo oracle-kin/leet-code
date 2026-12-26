@@ -23,6 +23,9 @@
  */
 package m17_high_frequency_mixed;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Q08_LeetCode_0287_Find_the_Duplicate_Number {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
@@ -47,9 +50,6 @@ public class Q08_LeetCode_0287_Find_the_Duplicate_Number {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -66,7 +66,36 @@ public class Q08_LeetCode_0287_Find_the_Duplicate_Number {
         check(solution.findDuplicate(new int[]{1, 3, 2, 3}), 3, "尾部自环 [1,3,2,3]");
         check(solution.findDuplicate(new int[]{4, 3, 1, 4, 2}), 4, "重复 4");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.findDuplicate(new int[]{1, 3, 4, 2, 2}), 2, "[暴力] 示例 [1,3,4,2,2]");
+        check(brute.findDuplicate(new int[]{3, 1, 3, 4, 2}), 3, "[暴力] 示例 [3,1,3,4,2]");
+        check(brute.findDuplicate(new int[]{1, 1}), 1, "[暴力] 最小 [1,1]");
+        check(brute.findDuplicate(new int[]{1, 2, 2}), 2, "[暴力] 重复在末尾 [1,2,2]");
+        check(brute.findDuplicate(new int[]{2, 2, 2, 2, 2}), 2, "[暴力] 全部相同");
+        check(brute.findDuplicate(new int[]{1, 4, 4, 2, 4}), 4, "[暴力] 重复 3 次");
+        check(brute.findDuplicate(new int[]{2, 5, 9, 6, 9, 3, 8, 9, 7, 1}), 9, "[暴力] 重复 9");
+        check(brute.findDuplicate(new int[]{1, 3, 2, 3}), 3, "[暴力] 尾部自环 [1,3,2,3]");
+        check(brute.findDuplicate(new int[]{4, 3, 1, 4, 2}), 4, "[暴力] 重复 4");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：HashSet 判重，首次遇到已存在的数即为重复数（不修改数组）。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public int findDuplicate(int[] nums) {
+            Set<Integer> seen = new HashSet<>();
+            for (int num : nums) {
+                if (!seen.add(num)) {
+                    return num;
+                }
+            }
+            return -1;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

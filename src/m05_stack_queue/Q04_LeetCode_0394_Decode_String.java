@@ -70,9 +70,6 @@ public class Q04_LeetCode_0394_Decode_String {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -94,7 +91,50 @@ public class Q04_LeetCode_0394_Decode_String {
         check(solution.decodeString("2[a3[b]c]"), "abbbcabbbc", "内层多字符");
         check(solution.decodeString("2[z]3[z]"), "zzzzz", "相邻块");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.decodeString("3[a]2[bc]"), "aaabcbc", "[暴力] 题面示例 1");
+        check(brute.decodeString("3[a2[c]]"), "accaccacc", "[暴力] 题面示例 2");
+        check(brute.decodeString("2[abc]3[cd]ef"), "abcabccdcdcdef", "[暴力] 题面示例 3");
+        check(brute.decodeString("abc"), "abc", "[暴力] 无括号");
+        check(brute.decodeString(""), "", "[暴力] 空串");
+        check(brute.decodeString("1[a]"), "a", "[暴力] 重复 1 次");
+        check(brute.decodeString("10[a]"), "aaaaaaaaaa", "[暴力] 多位数重复次数");
+        check(brute.decodeString("2[3[a]b]"), "aaabaaab", "[暴力] 嵌套重复");
+        check(brute.decodeString("3[a]2[b4[F]c]"), "aaabFFFFcbFFFFc", "[暴力] 并列嵌套");
+        check(brute.decodeString("2[2[2[a]]]"), "aaaaaaaa", "[暴力] 三层嵌套");
+        check(brute.decodeString("1[a2[b]]"), "abb", "[暴力] 外层重复 1 次");
+        check(brute.decodeString("5[abc]"), "abcabcabcabcabc", "[暴力] 长重复");
+        check(brute.decodeString("2[a3[b]c]"), "abbbcabbbc", "[暴力] 内层多字符");
+        check(brute.decodeString("2[z]3[z]"), "zzzzz", "[暴力] 相邻块");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：反复找到最内层的 "k[...]"，把括号内容重复 k 次替换，直到没有括号。
+    // 字符串反复重建，最坏时间 O(n²) / 空间 O(n)。
+    static class BruteForce {
+        public String decodeString(String s) {
+            if (s == null || s.isEmpty()) {
+                return "";
+            }
+            String cur = s;
+            while (cur.indexOf('[') >= 0) {
+                int close = cur.indexOf(']');
+                int open = cur.lastIndexOf('[', close);
+                int numStart = open - 1;
+                while (numStart >= 0 && Character.isDigit(cur.charAt(numStart))) {
+                    numStart--;
+                }
+                int repeat = Integer.parseInt(cur.substring(numStart + 1, open));
+                String inner = cur.substring(open + 1, close);
+                cur = cur.substring(0, numStart + 1) + inner.repeat(repeat) + cur.substring(close + 1);
+            }
+            return cur;
+        }
     }
 
     private static void check(String actual, String expected, String label) {

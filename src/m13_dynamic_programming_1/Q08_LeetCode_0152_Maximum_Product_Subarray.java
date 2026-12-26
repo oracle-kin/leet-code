@@ -57,7 +57,40 @@ public class Q08_LeetCode_0152_Maximum_Product_Subarray {
         check("综合 [2,-5,-2,-4,3]", s.maxProduct(new int[]{2, -5, -2, -4, 3}), 24);
         check("九个 -10 边界",
                 s.maxProduct(new int[]{-10, -10, -10, -10, -10, -10, -10, -10, -10}), 100000000);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [2,3,-2,4]", brute.maxProduct(new int[]{2, 3, -2, 4}), 6);
+        check("[暴力] 示例2 [-2,0,-1]", brute.maxProduct(new int[]{-2, 0, -1}), 0);
+        check("[暴力] 负负得正 [-2,3,-4]", brute.maxProduct(new int[]{-2, 3, -4}), 24);
+        check("[暴力] 单元素 [0]", brute.maxProduct(new int[]{0}), 0);
+        check("[暴力] 单元素 [-2]", brute.maxProduct(new int[]{-2}), -2);
+        check("[暴力] 全负 [-1,-2,-3]", brute.maxProduct(new int[]{-1, -2, -3}), 6);
+        check("[暴力] 零分隔 [0,2]", brute.maxProduct(new int[]{0, 2}), 2);
+        check("[暴力] 零分隔 [2,0,3]", brute.maxProduct(new int[]{2, 0, 3}), 3);
+        check("[暴力] 综合 [2,-5,-2,-4,3]", brute.maxProduct(new int[]{2, -5, -2, -4, 3}), 24);
+        check("[暴力] 九个 -10 边界",
+                brute.maxProduct(new int[]{-10, -10, -10, -10, -10, -10, -10, -10, -10}), 100000000);
         printSummary();
+    }
+
+    // 暴力解法：枚举所有子数组 [i..j] 并累乘，记录最大乘积。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int maxProduct(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            int best = nums[0];
+            for (int i = 0; i < nums.length; i++) {
+                int prod = 1;
+                for (int j = i; j < nums.length; j++) {
+                    prod *= nums[j];
+                    best = Math.max(best, prod);
+                }
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

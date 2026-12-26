@@ -92,7 +92,57 @@ public class Q09_LeetCode_0160_Intersection_of_Two_Linked_Lists {
         ListNode b6 = append(build(7), sharedLong);
         checkNode("长度差较大", s.getIntersectionNode(a6, b6), sharedLong);
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新节点，共享尾段按引用比较）
+        BruteForce brute = new BruteForce();
+
+        ListNode bShared1 = build(8, 4, 5);
+        ListNode ba1 = append(build(4, 1), bShared1);
+        ListNode bb1 = append(build(5, 6, 1), bShared1);
+        checkNode("[暴力] 示例1 交点为 8", brute.getIntersectionNode(ba1, bb1), bShared1);
+
+        ListNode bShared2 = build(2, 4);
+        ListNode ba2 = append(build(1, 9, 1), bShared2);
+        ListNode bb2 = append(build(3), bShared2);
+        checkNode("[暴力] 示例2 交点为 2", brute.getIntersectionNode(ba2, bb2), bShared2);
+
+        checkNode("[暴力] 示例3 不相交", brute.getIntersectionNode(build(2, 6, 4), build(1, 5)), null);
+        checkNode("[暴力] A 为空", brute.getIntersectionNode(null, build(1, 2)), null);
+        checkNode("[暴力] B 为空", brute.getIntersectionNode(build(1, 2), null), null);
+        checkNode("[暴力] 双空", brute.getIntersectionNode(null, null), null);
+
+        ListNode bSame = build(1, 2, 3);
+        checkNode("[暴力] 共享同一头节点", brute.getIntersectionNode(bSame, bSame), bSame);
+
+        ListNode bSharedTail = new ListNode(7);
+        ListNode ba4 = append(build(1, 2), bSharedTail);
+        ListNode bb4 = append(build(3, 4, 5, 6), bSharedTail);
+        checkNode("[暴力] 尾节点相交", brute.getIntersectionNode(ba4, bb4), bSharedTail);
+
+        checkNode("[暴力] 值相同但节点不同", brute.getIntersectionNode(build(1, 2, 3), build(1, 2, 3)), null);
+
+        ListNode bSharedLong = build(9, 10);
+        ListNode ba6 = append(build(1, 2, 3, 4, 5, 6), bSharedLong);
+        ListNode bb6 = append(build(7), bSharedLong);
+        checkNode("[暴力] 长度差较大", brute.getIntersectionNode(ba6, bb6), bSharedLong);
+
         summary();
+    }
+
+    // 暴力解法：HashSet 存 A 的所有节点，遍历 B 找首个出现在集合中的节点。
+    // 时间 O(m+n) / 空间 O(m)。
+    static class BruteForce {
+        public ListNode getIntersectionNode(ListNode headA, ListNode headB) {
+            java.util.HashSet<ListNode> nodesA = new java.util.HashSet<>();
+            for (ListNode cur = headA; cur != null; cur = cur.next) {
+                nodesA.add(cur);
+            }
+            for (ListNode cur = headB; cur != null; cur = cur.next) {
+                if (nodesA.contains(cur)) {
+                    return cur;
+                }
+            }
+            return null;
+        }
     }
 
     private static ListNode build(int... vals) {

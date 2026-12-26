@@ -68,7 +68,49 @@ public class Q07_LeetCode_0300_Longest_Increasing_Subsequence {
             inc[i] = i - 1000;
         }
         check("2500 严格递增边界", s.lengthOfLIS(inc), 2500);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [10,9,2,5,3,7,101,18]",
+                brute.lengthOfLIS(new int[]{10, 9, 2, 5, 3, 7, 101, 18}), 4);
+        check("[暴力] 示例2 [0,1,0,3,2,3]", brute.lengthOfLIS(new int[]{0, 1, 0, 3, 2, 3}), 4);
+        check("[暴力] 全相同 [7,7,7,7]", brute.lengthOfLIS(new int[]{7, 7, 7, 7}), 1);
+        check("[暴力] 空数组", brute.lengthOfLIS(new int[]{}), 0);
+        check("[暴力] 单元素 [1]", brute.lengthOfLIS(new int[]{1}), 1);
+        check("[暴力] 全负递增 [-5,-3,-1,0]", brute.lengthOfLIS(new int[]{-5, -3, -1, 0}), 4);
+        check("[暴力] 严格递减 [5,4,3,2,1]", brute.lengthOfLIS(new int[]{5, 4, 3, 2, 1}), 1);
+        check("[暴力] 经典 [1,3,6,7,9,4,10,5,6]",
+                brute.lengthOfLIS(new int[]{1, 3, 6, 7, 9, 4, 10, 5, 6}), 6);
+        int[] incBrute = new int[2500];
+        for (int i = 0; i < incBrute.length; i++) {
+            incBrute[i] = i - 1000;
+        }
+        check("[暴力] 2500 严格递增边界", brute.lengthOfLIS(incBrute), 2500);
         printSummary();
+    }
+
+    // 暴力解法：O(n²) DP，对每个 i 向前扫描所有 j < i 找可接上的最长递增子序列。
+    // 说明：枚举所有子序列 O(2^n) 在 n=2500 用例下不可行，故用头部描述中的 O(n²) 暴力 DP。
+    // 时间 O(n²) / 空间 O(n)。
+    static class BruteForce {
+        public int lengthOfLIS(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            int n = nums.length;
+            int[] dp = new int[n];
+            int best = 1;
+            for (int i = 0; i < n; i++) {
+                dp[i] = 1;
+                for (int j = 0; j < i; j++) {
+                    if (nums[j] < nums[i]) {
+                        dp[i] = Math.max(dp[i], dp[j] + 1);
+                    }
+                }
+                best = Math.max(best, dp[i]);
+            }
+            return best;
+        }
     }
 
     private static int passed = 0;

@@ -60,7 +60,50 @@ public class Q08_LeetCode_0647_Palindromic_Substrings {
         check("aaaa", s.countSubstrings("aaaa"), 10);
         check("racecar", s.countSubstrings("racecar"), 10);
         check("1000 个 a 边界", s.countSubstrings("a".repeat(1000)), 500500);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 abc", brute.countSubstrings("abc"), 3);
+        check("[暴力] 示例2 aaa", brute.countSubstrings("aaa"), 6);
+        check("[暴力] 示例3 aba", brute.countSubstrings("aba"), 4);
+        check("[暴力] 单字符 a", brute.countSubstrings("a"), 1);
+        check("[暴力] 空串", brute.countSubstrings(""), 0);
+        check("[暴力] abba", brute.countSubstrings("abba"), 6);
+        check("[暴力] aaaa", brute.countSubstrings("aaaa"), 10);
+        check("[暴力] racecar", brute.countSubstrings("racecar"), 10);
+        check("[暴力] 1000 个 a 边界", brute.countSubstrings("a".repeat(1000)), 500500);
         printSummary();
+    }
+
+    // 暴力解法：枚举所有子串，逐个双指针判断是否回文。
+    // 时间 O(n^3) / 空间 O(1)。
+    static class BruteForce {
+        public int countSubstrings(String s) {
+            if (s == null || s.isEmpty()) {
+                return 0;
+            }
+            int n = s.length();
+            int count = 0;
+            for (int i = 0; i < n; i++) {
+                for (int j = i; j < n; j++) {
+                    if (isPalindrome(s, i, j)) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
+
+        private boolean isPalindrome(String s, int left, int right) {
+            while (left < right) {
+                if (s.charAt(left) != s.charAt(right)) {
+                    return false;
+                }
+                left++;
+                right--;
+            }
+            return true;
+        }
     }
 
     private static int passed = 0;

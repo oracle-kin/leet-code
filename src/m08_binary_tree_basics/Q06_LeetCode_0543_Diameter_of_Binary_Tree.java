@@ -59,6 +59,37 @@ public class Q06_LeetCode_0543_Diameter_of_Binary_Tree {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [1,2,3,4,5]", sol.diameterOfBinaryTree(build(new Integer[]{1, 2, 3, 4, 5})), 3);
+        check("空树 []", sol.diameterOfBinaryTree(build(new Integer[]{})), 0);
+        check("null root", sol.diameterOfBinaryTree(null), 0);
+        check("单节点 [1]", sol.diameterOfBinaryTree(build(new Integer[]{1})), 0);
+        check("两节点 [1,2]", sol.diameterOfBinaryTree(build(new Integer[]{1, 2})), 1);
+        check("左斜树 [1,2,null,3,null,4]", sol.diameterOfBinaryTree(
+                build(new Integer[]{1, 2, null, 3, null, 4})), 3);
+        // 直径不一定经过根：根 1 只有左子树 2，2 的两个分支分别向下延伸
+        // 最长路径 5-3-2-4-7（4 条边）不经过根 1，根到最深叶子仅 3 条边
+        check("直径不经过根", sol.diameterOfBinaryTree(
+                build(new Integer[]{1, 2, null, 3, 4, 5, 6, 7, 8})), 4);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,4,5]",
+                brute.diameterOfBinaryTree(build(new Integer[]{1, 2, 3, 4, 5})), 3);
+        check("[暴力] 空树 []", brute.diameterOfBinaryTree(build(new Integer[]{})), 0);
+        check("[暴力] null root", brute.diameterOfBinaryTree(null), 0);
+        check("[暴力] 单节点 [1]", brute.diameterOfBinaryTree(build(new Integer[]{1})), 0);
+        check("[暴力] 两节点 [1,2]", brute.diameterOfBinaryTree(build(new Integer[]{1, 2})), 1);
+        check("[暴力] 左斜树 [1,2,null,3,null,4]", brute.diameterOfBinaryTree(
+                build(new Integer[]{1, 2, null, 3, null, 4})), 3);
+        check("[暴力] 直径不经过根", brute.diameterOfBinaryTree(
+                build(new Integer[]{1, 2, null, 3, 4, 5, 6, 7, 8})), 4);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -97,21 +128,22 @@ public class Q06_LeetCode_0543_Diameter_of_Binary_Tree {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [1,2,3,4,5]", sol.diameterOfBinaryTree(build(new Integer[]{1, 2, 3, 4, 5})), 3);
-        check("空树 []", sol.diameterOfBinaryTree(build(new Integer[]{})), 0);
-        check("null root", sol.diameterOfBinaryTree(null), 0);
-        check("单节点 [1]", sol.diameterOfBinaryTree(build(new Integer[]{1})), 0);
-        check("两节点 [1,2]", sol.diameterOfBinaryTree(build(new Integer[]{1, 2})), 1);
-        check("左斜树 [1,2,null,3,null,4]", sol.diameterOfBinaryTree(
-                build(new Integer[]{1, 2, null, 3, null, 4})), 3);
-        // 直径不一定经过根：根 1 只有左子树 2，2 的两个分支分别向下延伸
-        // 最长路径 5-3-2-4-7（4 条边）不经过根 1，根到最深叶子仅 3 条边
-        check("直径不经过根", sol.diameterOfBinaryTree(
-                build(new Integer[]{1, 2, null, 3, 4, 5, 6, 7, 8})), 4);
+    // 暴力解法：枚举每个节点，分别重新求左右子树最大深度，取「左深 + 右深」最大值；时间 O(n²) / 空间 O(h)
+    static class BruteForce {
+        public int diameterOfBinaryTree(TreeNode root) {
+            if (root == null) {
+                return 0;
+            }
+            int through = height(root.left) + height(root.right);
+            return Math.max(through,
+                    Math.max(diameterOfBinaryTree(root.left), diameterOfBinaryTree(root.right)));
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private int height(TreeNode node) {
+            if (node == null) {
+                return 0;
+            }
+            return 1 + Math.max(height(node.left), height(node.right));
+        }
     }
 }

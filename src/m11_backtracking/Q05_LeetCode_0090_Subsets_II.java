@@ -67,7 +67,42 @@ public class Q05_LeetCode_0090_Subsets_II {
                 List.of(List.of(), List.of(-1), List.of(-1, -1), List.of(-1, -1, 2),
                         List.of(-1, 2), List.of(2)));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example [1,2,2]", brute.subsetsWithDup(new int[]{1, 2, 2}),
+                List.of(List.of(), List.of(1), List.of(1, 2), List.of(1, 2, 2),
+                        List.of(2), List.of(2, 2)));
+        check("[暴力] single [0]", brute.subsetsWithDup(new int[]{0}),
+                List.of(List.of(), List.of(0)));
+        check("[暴力] all equal [1,1,1]", brute.subsetsWithDup(new int[]{1, 1, 1}),
+                List.of(List.of(), List.of(1), List.of(1, 1), List.of(1, 1, 1)));
+        check("[暴力] unsorted [4,1,4]", brute.subsetsWithDup(new int[]{4, 1, 4}),
+                List.of(List.of(), List.of(1), List.of(1, 4), List.of(1, 4, 4),
+                        List.of(4), List.of(4, 4)));
+        check("[暴力] negative duplicates [-1,-1,2]", brute.subsetsWithDup(new int[]{-1, -1, 2}),
+                List.of(List.of(), List.of(-1), List.of(-1, -1), List.of(-1, -1, 2),
+                        List.of(-1, 2), List.of(2)));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：枚举 0..2^n-1 的所有子集，排序后放入 Set 去重；时间 O(n·2^n) / 空间 O(2^n)
+    static class BruteForce {
+        public List<List<Integer>> subsetsWithDup(int[] nums) {
+            Set<List<Integer>> seen = new HashSet<>();
+            int n = nums.length;
+            for (int mask = 0; mask < (1 << n); mask++) {
+                List<Integer> subset = new ArrayList<>();
+                for (int i = 0; i < n; i++) {
+                    if ((mask & (1 << i)) != 0) {
+                        subset.add(nums[i]);
+                    }
+                }
+                Collections.sort(subset);
+                seen.add(subset);
+            }
+            return new ArrayList<>(seen);
+        }
     }
 
     private static List<List<Integer>> normalize(List<List<Integer>> lists) {

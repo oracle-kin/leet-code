@@ -30,30 +30,6 @@ public class Q04_LeetCode_0142_Linked_List_Cycle_II {
         ListNode(int val) { this.val = val; }
         ListNode(int val, ListNode next) { this.val = val; this.next = next; }
     }
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public ListNode detectCycle(ListNode head) {
-            ListNode slow = head;
-            ListNode fast = head;
-            // 第一阶段：Floyd 判环并找到相遇点
-            while (fast != null && fast.next != null) {
-                slow = slow.next;
-                fast = fast.next.next;
-                if (slow == fast) {
-                    // 第二阶段：head 与相遇点同步单步走，再次相遇即入环点
-                    ListNode p = head;
-                    ListNode q = slow;
-                    while (p != q) {
-                        p = p.next;
-                        q = q.next;
-                    }
-                    return p;
-                }
-            }
-            return null;
-        }
-    }
-
     public static void main(String[] args) {
         Solution s = new Solution();
 
@@ -83,7 +59,66 @@ public class Q04_LeetCode_0142_Linked_List_Cycle_II {
         checkNode("入环点在下标2(value=30)", s.detectCycle(midLoop), midLoop.next.next);
 
         checkNode("长链无环", s.detectCycle(buildCycle(new int[]{1, 2, 3, 4, 5, 6}, -1)), null);
+        // 暴力解法：同一批用例再跑一遍（每次构造全新链表）
+        BruteForce brute = new BruteForce();
+        ListNode bh1 = buildCycle(new int[]{3, 2, 0, -4}, 1);
+        checkNode("[暴力] 示例1 入环点为下标1(value=2)", brute.detectCycle(bh1), bh1.next);
+
+        ListNode bh2 = buildCycle(new int[]{1, 2}, 0);
+        checkNode("[暴力] 示例2 入环点为 head(value=1)", brute.detectCycle(bh2), bh2);
+
+        checkNode("[暴力] 示例3 无环返回 null", brute.detectCycle(buildCycle(new int[]{1}, -1)), null);
+        checkNode("[暴力] 空链表", brute.detectCycle(null), null);
+
+        ListNode bSelf = buildCycle(new int[]{1}, 0);
+        checkNode("[暴力] 单节点自环", brute.detectCycle(bSelf), bSelf);
+
+        ListNode bTailLoop = buildCycle(new int[]{1, 2, 3}, 2);
+        checkNode("[暴力] 尾节点自环", brute.detectCycle(bTailLoop), bTailLoop.next.next);
+
+        ListNode bMidLoop = buildCycle(new int[]{10, 20, 30, 40, 50}, 2);
+        checkNode("[暴力] 入环点在下标2(value=30)", brute.detectCycle(bMidLoop), bMidLoop.next.next);
+
+        checkNode("[暴力] 长链无环", brute.detectCycle(buildCycle(new int[]{1, 2, 3, 4, 5, 6}, -1)), null);
         summary();
+    }
+
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public ListNode detectCycle(ListNode head) {
+            ListNode slow = head;
+            ListNode fast = head;
+            // 第一阶段：Floyd 判环并找到相遇点
+            while (fast != null && fast.next != null) {
+                slow = slow.next;
+                fast = fast.next.next;
+                if (slow == fast) {
+                    // 第二阶段：head 与相遇点同步单步走，再次相遇即入环点
+                    ListNode p = head;
+                    ListNode q = slow;
+                    while (p != q) {
+                        p = p.next;
+                        q = q.next;
+                    }
+                    return p;
+                }
+            }
+            return null;
+        }
+    }
+
+    // 暴力解法：HashSet 记录访问节点，首次重复的节点即入环点。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public ListNode detectCycle(ListNode head) {
+            java.util.HashSet<ListNode> seen = new java.util.HashSet<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                if (!seen.add(cur)) {
+                    return cur;
+                }
+            }
+            return null;
+        }
     }
 
     // pos >= 0 时把尾节点接到下标为 pos 的节点；pos = -1 表示无环

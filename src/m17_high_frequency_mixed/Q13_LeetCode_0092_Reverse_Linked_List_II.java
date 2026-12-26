@@ -23,7 +23,9 @@
  */
 package m17_high_frequency_mixed;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Q13_LeetCode_0092_Reverse_Linked_List_II {
 
@@ -57,9 +59,6 @@ public class Q13_LeetCode_0092_Reverse_Linked_List_II {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -77,7 +76,36 @@ public class Q13_LeetCode_0092_Reverse_Linked_List_II {
         check(solution, new int[]{1, 2, 3, 4}, 1, 3, new int[]{3, 2, 1, 4}, "头区间 [1,3]");
         check(solution, new int[]{1, 2, 3, 4, 5, 6}, 2, 5, new int[]{1, 5, 4, 3, 2, 6}, "中间长区间 [2,5]");
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新链表）
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{1, 2, 3, 4, 5}, 2, 4, new int[]{1, 4, 3, 2, 5}, "[暴力] 示例 [2,4]");
+        check(brute, new int[]{5}, 1, 1, new int[]{5}, "[暴力] 单节点 [1,1]");
+        check(brute, new int[]{1, 2}, 1, 2, new int[]{2, 1}, "[暴力] 两节点全反转");
+        check(brute, new int[]{1, 2, 3, 4, 5}, 1, 5, new int[]{5, 4, 3, 2, 1}, "[暴力] 全反转 [1,5]");
+        check(brute, new int[]{1, 2, 3, 4, 5}, 3, 5, new int[]{1, 2, 5, 4, 3}, "[暴力] 尾区间 [3,5]");
+        check(brute, new int[]{1, 2, 3, 4, 5}, 1, 1, new int[]{1, 2, 3, 4, 5}, "[暴力] 头单点 [1,1]");
+        check(brute, new int[]{1, 2, 3, 4}, 2, 2, new int[]{1, 2, 3, 4}, "[暴力] 中间单点 [2,2]");
+        check(brute, new int[]{1, 2, 3}, 2, 3, new int[]{1, 3, 2}, "[暴力] 尾两点 [2,3]");
+        check(brute, new int[]{1, 2, 3, 4}, 1, 3, new int[]{3, 2, 1, 4}, "[暴力] 头区间 [1,3]");
+        check(brute, new int[]{1, 2, 3, 4, 5, 6}, 2, 5, new int[]{1, 5, 4, 3, 2, 6}, "[暴力] 中间长区间 [2,5]");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(BruteForce brute, int[] input, int left, int right,
+                              int[] expected, String label) {
+        ListNode head = build(input);
+        ListNode actualHead = brute.reverseBetween(head, left, right);
+        int[] actual = toArray(actualHead);
+        boolean ok = Arrays.equals(actual, expected);
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-24s left=%-2d right=%-2d actual=%-18s expected=%-18s %s%n",
+                label, left, right, Arrays.toString(actual), Arrays.toString(expected),
+                ok ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, int[] input, int left, int right,
@@ -90,6 +118,33 @@ public class Q13_LeetCode_0092_Reverse_Linked_List_II {
         System.out.printf("%-24s left=%-2d right=%-2d actual=%-18s expected=%-18s %s%n",
                 label, left, right, Arrays.toString(actual), Arrays.toString(expected),
                 ok ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：把 [left, right] 区间的节点值收集到数组，反转后写回原节点。
+    // 时间 O(n) / 空间 O(k)。
+    static class BruteForce {
+        public ListNode reverseBetween(ListNode head, int left, int right) {
+            List<ListNode> range = new ArrayList<>();
+            ListNode cur = head;
+            int pos = 1;
+            while (cur != null) {
+                if (pos >= left && pos <= right) {
+                    range.add(cur);
+                }
+                cur = cur.next;
+                pos++;
+            }
+            int l = 0;
+            int r = range.size() - 1;
+            while (l < r) {
+                int tmp = range.get(l).val;
+                range.get(l).val = range.get(r).val;
+                range.get(r).val = tmp;
+                l++;
+                r--;
+            }
+            return head;
+        }
     }
 
     private static ListNode build(int[] nums) {

@@ -25,32 +25,6 @@ import java.util.Arrays;
 
 public class Q04_LeetCode_0048_Rotate_Image {
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public void rotate(int[][] matrix) {
-            int n = matrix.length;
-            // 1. 沿主对角线转置：只交换上三角，避免换回原样
-            for (int i = 0; i < n; i++) {
-                for (int j = i + 1; j < n; j++) {
-                    int tmp = matrix[i][j];
-                    matrix[i][j] = matrix[j][i];
-                    matrix[j][i] = tmp;
-                }
-            }
-            // 2. 每一行左右翻转
-            for (int i = 0; i < n; i++) {
-                for (int l = 0, r = n - 1; l < r; l++, r--) {
-                    int tmp = matrix[i][l];
-                    matrix[i][l] = matrix[i][r];
-                    matrix[i][r] = tmp;
-                }
-            }
-        }
-    }
-
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -84,7 +58,83 @@ public class Q04_LeetCode_0048_Rotate_Image {
         solution.rotate(m6);
         check(m6, new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "旋转 4 次还原");
 
+        // 暴力解法：同一批场景再跑一遍（每次使用全新矩阵）
+        BruteForce brute = new BruteForce();
+
+        int[][] bm1 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        brute.rotate(bm1);
+        check(bm1, new int[][]{{7, 4, 1}, {8, 5, 2}, {9, 6, 3}}, "[暴力] 示例 3x3");
+
+        int[][] bm2 = {{5, 1, 9, 11}, {2, 4, 8, 10}, {13, 3, 6, 7}, {15, 14, 12, 16}};
+        brute.rotate(bm2);
+        check(bm2, new int[][]{{15, 13, 2, 5}, {14, 3, 4, 1}, {12, 6, 8, 9}, {16, 7, 10, 11}},
+                "[暴力] 示例 4x4");
+
+        int[][] bm3 = {{1}};
+        brute.rotate(bm3);
+        check(bm3, new int[][]{{1}}, "[暴力] 1x1 不变");
+
+        int[][] bm4 = {{1, 2}, {3, 4}};
+        brute.rotate(bm4);
+        check(bm4, new int[][]{{3, 1}, {4, 2}}, "[暴力] 2x2");
+
+        int[][] bm5 = {{-1, -2}, {-3, -4}};
+        brute.rotate(bm5);
+        check(bm5, new int[][]{{-3, -1}, {-4, -2}}, "[暴力] 2x2 负数");
+
+        int[][] bm6 = {{1, 2, 3}, {4, 5, 6}, {7, 8, 9}};
+        brute.rotate(bm6);
+        brute.rotate(bm6);
+        brute.rotate(bm6);
+        brute.rotate(bm6);
+        check(bm6, new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}, "[暴力] 旋转 4 次还原");
+
         summary();
+    }
+
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public void rotate(int[][] matrix) {
+            int n = matrix.length;
+            // 1. 沿主对角线转置：只交换上三角，避免换回原样
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    int tmp = matrix[i][j];
+                    matrix[i][j] = matrix[j][i];
+                    matrix[j][i] = tmp;
+                }
+            }
+            // 2. 每一行左右翻转
+            for (int i = 0; i < n; i++) {
+                for (int l = 0, r = n - 1; l < r; l++, r--) {
+                    int tmp = matrix[i][l];
+                    matrix[i][l] = matrix[i][r];
+                    matrix[i][r] = tmp;
+                }
+            }
+        }
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：复制原矩阵，按 new[j][n-1-i] = old[i][j] 写入。
+    // 时间 O(n²) / 空间 O(n²)。
+    static class BruteForce {
+        public void rotate(int[][] matrix) {
+            int n = matrix.length;
+            int[][] copy = new int[n][n];
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    copy[i][j] = matrix[i][j];
+                }
+            }
+            for (int i = 0; i < n; i++) {
+                for (int j = 0; j < n; j++) {
+                    matrix[j][n - 1 - i] = copy[i][j];
+                }
+            }
+        }
     }
 
     private static void check(int[][] actual, int[][] expected, String label) {

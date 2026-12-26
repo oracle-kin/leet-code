@@ -55,6 +55,11 @@ public class Q02_LeetCode_0236_Lowest_Common_Ancestor_of_a_Binary_Tree {
         }
     }
 
+    private static Integer lcaValBrute(TreeNode root, int pv, int qv) {
+        TreeNode res = new BruteForce().lowestCommonAncestor(root, find(root, pv), find(root, qv));
+        return res == null ? null : res.val;
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -124,7 +129,50 @@ public class Q02_LeetCode_0236_Lowest_Common_Ancestor_of_a_Binary_Tree {
         Solution sol = new Solution();
         check("null root", sol.lowestCommonAncestor(null, null, null), null);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 p=5,q=1 -> 3", lcaValBrute(build(example), 5, 1), 3);
+        check("[暴力] 示例2 p=5,q=4 -> 5", lcaValBrute(build(example), 5, 4), 5);
+        check("[暴力] p=6,q=4 -> 5", lcaValBrute(build(example), 6, 4), 5);
+        check("[暴力] p=1,q=8 -> 1", lcaValBrute(build(example), 1, 8), 1);
+        check("[暴力] p=3,q=4 -> 3（根为 p）", lcaValBrute(build(example), 3, 4), 3);
+        check("[暴力] p=7,q=8 -> 3", lcaValBrute(build(example), 7, 8), 3);
+        check("[暴力] p=q=4 -> 4", lcaValBrute(build(example), 4, 4), 4);
+        check("[暴力] 单节点", lcaValBrute(build(new Integer[]{1}), 1, 1), 1);
+        check("[暴力] null root", brute.lowestCommonAncestor(null, null, null), null);
+
         System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
                 + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
+    // 暴力解法：分别记录 root 到 p、q 的路径，比较路径找到最后一个公共节点；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+            java.util.List<TreeNode> pathP = new java.util.ArrayList<>();
+            java.util.List<TreeNode> pathQ = new java.util.ArrayList<>();
+            findPath(root, p, pathP);
+            findPath(root, q, pathQ);
+            TreeNode ans = null;
+            int n = Math.min(pathP.size(), pathQ.size());
+            for (int i = 0; i < n && pathP.get(i) == pathQ.get(i); i++) {
+                ans = pathP.get(i);
+            }
+            return ans;
+        }
+
+        private boolean findPath(TreeNode node, TreeNode target, java.util.List<TreeNode> path) {
+            if (node == null) {
+                return false;
+            }
+            path.add(node);
+            if (node == target) {
+                return true;
+            }
+            if (findPath(node.left, target, path) || findPath(node.right, target, path)) {
+                return true;
+            }
+            path.remove(path.size() - 1);
+            return false;
+        }
     }
 }

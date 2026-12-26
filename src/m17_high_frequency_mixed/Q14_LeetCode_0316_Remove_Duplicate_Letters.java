@@ -24,7 +24,9 @@
 package m17_high_frequency_mixed;
 
 import java.util.ArrayDeque;
+import java.util.ArrayList;
 import java.util.Deque;
+import java.util.List;
 
 public class Q14_LeetCode_0316_Remove_Duplicate_Letters {
 
@@ -63,9 +65,6 @@ public class Q14_LeetCode_0316_Remove_Duplicate_Letters {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -90,7 +89,39 @@ public class Q14_LeetCode_0316_Remove_Duplicate_Letters {
         check(solution, "zyxzyx", "xzy", "zyxzyx");
         check(solution, "abacaba", "abc", "abacaba");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute, "bcabc", "abc", "[暴力] 示例 bcabc");
+        check(brute, "cbacdcbc", "acdb", "[暴力] 示例 cbacdcbc");
+        check(brute, "abacb", "abc", "[暴力] abacb");
+        check(brute, "cba", "cba", "[暴力] cba 无法重排");
+        check(brute, "bbcaac", "bac", "[暴力] bbcaac");
+        check(brute, "a", "a", "[暴力] 单字符");
+        check(brute, "aa", "a", "[暴力] 重复单字符");
+        check(brute, "aaabbb", "ab", "[暴力] 两段重复");
+        check(brute, "baa", "ba", "[暴力] baa");
+        check(brute, "bcb", "bc", "[暴力] bcb");
+        check(brute, "zxyzz", "xyz", "[暴力] zxyzz");
+        check(brute, "leetcode", "letcod", "[暴力] leetcode");
+        check(brute, "ccba", "cba", "[暴力] ccba");
+        check(brute, "abcdefghijklmnopqrstuvwxyz",
+                "abcdefghijklmnopqrstuvwxyz", "[暴力] 无重复字母原样");
+        check(brute, "zyxzyx", "xzy", "[暴力] zyxzyx");
+        check(brute, "abacaba", "abc", "[暴力] abacaba");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(BruteForce brute, String input, String expected, String label) {
+        String actual = brute.removeDuplicateLetters(input);
+        boolean ok = expected.equals(actual);
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-26s actual=%-28s expected=%-28s %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, String input, String expected, String label) {
@@ -99,6 +130,60 @@ public class Q14_LeetCode_0316_Remove_Duplicate_Letters {
         if (ok) passed++; else failed++;
         System.out.printf("%-26s actual=%-28s expected=%-28s %s%n",
                 label, actual, expected, ok ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：回溯枚举所有由去重字符组成的排列，检查是否为原串子序列，取字典序最小者
+    // （若剩余未用字符在当前位置之后已无法找到则剪枝，否则不可能凑齐全部去重字符）。
+    // 时间 O(去重字符数! · n) 最坏（带可行性剪枝） / 空间 O(去重字符数)。
+    static class BruteForce {
+        private String best;
+
+        public String removeDuplicateLetters(String s) {
+            boolean[] present = new boolean[26];
+            for (int i = 0; i < s.length(); i++) {
+                present[s.charAt(i) - 'a'] = true;
+            }
+            List<Character> chars = new ArrayList<>();
+            for (int i = 0; i < 26; i++) {
+                if (present[i]) {
+                    chars.add((char) ('a' + i));
+                }
+            }
+            best = null;
+            dfs(s, chars, new boolean[chars.size()], -1, new StringBuilder());
+            return best;
+        }
+
+        private void dfs(String s, List<Character> chars, boolean[] used, int pos, StringBuilder cur) {
+            if (cur.length() == chars.size()) {
+                String candidate = cur.toString();
+                if (best == null || candidate.compareTo(best) < 0) {
+                    best = candidate;
+                }
+                return;
+            }
+            // 剪枝：每个未使用字符都必须还能在 pos 之后找到
+            for (int i = 0; i < chars.size(); i++) {
+                if (!used[i] && s.indexOf(chars.get(i), pos + 1) == -1) {
+                    return;
+                }
+            }
+            for (int i = 0; i < chars.size(); i++) {
+                if (used[i]) {
+                    continue;
+                }
+                char c = chars.get(i);
+                int next = s.indexOf(c, pos + 1);
+                if (next == -1) {
+                    continue;
+                }
+                used[i] = true;
+                cur.append(c);
+                dfs(s, chars, used, next, cur);
+                cur.setLength(cur.length() - 1);
+                used[i] = false;
+            }
+        }
     }
 
     private static void summary() {

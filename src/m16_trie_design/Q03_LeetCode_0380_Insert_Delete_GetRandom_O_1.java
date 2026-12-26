@@ -27,52 +27,6 @@ import java.util.concurrent.ThreadLocalRandom;
 
 public class Q03_LeetCode_0380_Insert_Delete_GetRandom_O_1 {
 
-    // 提交到 LeetCode 时，把 RandomizedSet 类取出并去掉 static；本地调试保留外层包装。
-    static class RandomizedSet {
-        private final List<Integer> list = new ArrayList<>();
-        private final Map<Integer, Integer> indexOf = new HashMap<>();
-
-        public RandomizedSet() {
-            // 无需额外初始化
-        }
-
-        public boolean insert(int val) {
-            if (indexOf.containsKey(val)) {
-                return false;
-            }
-            // 新元素追加到末尾，下标即 list.size()-1
-            indexOf.put(val, list.size());
-            list.add(val);
-            return true;
-        }
-
-        public boolean remove(int val) {
-            Integer idx = indexOf.get(val);
-            if (idx == null) {
-                return false;
-            }
-            int lastIdx = list.size() - 1;
-            int lastVal = list.get(lastIdx);
-            indexOf.remove(val);
-            if (idx != lastIdx) {
-                // 用末尾元素填洞，并更新末尾元素的新下标
-                list.set(idx, lastVal);
-                indexOf.put(lastVal, idx);
-            }
-            // 删除末尾（此时末尾元素已无引用）
-            list.remove(lastIdx);
-            return true;
-        }
-
-        public int getRandom() {
-            int idx = ThreadLocalRandom.current().nextInt(list.size());
-            return list.get(idx);
-        }
-    }
-
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         // LeetCode 示例
         RandomizedSet rs = new RandomizedSet();
@@ -134,7 +88,143 @@ public class Q03_LeetCode_0380_Insert_Delete_GetRandom_O_1 {
         }
         check(set3.isEmpty(), true, "全部删除完成");
 
+        // 暴力解法：同一批操作序列在全新实例上重放
+        BruteForce brute1 = new BruteForce();
+        check(brute1.insert(1), true, "[暴力] 示例 insert(1)");
+        check(brute1.remove(2), false, "[暴力] 示例 remove(2) 不存在");
+        check(brute1.insert(2), true, "[暴力] 示例 insert(2)");
+        int br = brute1.getRandom();
+        check(br == 1 || br == 2, true, "[暴力] 示例 getRandom in {1,2}");
+        check(brute1.remove(1), true, "[暴力] 示例 remove(1)");
+        check(brute1.insert(2), false, "[暴力] 示例 重复 insert(2)");
+        check(brute1.getRandom() == 2, true, "[暴力] 示例 仅剩 2 -> getRandom==2");
+
+        BruteForce brute2 = new BruteForce();
+        check(brute2.remove(5), false, "[暴力] 空集合 remove(5)");
+        check(brute2.insert(10), true, "[暴力] insert(10)");
+        check(brute2.insert(20), true, "[暴力] insert(20)");
+        check(brute2.insert(30), true, "[暴力] insert(30)");
+        check(brute2.remove(30), true, "[暴力] 删除末尾 remove(30)");
+        Set<Integer> bruteAlive = new HashSet<>(List.of(10, 20));
+        boolean bruteAllAlive = true;
+        for (int i = 0; i < 300; i++) {
+            if (!bruteAlive.contains(brute2.getRandom())) {
+                bruteAllAlive = false;
+                break;
+            }
+        }
+        check(bruteAllAlive, true, "[暴力] 300 次 getRandom 只返回 {10,20}");
+        check(brute2.remove(10), true, "[暴力] 删除头部 remove(10)");
+        check(brute2.getRandom() == 20, true, "[暴力] 仅剩 20 -> getRandom==20");
+        check(brute2.remove(10), false, "[暴力] 重复 remove(10)");
+
+        BruteForce brute3 = new BruteForce();
+        for (int v = 0; v < 20; v++) {
+            brute3.insert(v);
+        }
+        Set<Integer> bruteSet3 = new HashSet<>();
+        for (int v = 0; v < 20; v++) {
+            bruteSet3.add(v);
+        }
+        boolean bruteRandomOk = true;
+        for (int v = 0; v < 20; v += 2) { // 删偶数：中途删中间元素
+            if (!brute3.remove(v)) {
+                bruteRandomOk = false;
+            }
+            bruteSet3.remove(v);
+            for (int k = 0; k < 30; k++) {
+                if (!bruteSet3.contains(brute3.getRandom())) {
+                    bruteRandomOk = false;
+                    break;
+                }
+            }
+        }
+        check(bruteRandomOk, true, "[暴力] 删偶数过程中随机值始终合法");
+        for (int v = 1; v < 20; v += 2) {
+            brute3.remove(v);
+            bruteSet3.remove(v);
+        }
+        check(bruteSet3.isEmpty(), true, "[暴力] 全部删除完成");
+
         summary();
+    }
+
+    // 提交到 LeetCode 时，把 RandomizedSet 类取出并去掉 static；本地调试保留外层包装。
+    static class RandomizedSet {
+        private final List<Integer> list = new ArrayList<>();
+        private final Map<Integer, Integer> indexOf = new HashMap<>();
+
+        public RandomizedSet() {
+            // 无需额外初始化
+        }
+
+        public boolean insert(int val) {
+            if (indexOf.containsKey(val)) {
+                return false;
+            }
+            // 新元素追加到末尾，下标即 list.size()-1
+            indexOf.put(val, list.size());
+            list.add(val);
+            return true;
+        }
+
+        public boolean remove(int val) {
+            Integer idx = indexOf.get(val);
+            if (idx == null) {
+                return false;
+            }
+            int lastIdx = list.size() - 1;
+            int lastVal = list.get(lastIdx);
+            indexOf.remove(val);
+            if (idx != lastIdx) {
+                // 用末尾元素填洞，并更新末尾元素的新下标
+                list.set(idx, lastVal);
+                indexOf.put(lastVal, idx);
+            }
+            // 删除末尾（此时末尾元素已无引用）
+            list.remove(lastIdx);
+            return true;
+        }
+
+        public int getRandom() {
+            int idx = ThreadLocalRandom.current().nextInt(list.size());
+            return list.get(idx);
+        }
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：ArrayList 存元素，insert/remove 用 contains/indexOf 线性扫描；getRandom 按下标随机取。
+    // 时间：insert/remove O(n)，getRandom O(1) / 空间 O(n)。
+    static class BruteForce {
+        private final List<Integer> list = new ArrayList<>();
+
+        public BruteForce() {
+            // 无需额外初始化
+        }
+
+        public boolean insert(int val) {
+            if (list.contains(val)) {
+                return false;
+            }
+            list.add(val);
+            return true;
+        }
+
+        public boolean remove(int val) {
+            int idx = list.indexOf(val);
+            if (idx < 0) {
+                return false;
+            }
+            list.remove(idx);
+            return true;
+        }
+
+        public int getRandom() {
+            int idx = ThreadLocalRandom.current().nextInt(list.size());
+            return list.get(idx);
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

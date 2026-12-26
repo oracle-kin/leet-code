@@ -71,7 +71,49 @@ public class Q06_LeetCode_0139_Word_Break {
                 s.wordBreak("goalspecial", Arrays.asList("go", "goal", "goals", "special")), true);
         check("中间断开 abcd",
                 s.wordBreak("abcd", Arrays.asList("a", "abc", "b", "cd")), true);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 leetcode", brute.wordBreak("leetcode", Arrays.asList("leet", "code")), true);
+        check("[暴力] 示例2 applepenapple",
+                brute.wordBreak("applepenapple", Arrays.asList("apple", "pen")), true);
+        check("[暴力] 示例3 catsandog",
+                brute.wordBreak("catsandog", Arrays.asList("cats", "dog", "sand", "and", "cat")),
+                false);
+        check("[暴力] 空串", brute.wordBreak("", Arrays.asList()), true);
+        check("[暴力] 空字典非空串", brute.wordBreak("a", Arrays.asList()), false);
+        check("[暴力] 单字符命中", brute.wordBreak("a", Arrays.asList("a")), true);
+        check("[暴力] 重复词组合 aaaaaaa",
+                brute.wordBreak("aaaaaaa", Arrays.asList("aaaa", "aaa")), true);
+        check("[暴力] 完整匹配 goalspecial",
+                brute.wordBreak("goalspecial", Arrays.asList("go", "goal", "goals", "special")), true);
+        check("[暴力] 中间断开 abcd",
+                brute.wordBreak("abcd", Arrays.asList("a", "abc", "b", "cd")), true);
         printSummary();
+    }
+
+    // 暴力解法：从当前位置 dfs 尝试所有能匹配的字典单词，枚举所有拆分方式。
+    // 时间 O(2^n) 最坏（无记忆化） / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public boolean wordBreak(String s, List<String> wordDict) {
+            if (s == null || s.isEmpty()) {
+                return true;
+            }
+            return dfs(s, 0, wordDict);
+        }
+
+        private boolean dfs(String s, int pos, List<String> wordDict) {
+            if (pos == s.length()) {
+                return true;
+            }
+            for (String word : wordDict) {
+                if (!word.isEmpty() && s.startsWith(word, pos)
+                        && dfs(s, pos + word.length(), wordDict)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private static int passed = 0;

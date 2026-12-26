@@ -95,7 +95,35 @@ public class Q02_LeetCode_0215_Kth_Largest_Element_in_an_Array {
         Arrays.sort(sorted);
         check("random n=2000 k=777", s.findKthLargest(large.clone(), k), sorted[n - k]);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1 k=2", brute.findKthLargest(new int[]{3, 2, 1, 5, 6, 4}, 2), 5);
+        check("[暴力] example2 k=4", brute.findKthLargest(new int[]{3, 2, 3, 1, 2, 4, 5, 5, 6}, 4), 4);
+        check("[暴力] single k=1", brute.findKthLargest(new int[]{1}, 1), 1);
+        check("[暴力] all equal k=3", brute.findKthLargest(new int[]{7, 7, 7, 7}, 3), 7);
+        check("[暴力] negative k=2", brute.findKthLargest(new int[]{-1, -5, -3, -2}, 2), -2);
+        check("[暴力] k=n returns min", brute.findKthLargest(new int[]{2, 1}, 2), 1);
+        check("[暴力] k=1 returns max", brute.findKthLargest(new int[]{2, 1, 9, 4}, 1), 9);
+        check("[暴力] duplicates boundary", brute.findKthLargest(new int[]{5, 5, 5, 1, 9}, 2), 5);
+
+        Random random2 = new Random(42);
+        int[] large2 = new int[n];
+        for (int i = 0; i < n; i++) {
+            large2[i] = random2.nextInt(2001) - 1000;
+        }
+        int[] sorted2 = large2.clone();
+        Arrays.sort(sorted2);
+        check("[暴力] random n=2000 k=777", brute.findKthLargest(large2, k), sorted2[n - k]);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：数组升序排序后取 nums[n-k]；时间 O(n log n) / 空间 O(log n)
+    static class BruteForce {
+        public int findKthLargest(int[] nums, int k) {
+            Arrays.sort(nums);
+            return nums[nums.length - k];
+        }
     }
 
     private static void check(String name, int actual, int expected) {

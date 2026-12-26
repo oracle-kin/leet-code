@@ -75,6 +75,56 @@ public class Q06_LeetCode_0341_Flatten_Nested_List_Iterator {
         }
     }
 
+    public static void main(String[] args) {
+        // 题面示例
+        check(list(nested(value(1), value(1)), value(2), nested(value(1), value(1))),
+                List.of(1, 1, 2, 1, 1), "题面示例 1");
+        check(list(value(1), nested(value(4), nested(value(6)))),
+                List.of(1, 4, 6), "题面示例 2");
+
+        // 边界
+        check(list(), List.of(), "空列表");
+        check(list(nested()), List.of(), "空嵌套列表");
+        check(list(nested(nested())), List.of(), "多层空列表");
+        check(list(value(1)), List.of(1), "单元素");
+        check(list(value(0), value(0), value(0)), List.of(0, 0, 0), "多个 0");
+        check(list(nested(value(1), nested(value(2), nested(value(3), nested(value(4))))), value(5)),
+                List.of(1, 2, 3, 4, 5), "深层右嵌套");
+        check(list(nested(value(1), value(2)), nested(value(3)), nested(value(4), nested(value(5), value(6)))),
+                List.of(1, 2, 3, 4, 5, 6), "多个列表混合");
+        check(list(nested(nested(nested(value(7))))), List.of(7), "多层单元素");
+        check(list(nested(value(-1), value(-2)), value(-3)),
+                List.of(-1, -2, -3), "负数");
+        check(list(value(1), nested(), value(2)), List.of(1, 2), "中间空列表");
+        check(list(nested(value(1), nested()), value(2)), List.of(1, 2), "嵌套空列表");
+        check(list(nested(nested(value(1), value(2)), value(3)), nested(value(4))),
+                List.of(1, 2, 3, 4), "左右嵌套");
+
+        // 暴力解法：同一批用例在全新的 BruteForce 实例上重放
+        checkBrute(list(nested(value(1), value(1)), value(2), nested(value(1), value(1))),
+                List.of(1, 1, 2, 1, 1), "[暴力] 题面示例 1");
+        checkBrute(list(value(1), nested(value(4), nested(value(6)))),
+                List.of(1, 4, 6), "[暴力] 题面示例 2");
+        checkBrute(list(), List.of(), "[暴力] 空列表");
+        checkBrute(list(nested()), List.of(), "[暴力] 空嵌套列表");
+        checkBrute(list(nested(nested())), List.of(), "[暴力] 多层空列表");
+        checkBrute(list(value(1)), List.of(1), "[暴力] 单元素");
+        checkBrute(list(value(0), value(0), value(0)), List.of(0, 0, 0), "[暴力] 多个 0");
+        checkBrute(list(nested(value(1), nested(value(2), nested(value(3), nested(value(4))))), value(5)),
+                List.of(1, 2, 3, 4, 5), "[暴力] 深层右嵌套");
+        checkBrute(list(nested(value(1), value(2)), nested(value(3)), nested(value(4), nested(value(5), value(6)))),
+                List.of(1, 2, 3, 4, 5, 6), "[暴力] 多个列表混合");
+        checkBrute(list(nested(nested(nested(value(7))))), List.of(7), "[暴力] 多层单元素");
+        checkBrute(list(nested(value(-1), value(-2)), value(-3)),
+                List.of(-1, -2, -3), "[暴力] 负数");
+        checkBrute(list(value(1), nested(), value(2)), List.of(1, 2), "[暴力] 中间空列表");
+        checkBrute(list(nested(value(1), nested()), value(2)), List.of(1, 2), "[暴力] 嵌套空列表");
+        checkBrute(list(nested(nested(value(1), value(2)), value(3)), nested(value(4))),
+                List.of(1, 2, 3, 4), "[暴力] 左右嵌套");
+
+        summary();
+    }
+
     // 本地测试用的 NestedInteger 实现
     private static class TestNestedInteger implements NestedInteger {
         private final Integer value;
@@ -122,34 +172,6 @@ public class Q06_LeetCode_0341_Flatten_Nested_List_Iterator {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        // 题面示例
-        check(list(nested(value(1), value(1)), value(2), nested(value(1), value(1))),
-                List.of(1, 1, 2, 1, 1), "题面示例 1");
-        check(list(value(1), nested(value(4), nested(value(6)))),
-                List.of(1, 4, 6), "题面示例 2");
-
-        // 边界
-        check(list(), List.of(), "空列表");
-        check(list(nested()), List.of(), "空嵌套列表");
-        check(list(nested(nested())), List.of(), "多层空列表");
-        check(list(value(1)), List.of(1), "单元素");
-        check(list(value(0), value(0), value(0)), List.of(0, 0, 0), "多个 0");
-        check(list(nested(value(1), nested(value(2), nested(value(3), nested(value(4))))), value(5)),
-                List.of(1, 2, 3, 4, 5), "深层右嵌套");
-        check(list(nested(value(1), value(2)), nested(value(3)), nested(value(4), nested(value(5), value(6)))),
-                List.of(1, 2, 3, 4, 5, 6), "多个列表混合");
-        check(list(nested(nested(nested(value(7))))), List.of(7), "多层单元素");
-        check(list(nested(value(-1), value(-2)), value(-3)),
-                List.of(-1, -2, -3), "负数");
-        check(list(value(1), nested(), value(2)), List.of(1, 2), "中间空列表");
-        check(list(nested(value(1), nested()), value(2)), List.of(1, 2), "嵌套空列表");
-        check(list(nested(nested(value(1), value(2)), value(3)), nested(value(4))),
-                List.of(1, 2, 3, 4), "左右嵌套");
-
-        summary();
-    }
-
     private static void check(List<NestedInteger> input, List<Integer> expected, String label) {
         NestedIterator iterator = new NestedIterator(input);
         List<Integer> actual = new ArrayList<>();
@@ -165,6 +187,60 @@ public class Q06_LeetCode_0341_Flatten_Nested_List_Iterator {
             passed++;
         } else {
             failed++;
+        }
+    }
+
+    private static void checkBrute(List<NestedInteger> input, List<Integer> expected, String label) {
+        BruteForce iterator = new BruteForce(input);
+        List<Integer> actual = new ArrayList<>();
+        while (iterator.hasNext()) {
+            iterator.hasNext(); // 连续调用 hasNext 应幂等
+            actual.add(iterator.next());
+        }
+        boolean drained = !iterator.hasNext() && !iterator.hasNext();
+        boolean ok = drained && actual.equals(expected);
+        System.out.printf("%-20s actual=%-22s expected=%-22s %s%n",
+                label, actual, expected, ok ? "PASS" : "FAIL");
+        if (ok) {
+            passed++;
+        } else {
+            failed++;
+        }
+    }
+
+    // 暴力解法：构造时递归展开所有整数放进 List，next/hasNext 按下标访问；
+    // 构造 O(n)，之后 O(1)，但一次性展开全部元素。
+    static class BruteForce implements Iterator<Integer> {
+        private final List<Integer> flattened = new ArrayList<>();
+        private int index = 0;
+
+        public BruteForce(List<NestedInteger> nestedList) {
+            if (nestedList != null) {
+                flatten(nestedList);
+            }
+        }
+
+        private void flatten(List<NestedInteger> list) {
+            for (NestedInteger item : list) {
+                if (item.isInteger()) {
+                    flattened.add(item.getInteger());
+                } else if (item.getList() != null) {
+                    flatten(item.getList());
+                }
+            }
+        }
+
+        @Override
+        public boolean hasNext() {
+            return index < flattened.size();
+        }
+
+        @Override
+        public Integer next() {
+            if (!hasNext()) {
+                throw new NoSuchElementException();
+            }
+            return flattened.get(index++);
         }
     }
 

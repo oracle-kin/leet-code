@@ -72,7 +72,59 @@ public class Q05_LeetCode_0547_Number_of_Provinces {
                 {1, 1, 1}, {1, 1, 1}, {1, 1, 1}
         }), 1);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1", brute.findCircleNum(new int[][]{
+                {1, 1, 0}, {1, 1, 0}, {0, 0, 1}
+        }), 2);
+        check("[暴力] example2", brute.findCircleNum(new int[][]{
+                {1, 0, 0}, {0, 1, 0}, {0, 0, 1}
+        }), 3);
+        check("[暴力] two provinces of size 2", brute.findCircleNum(new int[][]{
+                {1, 0, 0, 1}, {0, 1, 1, 0}, {0, 1, 1, 0}, {1, 0, 0, 1}
+        }), 2);
+        check("[暴力] single city", brute.findCircleNum(new int[][]{{1}}), 1);
+        check("[暴力] all connected 4", brute.findCircleNum(new int[][]{
+                {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}, {1, 1, 1, 1}
+        }), 1);
+        check("[暴力] three cities all connected", brute.findCircleNum(new int[][]{
+                {1, 1, 1}, {1, 1, 1}, {1, 1, 1}
+        }), 1);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：对每个未访问城市用 BFS 遍历整个连通块，统计连通分量个数。
+    // 时间 O(n²) / 空间 O(n)。
+    static class BruteForce {
+        public int findCircleNum(int[][] isConnected) {
+            int n = isConnected.length;
+            if (n == 0) {
+                return 0;
+            }
+            boolean[] visited = new boolean[n];
+            int[] queue = new int[n];
+            int provinces = 0;
+            for (int i = 0; i < n; i++) {
+                if (visited[i]) {
+                    continue;
+                }
+                provinces++;
+                visited[i] = true;
+                int head = 0, tail = 0;
+                queue[tail++] = i;
+                while (head < tail) {
+                    int cur = queue[head++];
+                    for (int next = 0; next < n; next++) {
+                        if (isConnected[cur][next] == 1 && !visited[next]) {
+                            visited[next] = true;
+                            queue[tail++] = next;
+                        }
+                    }
+                }
+            }
+            return provinces;
+        }
     }
 
     private static void check(String name, int actual, int expected) {

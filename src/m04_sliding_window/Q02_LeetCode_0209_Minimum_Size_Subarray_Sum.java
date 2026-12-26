@@ -29,6 +29,45 @@ package m04_sliding_window;
 
 public class Q02_LeetCode_0209_Minimum_Size_Subarray_Sum {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.minSubarrayLen(7, new int[] {2, 3, 1, 2, 4, 3}), 2, "题面示例 1");
+        check(solution.minSubarrayLen(4, new int[] {1, 4, 4}), 1, "题面示例 2");
+        check(solution.minSubarrayLen(11, new int[] {1, 1, 1, 1, 1, 1, 1, 1}), 0, "题面示例 3");
+        check(solution.minSubarrayLen(15, new int[] {5, 1, 3, 5, 10, 7, 4, 9, 2, 8}), 2, "题面示例 4");
+
+        // 边界
+        check(solution.minSubarrayLen(1, new int[] {1}), 1, "单元素命中");
+        check(solution.minSubarrayLen(2, new int[] {1}), 0, "单元素不足");
+        check(solution.minSubarrayLen(1, new int[] {}), 0, "空数组");
+        check(solution.minSubarrayLen(15, new int[] {1, 2, 3, 4, 5}), 5, "整个数组");
+        check(solution.minSubarrayLen(1, new int[] {1, 2, 3, 4, 5}), 1, "最短为 1");
+        check(solution.minSubarrayLen(6, new int[] {1, 2, 3, 4, 5}), 2, "中间窗口更短");
+        check(solution.minSubarrayLen(100, new int[] {1, 2, 3}), 0, "总和不足");
+        check(solution.minSubarrayLen(5, new int[] {2, 2, 2, 2}), 3, "多个窗口取最短");
+        check(solution.minSubarrayLen(11, new int[] {1, 2, 3, 4, 5}), 3, "子数组 3+4+5");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.minSubarrayLen(7, new int[]{2, 3, 1, 2, 4, 3}), 2, "[暴力] 题面示例 1");
+        check(brute.minSubarrayLen(4, new int[]{1, 4, 4}), 1, "[暴力] 题面示例 2");
+        check(brute.minSubarrayLen(11, new int[]{1, 1, 1, 1, 1, 1, 1, 1}), 0, "[暴力] 题面示例 3");
+        check(brute.minSubarrayLen(15, new int[]{5, 1, 3, 5, 10, 7, 4, 9, 2, 8}), 2, "[暴力] 题面示例 4");
+        check(brute.minSubarrayLen(1, new int[]{1}), 1, "[暴力] 单元素命中");
+        check(brute.minSubarrayLen(2, new int[]{1}), 0, "[暴力] 单元素不足");
+        check(brute.minSubarrayLen(1, new int[]{}), 0, "[暴力] 空数组");
+        check(brute.minSubarrayLen(15, new int[]{1, 2, 3, 4, 5}), 5, "[暴力] 整个数组");
+        check(brute.minSubarrayLen(1, new int[]{1, 2, 3, 4, 5}), 1, "[暴力] 最短为 1");
+        check(brute.minSubarrayLen(6, new int[]{1, 2, 3, 4, 5}), 2, "[暴力] 中间窗口更短");
+        check(brute.minSubarrayLen(100, new int[]{1, 2, 3}), 0, "[暴力] 总和不足");
+        check(brute.minSubarrayLen(5, new int[]{2, 2, 2, 2}), 3, "[暴力] 多个窗口取最短");
+        check(brute.minSubarrayLen(11, new int[]{1, 2, 3, 4, 5}), 3, "[暴力] 子数组 3+4+5");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int minSubarrayLen(int target, int[] nums) {
@@ -55,27 +94,26 @@ public class Q02_LeetCode_0209_Minimum_Size_Subarray_Sum {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.minSubarrayLen(7, new int[] {2, 3, 1, 2, 4, 3}), 2, "题面示例 1");
-        check(solution.minSubarrayLen(4, new int[] {1, 4, 4}), 1, "题面示例 2");
-        check(solution.minSubarrayLen(11, new int[] {1, 1, 1, 1, 1, 1, 1, 1}), 0, "题面示例 3");
-        check(solution.minSubarrayLen(15, new int[] {5, 1, 3, 5, 10, 7, 4, 9, 2, 8}), 2, "题面示例 4");
-
-        // 边界
-        check(solution.minSubarrayLen(1, new int[] {1}), 1, "单元素命中");
-        check(solution.minSubarrayLen(2, new int[] {1}), 0, "单元素不足");
-        check(solution.minSubarrayLen(1, new int[] {}), 0, "空数组");
-        check(solution.minSubarrayLen(15, new int[] {1, 2, 3, 4, 5}), 5, "整个数组");
-        check(solution.minSubarrayLen(1, new int[] {1, 2, 3, 4, 5}), 1, "最短为 1");
-        check(solution.minSubarrayLen(6, new int[] {1, 2, 3, 4, 5}), 2, "中间窗口更短");
-        check(solution.minSubarrayLen(100, new int[] {1, 2, 3}), 0, "总和不足");
-        check(solution.minSubarrayLen(5, new int[] {2, 2, 2, 2}), 3, "多个窗口取最短");
-        check(solution.minSubarrayLen(11, new int[] {1, 2, 3, 4, 5}), 3, "子数组 3+4+5");
-
-        summary();
+    // 暴力解法：枚举每个左端点，向右累加直到窗口和 >= target，记录最短长度。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int minSubarrayLen(int target, int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            int best = Integer.MAX_VALUE;
+            for (int left = 0; left < nums.length; left++) {
+                int sum = 0;
+                for (int right = left; right < nums.length; right++) {
+                    sum += nums[right];
+                    if (sum >= target) {
+                        best = Math.min(best, right - left + 1);
+                        break;
+                    }
+                }
+            }
+            return best == Integer.MAX_VALUE ? 0 : best;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

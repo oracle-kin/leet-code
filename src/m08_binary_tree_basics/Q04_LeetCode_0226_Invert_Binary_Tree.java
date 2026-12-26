@@ -56,6 +56,47 @@ public class Q04_LeetCode_0226_Invert_Binary_Tree {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [4,2,7,1,3,6,9]",
+                ser(sol.invertTree(build(new Integer[]{4, 2, 7, 1, 3, 6, 9}))),
+                ser(build(new Integer[]{4, 7, 2, 9, 6, 3, 1})));
+        check("空树 []", ser(sol.invertTree(build(new Integer[]{}))), ser(build(new Integer[]{})));
+        check("null root", ser(sol.invertTree(null)), ser(null));
+        check("单节点 [1]", ser(sol.invertTree(build(new Integer[]{1}))), ser(build(new Integer[]{1})));
+        check("左孩子 [1,2,null]", ser(sol.invertTree(build(new Integer[]{1, 2, null}))),
+                ser(build(new Integer[]{1, null, 2})));
+        check("右孩子 [1,null,2]", ser(sol.invertTree(build(new Integer[]{1, null, 2}))),
+                ser(build(new Integer[]{1, 2, null})));
+        // 翻转两次应还原
+        TreeNode twice = build(new Integer[]{4, 2, 7, 1, 3, 6, 9});
+        sol.invertTree(sol.invertTree(twice));
+        check("翻转两次还原", ser(twice), ser(build(new Integer[]{4, 2, 7, 1, 3, 6, 9})));
+
+        // 暴力解法：同一批用例再跑一遍（每次重新建树）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [4,2,7,1,3,6,9]",
+                ser(brute.invertTree(build(new Integer[]{4, 2, 7, 1, 3, 6, 9}))),
+                ser(build(new Integer[]{4, 7, 2, 9, 6, 3, 1})));
+        check("[暴力] 空树 []", ser(brute.invertTree(build(new Integer[]{}))),
+                ser(build(new Integer[]{})));
+        check("[暴力] null root", ser(brute.invertTree(null)), ser(null));
+        check("[暴力] 单节点 [1]", ser(brute.invertTree(build(new Integer[]{1}))),
+                ser(build(new Integer[]{1})));
+        check("[暴力] 左孩子 [1,2,null]",
+                ser(brute.invertTree(build(new Integer[]{1, 2, null}))),
+                ser(build(new Integer[]{1, null, 2})));
+        check("[暴力] 右孩子 [1,null,2]",
+                ser(brute.invertTree(build(new Integer[]{1, null, 2}))),
+                ser(build(new Integer[]{1, 2, null})));
+        TreeNode bruteTwice = build(new Integer[]{4, 2, 7, 1, 3, 6, 9});
+        brute.invertTree(brute.invertTree(bruteTwice));
+        check("[暴力] 翻转两次还原", ser(bruteTwice), ser(build(new Integer[]{4, 2, 7, 1, 3, 6, 9})));
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -111,24 +152,17 @@ public class Q04_LeetCode_0226_Invert_Binary_Tree {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [4,2,7,1,3,6,9]",
-                ser(sol.invertTree(build(new Integer[]{4, 2, 7, 1, 3, 6, 9}))),
-                ser(build(new Integer[]{4, 7, 2, 9, 6, 3, 1})));
-        check("空树 []", ser(sol.invertTree(build(new Integer[]{}))), ser(build(new Integer[]{})));
-        check("null root", ser(sol.invertTree(null)), ser(null));
-        check("单节点 [1]", ser(sol.invertTree(build(new Integer[]{1}))), ser(build(new Integer[]{1})));
-        check("左孩子 [1,2,null]", ser(sol.invertTree(build(new Integer[]{1, 2, null}))),
-                ser(build(new Integer[]{1, null, 2})));
-        check("右孩子 [1,null,2]", ser(sol.invertTree(build(new Integer[]{1, null, 2}))),
-                ser(build(new Integer[]{1, 2, null})));
-        // 翻转两次应还原
-        TreeNode twice = build(new Integer[]{4, 2, 7, 1, 3, 6, 9});
-        sol.invertTree(sol.invertTree(twice));
-        check("翻转两次还原", ser(twice), ser(build(new Integer[]{4, 2, 7, 1, 3, 6, 9})));
-
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+    // 暴力解法：对每个节点递归翻转左右孩子（后序：先翻子树再交换）；时间 O(n) / 空间 O(h)
+    static class BruteForce {
+        public TreeNode invertTree(TreeNode root) {
+            if (root == null) {
+                return null;
+            }
+            TreeNode left = invertTree(root.left);
+            TreeNode right = invertTree(root.right);
+            root.left = right;
+            root.right = left;
+            return root;
+        }
     }
 }

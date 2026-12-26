@@ -65,7 +65,50 @@ public class Q05_LeetCode_0416_Partition_Equal_Subset_Sum {
         check("空数组", s.canPartition(new int[]{}), false);
         check("200 个 100 边界", s.canPartition(repeat(200, 100)), true);
         check("199 个 100 不可能", s.canPartition(repeat(199, 100)), false);
+
+        // 暴力解法：只跑小规模用例（200 个元素时 2^n 枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,5,11,5]", brute.canPartition(new int[]{1, 5, 11, 5}), true);
+        check("[暴力] 示例2 [1,2,3,5]", brute.canPartition(new int[]{1, 2, 3, 5}), false);
+        check("[暴力] [1,1]", brute.canPartition(new int[]{1, 1}), true);
+        check("[暴力] [2,2]", brute.canPartition(new int[]{2, 2}), true);
+        check("[暴力] 单元素 [1]", brute.canPartition(new int[]{1}), false);
+        check("[暴力] 单元素 [2]", brute.canPartition(new int[]{2}), false);
+        check("[暴力] 全零 [0,0]", brute.canPartition(new int[]{0, 0}), true);
+        check("[暴力] 偶数总和但无解 [1,2,5]", brute.canPartition(new int[]{1, 2, 5}), false);
+        check("[暴力] [3,3,3,4,5]", brute.canPartition(new int[]{3, 3, 3, 4, 5}), true);
+        check("[暴力] 空数组", brute.canPartition(new int[]{}), false);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举每个元素选/不选。时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public boolean canPartition(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return false;
+            }
+            int sum = 0;
+            for (int x : nums) {
+                sum += x;
+            }
+            if ((sum & 1) != 0) {
+                return false;
+            }
+            return dfs(nums, 0, sum / 2);
+        }
+
+        private boolean dfs(int[] nums, int idx, int remaining) {
+            if (remaining == 0) {
+                return true;
+            }
+            if (idx == nums.length) {
+                return false;
+            }
+            if (dfs(nums, idx + 1, remaining)) {
+                return true;
+            }
+            return nums[idx] <= remaining && dfs(nums, idx + 1, remaining - nums[idx]);
+        }
     }
 
     private static int[] repeat(int n, int value) {

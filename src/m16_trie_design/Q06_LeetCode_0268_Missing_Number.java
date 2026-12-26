@@ -22,6 +22,8 @@
  */
 package m16_trie_design;
 
+import java.util.Arrays;
+
 public class Q06_LeetCode_0268_Missing_Number {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
@@ -37,9 +39,6 @@ public class Q06_LeetCode_0268_Missing_Number {
             return missing;
         }
     }
-
-    private static int passed = 0;
-    private static int failed = 0;
 
     public static void main(String[] args) {
         Solution solution = new Solution();
@@ -58,7 +57,38 @@ public class Q06_LeetCode_0268_Missing_Number {
         check(solution.missingNumber(new int[]{5, 4, 3, 2, 1, 0, 6}), 7, "逆序缺 7");
         check(solution.missingNumber(new int[]{2, 0, 3}), 1, "缺 1 [2,0,3]");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.missingNumber(new int[]{3, 0, 1}), 2, "[暴力] 示例 [3,0,1]");
+        check(brute.missingNumber(new int[]{0, 1}), 2, "[暴力] 示例 缺 n [0,1]");
+        check(brute.missingNumber(new int[]{9, 6, 4, 2, 3, 5, 7, 0, 1}), 8, "[暴力] 示例 [9,6,4,2,3,5,7,0,1]");
+        check(brute.missingNumber(new int[]{1}), 0, "[暴力] 单元素缺 0");
+        check(brute.missingNumber(new int[]{0}), 1, "[暴力] 单元素缺 n");
+        check(brute.missingNumber(new int[]{1, 2}), 0, "[暴力] 缺 0 [1,2]");
+        check(brute.missingNumber(new int[]{0, 1, 2, 3, 4, 5, 6, 7, 8, 9}), 10, "[暴力] 缺 n=10");
+        check(brute.missingNumber(new int[]{0, 1, 2, 4, 5}), 3, "[暴力] 缺中间值 3");
+        check(brute.missingNumber(new int[]{5, 4, 3, 2, 1, 0, 6}), 7, "[暴力] 逆序缺 7");
+        check(brute.missingNumber(new int[]{2, 0, 3}), 1, "[暴力] 缺 1 [2,0,3]");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：复制数组排序后检查 sorted[i] == i，首个不等即答案，否则为 n（不修改原数组）。
+    // 时间 O(n log n) / 空间 O(n)。
+    static class BruteForce {
+        public int missingNumber(int[] nums) {
+            int[] sorted = nums.clone();
+            Arrays.sort(sorted);
+            for (int i = 0; i < sorted.length; i++) {
+                if (sorted[i] != i) {
+                    return i;
+                }
+            }
+            return sorted.length;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

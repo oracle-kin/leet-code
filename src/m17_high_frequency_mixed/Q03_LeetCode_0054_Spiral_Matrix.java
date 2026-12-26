@@ -28,6 +28,41 @@ import java.util.List;
 
 public class Q03_LeetCode_0054_Spiral_Matrix {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}),
+                new int[]{1, 2, 3, 6, 9, 8, 7, 4, 5}, "示例 3x3");
+        check(solution.spiralOrder(new int[][]{{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}}),
+                new int[]{1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7}, "示例 3x4");
+
+        // 边界：单行、单列、1x1、2x2、2x3、空矩阵
+        check(solution.spiralOrder(new int[][]{{1}}), new int[]{1}, "1x1");
+        check(solution.spiralOrder(new int[][]{{1, 2, 3, 4}}), new int[]{1, 2, 3, 4}, "单行 1x4");
+        check(solution.spiralOrder(new int[][]{{1}, {2}, {3}, {4}}), new int[]{1, 2, 3, 4}, "单列 4x1");
+        check(solution.spiralOrder(new int[][]{{1, 2}, {3, 4}}), new int[]{1, 2, 4, 3}, "2x2");
+        check(solution.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}}), new int[]{1, 2, 3, 6, 5, 4}, "2x3");
+        check(solution.spiralOrder(new int[][]{{1, 2}, {3, 4}, {5, 6}}), new int[]{1, 2, 4, 6, 5, 3}, "3x2");
+        check(solution.spiralOrder(new int[][]{}), new int[]{}, "空矩阵");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}),
+                new int[]{1, 2, 3, 6, 9, 8, 7, 4, 5}, "[暴力] 示例 3x3");
+        check(brute.spiralOrder(new int[][]{{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}}),
+                new int[]{1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7}, "[暴力] 示例 3x4");
+        check(brute.spiralOrder(new int[][]{{1}}), new int[]{1}, "[暴力] 1x1");
+        check(brute.spiralOrder(new int[][]{{1, 2, 3, 4}}), new int[]{1, 2, 3, 4}, "[暴力] 单行 1x4");
+        check(brute.spiralOrder(new int[][]{{1}, {2}, {3}, {4}}), new int[]{1, 2, 3, 4}, "[暴力] 单列 4x1");
+        check(brute.spiralOrder(new int[][]{{1, 2}, {3, 4}}), new int[]{1, 2, 4, 3}, "[暴力] 2x2");
+        check(brute.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}}), new int[]{1, 2, 3, 6, 5, 4}, "[暴力] 2x3");
+        check(brute.spiralOrder(new int[][]{{1, 2}, {3, 4}, {5, 6}}), new int[]{1, 2, 4, 6, 5, 3}, "[暴力] 3x2");
+        check(brute.spiralOrder(new int[][]{}), new int[]{}, "[暴力] 空矩阵");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public List<Integer> spiralOrder(int[][] matrix) {
@@ -76,25 +111,36 @@ public class Q03_LeetCode_0054_Spiral_Matrix {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}, {7, 8, 9}}),
-                new int[]{1, 2, 3, 6, 9, 8, 7, 4, 5}, "示例 3x3");
-        check(solution.spiralOrder(new int[][]{{1, 2, 3, 4}, {5, 6, 7, 8}, {9, 10, 11, 12}}),
-                new int[]{1, 2, 3, 4, 8, 12, 11, 10, 9, 5, 6, 7}, "示例 3x4");
-
-        // 边界：单行、单列、1x1、2x2、2x3、空矩阵
-        check(solution.spiralOrder(new int[][]{{1}}), new int[]{1}, "1x1");
-        check(solution.spiralOrder(new int[][]{{1, 2, 3, 4}}), new int[]{1, 2, 3, 4}, "单行 1x4");
-        check(solution.spiralOrder(new int[][]{{1}, {2}, {3}, {4}}), new int[]{1, 2, 3, 4}, "单列 4x1");
-        check(solution.spiralOrder(new int[][]{{1, 2}, {3, 4}}), new int[]{1, 2, 4, 3}, "2x2");
-        check(solution.spiralOrder(new int[][]{{1, 2, 3}, {4, 5, 6}}), new int[]{1, 2, 3, 6, 5, 4}, "2x3");
-        check(solution.spiralOrder(new int[][]{{1, 2}, {3, 4}, {5, 6}}), new int[]{1, 2, 4, 6, 5, 3}, "3x2");
-        check(solution.spiralOrder(new int[][]{}), new int[]{}, "空矩阵");
-
-        summary();
+    // 暴力解法：维护 visited 矩阵和方向数组（右/下/左/上），走完 m*n 格，撞墙或已访问则右转。
+    // 时间 O(mn) / 空间 O(mn)。
+    static class BruteForce {
+        public List<Integer> spiralOrder(int[][] matrix) {
+            List<Integer> res = new ArrayList<>();
+            if (matrix == null || matrix.length == 0 || matrix[0].length == 0) {
+                return res;
+            }
+            int m = matrix.length;
+            int n = matrix[0].length;
+            boolean[][] visited = new boolean[m][n];
+            int[][] dirs = {{0, 1}, {1, 0}, {0, -1}, {-1, 0}};
+            int r = 0;
+            int c = 0;
+            int dir = 0;
+            for (int step = 0; step < m * n; step++) {
+                res.add(matrix[r][c]);
+                visited[r][c] = true;
+                int nr = r + dirs[dir][0];
+                int nc = c + dirs[dir][1];
+                if (nr < 0 || nr >= m || nc < 0 || nc >= n || visited[nr][nc]) {
+                    dir = (dir + 1) % 4;
+                    nr = r + dirs[dir][0];
+                    nc = c + dirs[dir][1];
+                }
+                r = nr;
+                c = nc;
+            }
+            return res;
+        }
     }
 
     private static void check(List<Integer> actual, int[] expected, String label) {

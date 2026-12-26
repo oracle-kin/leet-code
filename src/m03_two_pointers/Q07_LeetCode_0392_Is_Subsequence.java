@@ -60,6 +60,37 @@ public class Q07_LeetCode_0392_Is_Subsequence {
         check(solution.isSubsequence("aaaaaa", "bbaaaa"), false, "重复字符不够");
         check(solution.isSubsequence("a", "ba"), true, "单个字符");
         check(solution.isSubsequence("b", "abc"), true, "匹配中间字符");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.isSubsequence("abc", "ahbgdc"), true, "[暴力] 题面示例 1");
+        check(brute.isSubsequence("axc", "ahbgdc"), false, "[暴力] 题面示例 2");
+        check(brute.isSubsequence("", "ahbgdc"), true, "[暴力] s 为空串");
+        check(brute.isSubsequence("", ""), true, "[暴力] 两者都为空");
+        check(brute.isSubsequence("a", ""), false, "[暴力] t 为空串");
+        check(brute.isSubsequence("ahbgdc", "ahbgdc"), true, "[暴力] 两者相同");
+        check(brute.isSubsequence("ahbgdcc", "ahbgdc"), false, "[暴力] s 比 t 长");
+        check(brute.isSubsequence("aaaaaa", "bbaaaa"), false, "[暴力] 重复字符不够");
+        check(brute.isSubsequence("a", "ba"), true, "[暴力] 单个字符");
+        check(brute.isSubsequence("b", "abc"), true, "[暴力] 匹配中间字符");
+    }
+
+    // 暴力解法：对 s 中每个字符，都从 t 的当前位置起重新扫描查找匹配；时间 O(|s|·|t|) / 空间 O(1)
+    static class BruteForce {
+        public boolean isSubsequence(String s, String t) {
+            int pos = 0;
+            for (int i = 0; i < s.length(); i++) {
+                int j = pos;
+                while (j < t.length() && t.charAt(j) != s.charAt(i)) {
+                    j++;
+                }
+                if (j == t.length()) {
+                    return false;
+                }
+                pos = j + 1;
+            }
+            return true;
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

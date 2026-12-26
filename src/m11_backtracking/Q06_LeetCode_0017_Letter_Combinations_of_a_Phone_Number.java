@@ -73,7 +73,48 @@ public class Q06_LeetCode_0017_Letter_Combinations_of_a_Phone_Number {
                 List.of("pw", "px", "py", "pz", "qw", "qx", "qy", "qz",
                         "rw", "rx", "ry", "rz", "sw", "sx", "sy", "sz"));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example \"23\"", brute.letterCombinations("23"),
+                List.of("ad", "ae", "af", "bd", "be", "bf", "cd", "ce", "cf"));
+        check("[暴力] empty string", brute.letterCombinations(""), List.of());
+        check("[暴力] single digit \"2\"", brute.letterCombinations("2"),
+                List.of("a", "b", "c"));
+        check("[暴力] four letters \"7\"", brute.letterCombinations("7"),
+                List.of("p", "q", "r", "s"));
+        check("[暴力] four letters \"9\"", brute.letterCombinations("9"),
+                List.of("w", "x", "y", "z"));
+        check("[暴力] two four-letter digits \"79\"", brute.letterCombinations("79"),
+                List.of("pw", "px", "py", "pz", "qw", "qx", "qy", "qz",
+                        "rw", "rx", "ry", "rz", "sw", "sx", "sy", "sz"));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：逐位做笛卡尔积，每读一个数字就把当前所有前缀扩展成新列表；时间 O(4^n·n) / 空间 O(4^n·n)
+    static class BruteForce {
+        private static final String[] LETTERS = {
+                "", "", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz"
+        };
+
+        public List<String> letterCombinations(String digits) {
+            if (digits == null || digits.isEmpty()) {
+                return new ArrayList<>();
+            }
+            List<String> res = new ArrayList<>();
+            res.add("");
+            for (int i = 0; i < digits.length(); i++) {
+                String letters = LETTERS[digits.charAt(i) - '0'];
+                List<String> next = new ArrayList<>();
+                for (String prefix : res) {
+                    for (int j = 0; j < letters.length(); j++) {
+                        next.add(prefix + letters.charAt(j));
+                    }
+                }
+                res = next;
+            }
+            return res;
+        }
     }
 
     private static void check(String name, List<String> actual, List<String> expected) {

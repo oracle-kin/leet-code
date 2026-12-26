@@ -61,6 +61,13 @@ public class Q09_LeetCode_0108_Convert_Sorted_Array_to_Binary_Search_Tree {
         }
     }
 
+    private static void checkTreeBrute(String name, BruteForce brute, int[] nums) {
+        TreeNode root = brute.sortedArrayToBST(nums);
+        check("[暴力] " + name + " 中序还原", inorderList(root), toList(nums));
+        check("[暴力] " + name + " BST 性质", isBst(root, Long.MIN_VALUE, Long.MAX_VALUE), true);
+        check("[暴力] " + name + " 右链结构", isRightChain(root, nums.length), true);
+    }
+
     private static void inorder(TreeNode node, List<Integer> out) {
         if (node == null) {
             return;
@@ -132,6 +139,18 @@ public class Q09_LeetCode_0108_Convert_Sorted_Array_to_Binary_Search_Tree {
         check(name + " 高度平衡", isBalanced(root), true);
     }
 
+    private static boolean isRightChain(TreeNode node, int expectedCount) {
+        int count = 0;
+        while (node != null) {
+            if (node.left != null) {
+                return false;
+            }
+            count++;
+            node = node.right;
+        }
+        return count == expectedCount;
+    }
+
     public static void main(String[] args) {
         Solution sol = new Solution();
         checkTree("示例 [-10,-3,0,5,9]", sol, new int[]{-10, -3, 0, 5, 9});
@@ -151,7 +170,44 @@ public class Q09_LeetCode_0108_Convert_Sorted_Array_to_Binary_Search_Tree {
         check("根值取中点 0", node.val, 0);
         check("左子根 -10 / 或 -3（取较低中点）", node.left != null && (node.left.val == -10), true);
 
+        // 暴力解法：同一批用例再跑一遍（首元素做根，右链退化，不保证平衡）
+        BruteForce brute = new BruteForce();
+        checkTreeBrute("示例 [-10,-3,0,5,9]", brute, new int[]{-10, -3, 0, 5, 9});
+        checkTreeBrute("偶数长度 [-2,-1,0,1,2,3]", brute, new int[]{-2, -1, 0, 1, 2, 3});
+        checkTreeBrute("单节点 [1]", brute, new int[]{1});
+        checkTreeBrute("全负 [-5,-4,-3]", brute, new int[]{-5, -4, -3});
+        checkTreeBrute("连续 7 个", brute, new int[]{1, 2, 3, 4, 5, 6, 7});
+        checkTreeBrute("两节点 [1,2]", brute, new int[]{1, 2});
+
+        check("[暴力] 空数组 -> null", brute.sortedArrayToBST(new int[]{}), null);
+        check("[暴力] 空树中序", inorderList(brute.sortedArrayToBST(new int[]{})), Arrays.asList());
+        check("[暴力] null 数组 -> null", brute.sortedArrayToBST(null), null);
+
+        TreeNode bruteNode = brute.sortedArrayToBST(new int[]{-10, -3, 0, 5, 9});
+        check("[暴力] 根值取首元素 -10", bruteNode.val, -10);
+        check("[暴力] 根无左孩子", bruteNode.left, null);
+
         System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
                 + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
+    // 暴力解法：取数组第一个元素做根，剩余元素递归构造右链；满足 BST 但退化成链表、不保证平衡；
+    // 时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public TreeNode sortedArrayToBST(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return null;
+            }
+            return buildRightChain(nums, 0);
+        }
+
+        private TreeNode buildRightChain(int[] nums, int idx) {
+            if (idx >= nums.length) {
+                return null;
+            }
+            TreeNode root = new TreeNode(nums[idx]);
+            root.right = buildRightChain(nums, idx + 1);
+            return root;
+        }
     }
 }

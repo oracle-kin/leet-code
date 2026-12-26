@@ -129,7 +129,56 @@ public class Q10_LeetCode_0148_Sort_List {
         ListNode ten = build(7, 3, 9, 1, 5, 10, 2, 8, 4, 6);
         check("长度10 [7,3,9,1,5,10,2,8,4,6]", toList(s.sortList(ten)), List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新链表）
+        BruteForce brute = new BruteForce();
+
+        ListNode ba = build(4, 2, 1, 3);
+        check("[暴力] 示例1 [4,2,1,3]", toList(brute.sortList(ba)), List.of(1, 2, 3, 4));
+
+        ListNode bb = build(-1, 5, 3, 4, 0);
+        check("[暴力] 示例2 [-1,5,3,4,0]", toList(brute.sortList(bb)), List.of(-1, 0, 3, 4, 5));
+
+        check("[暴力] 空链表", toList(brute.sortList(null)), List.of());
+
+        ListNode bSingle = build(1);
+        check("[暴力] 单节点 [1]", toList(brute.sortList(bSingle)), List.of(1));
+
+        ListNode bPair = build(2, 1);
+        check("[暴力] 逆序双节点 [2,1]", toList(brute.sortList(bPair)), List.of(1, 2));
+
+        ListNode bSorted = build(1, 2, 3, 4);
+        check("[暴力] 已有序 [1,2,3,4]", toList(brute.sortList(bSorted)), List.of(1, 2, 3, 4));
+
+        ListNode bReversed = build(5, 4, 3, 2, 1);
+        check("[暴力] 完全逆序 [5,4,3,2,1]", toList(brute.sortList(bReversed)), List.of(1, 2, 3, 4, 5));
+
+        ListNode bDup = build(3, 3, 3);
+        check("[暴力] 全相同 [3,3,3]", toList(brute.sortList(bDup)), List.of(3, 3, 3));
+
+        ListNode bOdd = build(7, 3, 9, 1, 5);
+        check("[暴力] 奇数长度 [7,3,9,1,5]", toList(brute.sortList(bOdd)), List.of(1, 3, 5, 7, 9));
+
+        ListNode bTen = build(7, 3, 9, 1, 5, 10, 2, 8, 4, 6);
+        check("[暴力] 长度10 [7,3,9,1,5,10,2,8,4,6]", toList(brute.sortList(bTen)), List.of(1, 2, 3, 4, 5, 6, 7, 8, 9, 10));
+
         summary();
+    }
+
+    // 暴力解法：把节点值收集到数组，排序后写回链表。
+    // 时间 O(n log n) / 空间 O(n)。
+    static class BruteForce {
+        public ListNode sortList(ListNode head) {
+            List<Integer> vals = new ArrayList<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                vals.add(cur.val);
+            }
+            java.util.Collections.sort(vals);
+            int i = 0;
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                cur.val = vals.get(i++);
+            }
+            return head;
+        }
     }
 
     private static ListNode build(int... vals) {

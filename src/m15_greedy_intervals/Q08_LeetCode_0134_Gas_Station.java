@@ -76,8 +76,71 @@ public class Q08_LeetCode_0134_Gas_Station {
         if (check(solution.canCompleteCircuit(new int[]{0, 0, 0}, new int[]{0, 0, 1}),
                 -1, "总净油为负")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        if (check(brute.canCompleteCircuit(new int[]{1, 2, 3, 4, 5}, new int[]{3, 4, 5, 1, 2}),
+                3, "[暴力] gas=[1,2,3,4,5] cost=[3,4,5,1,2]")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{2, 3, 4}, new int[]{3, 4, 3}),
+                -1, "[暴力] gas=[2,3,4] cost=[3,4,3] 无解")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{5}, new int[]{4}),
+                0, "[暴力] 单站可行 gas=5 cost=4")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{5}, new int[]{6}),
+                -1, "[暴力] 单站不可行 gas=5 cost=6")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{0, 0}, new int[]{0, 0}),
+                0, "[暴力] 全零 gas/cost")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{0, 1}, new int[]{1, 0}),
+                1, "[暴力] gas=[0,1] cost=[1,0] 解在尾部")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{-1, 2}, new int[]{0, 0}),
+                1, "[暴力] 负气值 gas=[-1,2] cost=[0,0]")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{3, 0, 0}, new int[]{1, 1, 1}),
+                0, "[暴力] gas=[3,0,0] cost=[1,1,1]")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{}, new int[]{}),
+                -1, "[暴力] 空数组")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{1, 1, 1}, new int[]{1, 1, 1}),
+                0, "[暴力] 每站净油 0")) passed++;
+        else failed++;
+        if (check(brute.canCompleteCircuit(new int[]{0, 0, 0}, new int[]{0, 0, 1}),
+                -1, "[暴力] 总净油为负")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：枚举每个起点模拟绕行一圈，油量不足则换下一个起点。
+    // 时间 O(n^2) / 空间 O(1)。
+    static class BruteForce {
+        public int canCompleteCircuit(int[] gas, int[] cost) {
+            if (gas == null || cost == null || gas.length == 0) {
+                return -1;
+            }
+            int n = gas.length;
+            for (int start = 0; start < n; start++) {
+                long tank = 0;
+                boolean ok = true;
+                for (int step = 0; step < n; step++) {
+                    int i = (start + step) % n;
+                    tank += (long) gas[i] - cost[i];
+                    if (tank < 0) {
+                        ok = false;
+                        break;
+                    }
+                }
+                if (ok) {
+                    return start;
+                }
+            }
+            return -1;
+        }
     }
 
     private static boolean check(int actual, int expected, String label) {

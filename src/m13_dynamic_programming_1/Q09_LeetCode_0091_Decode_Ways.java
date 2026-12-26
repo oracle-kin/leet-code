@@ -63,7 +63,49 @@ public class Q09_LeetCode_0091_Decode_Ways {
         check("2101", s.numDecodings("2101"), 1);
         check("11106", s.numDecodings("11106"), 2);
         check("45 个 1 边界", s.numDecodings("1".repeat(45)), 1836311903);
+
+        // 暴力解法：只跑小规模用例（45 个 1 时递归约 18 亿次调用，无法在本地跑完）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 12", brute.numDecodings("12"), 2);
+        check("[暴力] 示例2 226", brute.numDecodings("226"), 3);
+        check("[暴力] 示例3 06", brute.numDecodings("06"), 0);
+        check("[暴力] 单字符 1", brute.numDecodings("1"), 1);
+        check("[暴力] 单字符 0", brute.numDecodings("0"), 0);
+        check("[暴力] 空串", brute.numDecodings(""), 0);
+        check("[暴力] 整体解码 10", brute.numDecodings("10"), 1);
+        check("[暴力] 不可合并 27", brute.numDecodings("27"), 1);
+        check("[暴力] 连续零 100", brute.numDecodings("100"), 0);
+        check("[暴力] 2101", brute.numDecodings("2101"), 1);
+        check("[暴力] 11106", brute.numDecodings("11106"), 2);
         printSummary();
+    }
+
+    // 暴力解法：从当前位置递归尝试解 1 位或 2 位，累计所有合法方案数。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int numDecodings(String s) {
+            if (s == null || s.isEmpty() || s.charAt(0) == '0') {
+                return 0;
+            }
+            return dfs(s, 0);
+        }
+
+        private int dfs(String s, int idx) {
+            if (idx == s.length()) {
+                return 1;
+            }
+            if (s.charAt(idx) == '0') {
+                return 0;
+            }
+            int ways = dfs(s, idx + 1); // 解 1 位
+            if (idx + 1 < s.length()) {
+                int two = (s.charAt(idx) - '0') * 10 + (s.charAt(idx + 1) - '0');
+                if (two >= 10 && two <= 26) {
+                    ways += dfs(s, idx + 2); // 解 2 位
+                }
+            }
+            return ways;
+        }
     }
 
     private static int passed = 0;

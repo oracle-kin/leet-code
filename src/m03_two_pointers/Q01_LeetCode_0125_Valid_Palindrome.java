@@ -30,6 +30,43 @@ package m03_two_pointers;
 
 public class Q01_LeetCode_0125_Valid_Palindrome {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.isPalindrome("A man, a plan, a canal: Panama"), true, "题面示例 1");
+        check(solution.isPalindrome("race a car"), false, "题面示例 2");
+        check(solution.isPalindrome(" "), true, "单个空格");
+
+        // 边界
+        check(solution.isPalindrome(""), true, "空串");
+        check(solution.isPalindrome("a"), true, "单字符");
+        check(solution.isPalindrome("aa"), true, "两字符回文");
+        check(solution.isPalindrome("ab"), false, "两字符非回文");
+        check(solution.isPalindrome("0P"), false, "数字与字母");
+        check(solution.isPalindrome("a1b1a"), true, "含数字回文");
+        check(solution.isPalindrome(",.;:!?"), true, "全标点");
+        check(solution.isPalindrome(".,"), true, "两个标点（交叉前跳过）");
+        check(solution.isPalindrome("ab_a"), true, "下划线非字母数字");
+        check(solution.isPalindrome("Aba"), true, "大小写混合");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.isPalindrome("A man, a plan, a canal: Panama"), true, "[暴力] 题面示例 1");
+        check(brute.isPalindrome("race a car"), false, "[暴力] 题面示例 2");
+        check(brute.isPalindrome(" "), true, "[暴力] 单个空格");
+        check(brute.isPalindrome(""), true, "[暴力] 空串");
+        check(brute.isPalindrome("a"), true, "[暴力] 单字符");
+        check(brute.isPalindrome("aa"), true, "[暴力] 两字符回文");
+        check(brute.isPalindrome("ab"), false, "[暴力] 两字符非回文");
+        check(brute.isPalindrome("0P"), false, "[暴力] 数字与字母");
+        check(brute.isPalindrome("a1b1a"), true, "[暴力] 含数字回文");
+        check(brute.isPalindrome(",.;:!?"), true, "[暴力] 全标点");
+        check(brute.isPalindrome(".,"), true, "[暴力] 两个标点（交叉前跳过）");
+        check(brute.isPalindrome("ab_a"), true, "[暴力] 下划线非字母数字");
+        check(brute.isPalindrome("Aba"), true, "[暴力] 大小写混合");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public boolean isPalindrome(String s) {
@@ -58,25 +95,27 @@ public class Q01_LeetCode_0125_Valid_Palindrome {
         }
     }
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.isPalindrome("A man, a plan, a canal: Panama"), true, "题面示例 1");
-        check(solution.isPalindrome("race a car"), false, "题面示例 2");
-        check(solution.isPalindrome(" "), true, "单个空格");
-
-        // 边界
-        check(solution.isPalindrome(""), true, "空串");
-        check(solution.isPalindrome("a"), true, "单字符");
-        check(solution.isPalindrome("aa"), true, "两字符回文");
-        check(solution.isPalindrome("ab"), false, "两字符非回文");
-        check(solution.isPalindrome("0P"), false, "数字与字母");
-        check(solution.isPalindrome("a1b1a"), true, "含数字回文");
-        check(solution.isPalindrome(",.;:!?"), true, "全标点");
-        check(solution.isPalindrome(".,"), true, "两个标点（交叉前跳过）");
-        check(solution.isPalindrome("ab_a"), true, "下划线非字母数字");
-        check(solution.isPalindrome("Aba"), true, "大小写混合");
+    // 暴力解法：过滤出所有字母数字并转小写存入新串，再首尾比较判断回文；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public boolean isPalindrome(String s) {
+            StringBuilder filtered = new StringBuilder();
+            for (int i = 0; i < s.length(); i++) {
+                char c = s.charAt(i);
+                if (Character.isLetterOrDigit(c)) {
+                    filtered.append(Character.toLowerCase(c));
+                }
+            }
+            int left = 0;
+            int right = filtered.length() - 1;
+            while (left < right) {
+                if (filtered.charAt(left) != filtered.charAt(right)) {
+                    return false;
+                }
+                left++;
+                right--;
+            }
+            return true;
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

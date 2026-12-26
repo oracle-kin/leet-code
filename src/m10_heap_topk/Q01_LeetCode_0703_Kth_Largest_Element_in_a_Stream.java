@@ -20,6 +20,9 @@
  */
 package m10_heap_topk;
 
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
 import java.util.PriorityQueue;
 
 public class Q01_LeetCode_0703_Kth_Largest_Element_in_a_Stream {
@@ -76,7 +79,47 @@ public class Q01_LeetCode_0703_Kth_Largest_Element_in_a_Stream {
         check("duplicates add(100)", k3Dup.add(100), 5);
         check("duplicates add(200)", k3Dup.add(200), 5);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce b3 = new BruteForce(3, new int[]{4, 5, 8, 2});
+        check("[暴力] example add(3)", b3.add(3), 4);
+        check("[暴力] example add(5)", b3.add(5), 5);
+        check("[暴力] example add(10)", b3.add(10), 5);
+        check("[暴力] example add(9)", b3.add(9), 8);
+        check("[暴力] example add(4)", b3.add(4), 8);
+
+        BruteForce b1 = new BruteForce(1, new int[]{});
+        check("[暴力] k=1 empty add(-5)", b1.add(-5), -5);
+        check("[暴力] k=1 empty add(3)", b1.add(3), 3);
+
+        BruteForce b2 = new BruteForce(2, new int[]{0, -1});
+        check("[暴力] k=2 negative add(-2)", b2.add(-2), -1);
+        check("[暴力] k=2 negative add(5)", b2.add(5), 0);
+
+        BruteForce b3Dup = new BruteForce(3, new int[]{5, 5, 5});
+        check("[暴力] duplicates add(5)", b3Dup.add(5), 5);
+        check("[暴力] duplicates add(100)", b3Dup.add(100), 5);
+        check("[暴力] duplicates add(200)", b3Dup.add(200), 5);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：列表保存所有数，每次 add 后排序并取第 k 大；add O(n log n) / 空间 O(n)
+    static class BruteForce {
+        private final int k;
+        private final List<Integer> nums = new ArrayList<>();
+
+        public BruteForce(int k, int[] nums) {
+            this.k = k;
+            for (int x : nums) {
+                this.nums.add(x);
+            }
+        }
+
+        public int add(int val) {
+            nums.add(val);
+            Collections.sort(nums);
+            return nums.get(nums.size() - k);
+        }
     }
 
     private static void check(String name, int actual, int expected) {

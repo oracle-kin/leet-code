@@ -59,6 +59,28 @@ public class Q02_LeetCode_0242_Valid_Anagram {
         check(solution.isAnagram("ab", "a"), false, "长度不同（反向）");
         check(solution.isAnagram("aab", "abb"), false, "字符次数不同");
         check(solution.isAnagram("listen", "silent"), true, "listen / silent");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.isAnagram("anagram", "nagaram"), true, "[暴力] anagram / nagaram");
+        check(brute.isAnagram("rat", "car"), false, "[暴力] rat / car");
+        check(brute.isAnagram("", ""), true, "[暴力] 空串 / 空串");
+        check(brute.isAnagram("a", "a"), true, "[暴力] 单字符相同");
+        check(brute.isAnagram("a", "ab"), false, "[暴力] 长度不同");
+        check(brute.isAnagram("ab", "a"), false, "[暴力] 长度不同（反向）");
+        check(brute.isAnagram("aab", "abb"), false, "[暴力] 字符次数不同");
+        check(brute.isAnagram("listen", "silent"), true, "[暴力] listen / silent");
+    }
+
+    // 暴力解法：把两个字符串排序后逐位比较；时间 O(n log n) / 空间 O(n)
+    static class BruteForce {
+        public boolean isAnagram(String s, String t) {
+            char[] a = s.toCharArray();
+            char[] b = t.toCharArray();
+            java.util.Arrays.sort(a);
+            java.util.Arrays.sort(b);
+            return java.util.Arrays.equals(a, b);
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

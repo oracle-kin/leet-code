@@ -83,7 +83,50 @@ public class Q04_LeetCode_0692_Top_K_Frequent_Words {
                 s.topKFrequent(new String[]{"a", "b", "a", "b"}, 1),
                 List.of("a"));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1 k=2",
+                brute.topKFrequent(new String[]{"i", "love", "leetcode", "i", "love", "coding"}, 2),
+                List.of("i", "love"));
+        check("[暴力] example1 k=3",
+                brute.topKFrequent(new String[]{"i", "love", "leetcode", "i", "love", "coding"}, 3),
+                List.of("i", "love", "coding"));
+        check("[暴力] lexicographic tie-break k=4",
+                brute.topKFrequent(new String[]{"the", "day", "is", "sunny", "the", "the", "the", "sunny", "is", "is"}, 4),
+                List.of("the", "is", "sunny", "day"));
+        check("[暴力] all frequency tie k=2",
+                brute.topKFrequent(new String[]{"b", "a", "c"}, 2),
+                List.of("a", "b"));
+        check("[暴力] single word",
+                brute.topKFrequent(new String[]{"hello"}, 1),
+                List.of("hello"));
+        check("[暴力] k = distinct count",
+                brute.topKFrequent(new String[]{"x", "y", "x", "z"}, 3),
+                List.of("x", "y", "z"));
+        check("[暴力] k = 1 with tie",
+                brute.topKFrequent(new String[]{"a", "b", "a", "b"}, 1),
+                List.of("a"));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：统计频率后按「频率降序、同频字典序升序」全排序，取前 k；时间 O(n log n) / 空间 O(n)
+    static class BruteForce {
+        public List<String> topKFrequent(String[] words, int k) {
+            Map<String, Integer> freq = new HashMap<>();
+            for (String w : words) {
+                freq.merge(w, 1, Integer::sum);
+            }
+            List<String> candidates = new ArrayList<>(freq.keySet());
+            candidates.sort((a, b) -> {
+                int fa = freq.get(a), fb = freq.get(b);
+                if (fa != fb) {
+                    return Integer.compare(fb, fa);
+                }
+                return a.compareTo(b);
+            });
+            return new ArrayList<>(candidates.subList(0, k));
+        }
     }
 
     private static void check(String name, List<String> actual, List<String> expected) {

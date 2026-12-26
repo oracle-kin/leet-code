@@ -106,7 +106,114 @@ public class Q06_LeetCode_0452_Minimum_Number_of_Arrows_to_Burst_Balloons {
         System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
                 "int 极值区间 [MIN,0] & [1,MAX]", r10, 2, r10 == 2 ? "PASS" : "FAIL");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+
+        int b1 = brute.findMinArrowShots(new int[][]{{10, 16}, {2, 8}, {1, 6}, {7, 12}});
+        passed += b1 == 2 ? 1 : 0;
+        failed += b1 == 2 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[10,16],[2,8],[1,6],[7,12]]", b1, 2, b1 == 2 ? "PASS" : "FAIL");
+
+        int b2 = brute.findMinArrowShots(new int[][]{{1, 2}, {3, 4}, {5, 6}});
+        passed += b2 == 3 ? 1 : 0;
+        failed += b2 == 3 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2],[3,4],[5,6]]", b2, 3, b2 == 3 ? "PASS" : "FAIL");
+
+        int b3 = brute.findMinArrowShots(new int[][]{{1, 2}, {2, 3}, {3, 4}, {4, 5}});
+        passed += b3 == 2 ? 1 : 0;
+        failed += b3 == 2 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2],[2,3],[3,4],[4,5]] 端点相接", b3, 2, b3 == 2 ? "PASS" : "FAIL");
+
+        int b4 = brute.findMinArrowShots(new int[][]{{1, 2}});
+        passed += b4 == 1 ? 1 : 0;
+        failed += b4 == 1 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2]] 单气球", b4, 1, b4 == 1 ? "PASS" : "FAIL");
+
+        int b5 = brute.findMinArrowShots(new int[][]{});
+        passed += b5 == 0 ? 1 : 0;
+        failed += b5 == 0 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [] 空数组", b5, 0, b5 == 0 ? "PASS" : "FAIL");
+
+        int b6 = brute.findMinArrowShots(new int[][]{{5, 5}, {5, 5}});
+        passed += b6 == 1 ? 1 : 0;
+        failed += b6 == 1 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[5,5],[5,5]] 同点", b6, 1, b6 == 1 ? "PASS" : "FAIL");
+
+        int b7 = brute.findMinArrowShots(new int[][]{
+                {Integer.MIN_VALUE, Integer.MAX_VALUE}, {Integer.MAX_VALUE, Integer.MAX_VALUE}});
+        passed += b7 == 1 ? 1 : 0;
+        failed += b7 == 1 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] int 极值重叠 [MIN,MAX] & [MAX,MAX]", b7, 1, b7 == 1 ? "PASS" : "FAIL");
+
+        int b8 = brute.findMinArrowShots(new int[][]{
+                {Integer.MIN_VALUE, Integer.MIN_VALUE}, {Integer.MAX_VALUE, Integer.MAX_VALUE}});
+        passed += b8 == 2 ? 1 : 0;
+        failed += b8 == 2 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] int 极值分离远端", b8, 2, b8 == 2 ? "PASS" : "FAIL");
+
+        int b9 = brute.findMinArrowShots(new int[][]{
+                {Integer.MIN_VALUE, -1}, {-1, Integer.MAX_VALUE}});
+        passed += b9 == 1 ? 1 : 0;
+        failed += b9 == 1 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] int 极值端点 -1 相接", b9, 1, b9 == 1 ? "PASS" : "FAIL");
+
+        int b10 = brute.findMinArrowShots(new int[][]{
+                {Integer.MIN_VALUE, 0}, {1, Integer.MAX_VALUE}});
+        passed += b10 == 2 ? 1 : 0;
+        failed += b10 == 2 ? 0 : 1;
+        System.out.printf("%-52s actual=%-3d expected=%-3d %s%n",
+                "[暴力] int 极值区间 [MIN,0] & [1,MAX]", b10, 2, b10 == 2 ? "PASS" : "FAIL");
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：枚举所有气球端点作为候选箭位置，穷举覆盖全部气球的最少箭数。
+    // 时间 O(2^(2n) * n) / 空间 O(n)。
+    static class BruteForce {
+        public int findMinArrowShots(int[][] points) {
+            if (points == null || points.length == 0) {
+                return 0;
+            }
+            int n = points.length;
+            int[] candidates = new int[2 * n];
+            for (int i = 0; i < n; i++) {
+                candidates[2 * i] = points[i][0];
+                candidates[2 * i + 1] = points[i][1];
+            }
+            int best = n; // 每个气球单独一箭一定能覆盖
+            for (int mask = 0; mask < (1 << (2 * n)); mask++) {
+                int arrows = Integer.bitCount(mask);
+                if (arrows >= best) {
+                    continue;
+                }
+                boolean allCovered = true;
+                for (int i = 0; i < n && allCovered; i++) {
+                    boolean covered = false;
+                    for (int k = 0; k < 2 * n; k++) {
+                        if ((mask & (1 << k)) != 0
+                                && (long) points[i][0] <= candidates[k]
+                                && candidates[k] <= (long) points[i][1]) {
+                            covered = true;
+                            break;
+                        }
+                    }
+                    allCovered = covered;
+                }
+                if (allCovered) {
+                    best = arrows;
+                }
+            }
+            return best;
+        }
     }
 }

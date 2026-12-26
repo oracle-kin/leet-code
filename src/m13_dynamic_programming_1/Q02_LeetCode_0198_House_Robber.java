@@ -54,7 +54,38 @@ public class Q02_LeetCode_0198_House_Robber {
         int[] big = new int[100];
         Arrays.fill(big, 400);
         check("100 间全 400 边界", s.rob(big), 20000);
+
+        // 暴力解法：只跑小规模用例（100 间时递归指数级，无法在本地跑完）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,1]", brute.rob(new int[]{1, 2, 3, 1}), 4);
+        check("[暴力] 示例2 [2,7,9,3,1]", brute.rob(new int[]{2, 7, 9, 3, 1}), 12);
+        check("[暴力] 空数组", brute.rob(new int[]{}), 0);
+        check("[暴力] 单元素 [5]", brute.rob(new int[]{5}), 5);
+        check("[暴力] 全零 [0,0,0]", brute.rob(new int[]{0, 0, 0}), 0);
+        check("[暴力] 含负值 [2,-1,3]", brute.rob(new int[]{2, -1, 3}), 5);
+        check("[暴力] 相邻取舍 [2,1,1,2]", brute.rob(new int[]{2, 1, 1, 2}), 4);
         printSummary();
+    }
+
+    // 暴力解法：递归枚举每间偷或不偷，相邻不能同时偷。
+    // 时间 O(2^n) / 空间 O(n)（递归栈）。
+    static class BruteForce {
+        public int rob(int[] nums) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            return dfs(nums, 0);
+        }
+
+        private int dfs(int[] nums, int idx) {
+            if (idx >= nums.length) {
+                return 0;
+            }
+            // 不偷当前：跳到下一间；偷当前：跳到下下间
+            int skip = dfs(nums, idx + 1);
+            int take = nums[idx] + dfs(nums, idx + 2);
+            return Math.max(skip, take);
+        }
     }
 
     private static int passed = 0;

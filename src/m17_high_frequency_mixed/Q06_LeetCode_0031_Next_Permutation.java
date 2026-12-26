@@ -23,7 +23,9 @@
  */
 package m17_high_frequency_mixed;
 
+import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.List;
 
 public class Q06_LeetCode_0031_Next_Permutation {
 
@@ -64,9 +66,6 @@ public class Q06_LeetCode_0031_Next_Permutation {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -87,7 +86,36 @@ public class Q06_LeetCode_0031_Next_Permutation {
         check(solution, new int[]{4, 5, 2, 3, 1}, new int[]{4, 5, 3, 1, 2}, "连续下一个");
         check(solution, new int[]{1, 4, 3, 2}, new int[]{2, 1, 3, 4}, "交换首元素后整体反转后缀");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{1, 2, 3}, new int[]{1, 3, 2}, "[暴力] 示例 [1,2,3]");
+        check(brute, new int[]{3, 2, 1}, new int[]{1, 2, 3}, "[暴力] 示例 [3,2,1] 最大回最小");
+        check(brute, new int[]{1, 1, 5}, new int[]{1, 5, 1}, "[暴力] 示例 [1,1,5]");
+        check(brute, new int[]{1}, new int[]{1}, "[暴力] 单元素");
+        check(brute, new int[]{1, 1, 1}, new int[]{1, 1, 1}, "[暴力] 全相等");
+        check(brute, new int[]{1, 5, 1}, new int[]{5, 1, 1}, "[暴力] 中间下降点 [1,5,1]");
+        check(brute, new int[]{2, 3, 1}, new int[]{3, 1, 2}, "[暴力] 尾部降序 [2,3,1]");
+        check(brute, new int[]{1, 3, 2}, new int[]{2, 1, 3}, "[暴力] 需交换后反转 [1,3,2]");
+        check(brute, new int[]{1, 2, 2}, new int[]{2, 1, 2}, "[暴力] 重复 [1,2,2]");
+        check(brute, new int[]{2, 2, 1}, new int[]{1, 2, 2}, "[暴力] 重复 [2,2,1]");
+        check(brute, new int[]{4, 5, 1, 2, 3}, new int[]{4, 5, 1, 3, 2}, "[暴力] 局部 [4,5,1,2,3]");
+        check(brute, new int[]{4, 5, 2, 3, 1}, new int[]{4, 5, 3, 1, 2}, "[暴力] 连续下一个");
+        check(brute, new int[]{1, 4, 3, 2}, new int[]{2, 1, 3, 4}, "[暴力] 交换首元素后整体反转后缀");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    private static void check(BruteForce brute, int[] input, int[] expected, String label) {
+        int[] actual = input.clone();
+        brute.nextPermutation(actual);
+        boolean ok = Arrays.equals(actual, expected);
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-34s actual=%-18s expected=%-18s %s%n",
+                label, Arrays.toString(actual), Arrays.toString(expected), ok ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, int[] input, int[] expected, String label) {
@@ -97,6 +125,61 @@ public class Q06_LeetCode_0031_Next_Permutation {
         if (ok) passed++; else failed++;
         System.out.printf("%-34s actual=%-18s expected=%-18s %s%n",
                 label, Arrays.toString(actual), Arrays.toString(expected), ok ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：递归生成全部排列，从中选字典序大于当前排列的最小者；不存在则回到最小排列。
+    // 时间 O(n!·n) / 空间 O(n!·n)。
+    static class BruteForce {
+        public void nextPermutation(int[] nums) {
+            int n = nums.length;
+            if (n <= 1) {
+                return;
+            }
+            List<int[]> all = new ArrayList<>();
+            permute(nums.clone(), 0, all);
+
+            int[] best = null;
+            for (int[] p : all) {
+                if (compare(p, nums) > 0 && (best == null || compare(p, best) < 0)) {
+                    best = p;
+                }
+            }
+            if (best == null) {
+                for (int[] p : all) {
+                    if (best == null || compare(p, best) < 0) {
+                        best = p;
+                    }
+                }
+            }
+            System.arraycopy(best, 0, nums, 0, n);
+        }
+
+        private void permute(int[] arr, int idx, List<int[]> all) {
+            if (idx == arr.length) {
+                all.add(arr.clone());
+                return;
+            }
+            for (int i = idx; i < arr.length; i++) {
+                swap(arr, idx, i);
+                permute(arr, idx + 1, all);
+                swap(arr, idx, i);
+            }
+        }
+
+        private void swap(int[] a, int i, int j) {
+            int tmp = a[i];
+            a[i] = a[j];
+            a[j] = tmp;
+        }
+
+        private int compare(int[] a, int[] b) {
+            for (int i = 0; i < a.length; i++) {
+                if (a[i] != b[i]) {
+                    return Integer.compare(a[i], b[i]);
+                }
+            }
+            return 0;
+        }
     }
 
     private static void summary() {

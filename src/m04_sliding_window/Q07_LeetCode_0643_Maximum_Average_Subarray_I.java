@@ -28,6 +28,45 @@ package m04_sliding_window;
 
 public class Q07_LeetCode_0643_Maximum_Average_Subarray_I {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.findMaxAverage(new int[] {1, 12, -5, -6, 50, 3}, 4), 12.75, "题面示例 1");
+        check(solution.findMaxAverage(new int[] {5}, 1), 5.0, "题面示例 2");
+
+        // 边界
+        check(solution.findMaxAverage(new int[] {-1, -2, -3, -4}, 2), -1.5, "全负数");
+        check(solution.findMaxAverage(new int[] {-10000, -10000}, 2), -10000.0, "极小值");
+        check(solution.findMaxAverage(new int[] {0, 0, 0, 0}, 2), 0.0, "全 0");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 3), 4.0, "递增取末尾");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 5), 3.0, "k 等于长度");
+        check(solution.findMaxAverage(new int[] {4, 0, 0, 3, 3}, 2), 3.0, "末尾窗口最大");
+        check(solution.findMaxAverage(new int[] {-1, 1, -1, 1}, 1), 1.0, "k=1");
+        check(solution.findMaxAverage(new int[] {-5, -1, -2}, 1), -1.0, "k=1 全负");
+        check(solution.findMaxAverage(new int[] {10000, -10000, 10000}, 2), 0.0, "正负抵消");
+        check(solution.findMaxAverage(new int[] {1, 2, 3, 4}, 4), 2.5, "整串平均");
+        check(solution.findMaxAverage(new int[] {3, 3, 3, 3}, 2), 3.0, "全相同");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.findMaxAverage(new int[]{1, 12, -5, -6, 50, 3}, 4), 12.75, "[暴力] 题面示例 1");
+        check(brute.findMaxAverage(new int[]{5}, 1), 5.0, "[暴力] 题面示例 2");
+        check(brute.findMaxAverage(new int[]{-1, -2, -3, -4}, 2), -1.5, "[暴力] 全负数");
+        check(brute.findMaxAverage(new int[]{-10000, -10000}, 2), -10000.0, "[暴力] 极小值");
+        check(brute.findMaxAverage(new int[]{0, 0, 0, 0}, 2), 0.0, "[暴力] 全 0");
+        check(brute.findMaxAverage(new int[]{1, 2, 3, 4, 5}, 3), 4.0, "[暴力] 递增取末尾");
+        check(brute.findMaxAverage(new int[]{1, 2, 3, 4, 5}, 5), 3.0, "[暴力] k 等于长度");
+        check(brute.findMaxAverage(new int[]{4, 0, 0, 3, 3}, 2), 3.0, "[暴力] 末尾窗口最大");
+        check(brute.findMaxAverage(new int[]{-1, 1, -1, 1}, 1), 1.0, "[暴力] k=1");
+        check(brute.findMaxAverage(new int[]{-5, -1, -2}, 1), -1.0, "[暴力] k=1 全负");
+        check(brute.findMaxAverage(new int[]{10000, -10000, 10000}, 2), 0.0, "[暴力] 正负抵消");
+        check(brute.findMaxAverage(new int[]{1, 2, 3, 4}, 4), 2.5, "[暴力] 整串平均");
+        check(brute.findMaxAverage(new int[]{3, 3, 3, 3}, 2), 3.0, "[暴力] 全相同");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public double findMaxAverage(int[] nums, int k) {
@@ -51,27 +90,23 @@ public class Q07_LeetCode_0643_Maximum_Average_Subarray_I {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.findMaxAverage(new int[] {1, 12, -5, -6, 50, 3}, 4), 12.75, "题面示例 1");
-        check(solution.findMaxAverage(new int[] {5}, 1), 5.0, "题面示例 2");
-
-        // 边界
-        check(solution.findMaxAverage(new int[] {-1, -2, -3, -4}, 2), -1.5, "全负数");
-        check(solution.findMaxAverage(new int[] {-10000, -10000}, 2), -10000.0, "极小值");
-        check(solution.findMaxAverage(new int[] {0, 0, 0, 0}, 2), 0.0, "全 0");
-        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 3), 4.0, "递增取末尾");
-        check(solution.findMaxAverage(new int[] {1, 2, 3, 4, 5}, 5), 3.0, "k 等于长度");
-        check(solution.findMaxAverage(new int[] {4, 0, 0, 3, 3}, 2), 3.0, "末尾窗口最大");
-        check(solution.findMaxAverage(new int[] {-1, 1, -1, 1}, 1), 1.0, "k=1");
-        check(solution.findMaxAverage(new int[] {-5, -1, -2}, 1), -1.0, "k=1 全负");
-        check(solution.findMaxAverage(new int[] {10000, -10000, 10000}, 2), 0.0, "正负抵消");
-        check(solution.findMaxAverage(new int[] {1, 2, 3, 4}, 4), 2.5, "整串平均");
-        check(solution.findMaxAverage(new int[] {3, 3, 3, 3}, 2), 3.0, "全相同");
-
-        summary();
+    // 暴力解法：枚举每个起点，求长度 k 子数组的和并取最大平均。
+    // 时间 O(n·k) / 空间 O(1)。
+    static class BruteForce {
+        public double findMaxAverage(int[] nums, int k) {
+            if (nums == null || nums.length == 0 || k <= 0 || k > nums.length) {
+                return 0.0;
+            }
+            long best = Long.MIN_VALUE;
+            for (int start = 0; start + k <= nums.length; start++) {
+                long sum = 0;
+                for (int i = start; i < start + k; i++) {
+                    sum += nums[i];
+                }
+                best = Math.max(best, sum);
+            }
+            return best / (double) k;
+        }
     }
 
     private static void check(double actual, double expected, String label) {

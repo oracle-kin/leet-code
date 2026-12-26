@@ -67,6 +67,14 @@ public class Q10_LeetCode_0173_Binary_Search_Tree_Iterator {
         }
     }
 
+    private static List<Integer> drainBrute(BruteForce it) {
+        List<Integer> out = new ArrayList<>();
+        while (it.hasNext()) {
+            out.add(it.next());
+        }
+        return out;
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -153,7 +161,67 @@ public class Q10_LeetCode_0173_Binary_Search_Tree_Iterator {
         check("负值 中序", drain(new BSTIterator(build(new Integer[]{-5, -10, -3}))),
                 Arrays.asList(-10, -5, -3));
 
+        // 暴力解法：在全新的 BruteForce 实例上重放完整操作序列
+        BruteForce bruteIt = new BruteForce(build(example));
+        check("[暴力] 示例 hasNext 初始", bruteIt.hasNext(), true);
+        check("[暴力] 示例 next#1", bruteIt.next(), 3);
+        check("[暴力] 示例 hasNext#2", bruteIt.hasNext(), true);
+        check("[暴力] 示例 next#2", bruteIt.next(), 7);
+        check("[暴力] 示例 hasNext#3", bruteIt.hasNext(), true);
+        check("[暴力] 示例 next#3", bruteIt.next(), 9);
+        check("[暴力] 示例 hasNext#4", bruteIt.hasNext(), true);
+        check("[暴力] 示例 next#4", bruteIt.next(), 15);
+        check("[暴力] 示例 hasNext#5", bruteIt.hasNext(), true);
+        check("[暴力] 示例 next#5", bruteIt.next(), 20);
+        check("[暴力] 示例 hasNext 耗尽", bruteIt.hasNext(), false);
+        check("[暴力] 耗尽后重复 hasNext", bruteIt.hasNext(), false);
+
+        BruteForce bruteEmptyIt = new BruteForce(null);
+        check("[暴力] 空树 hasNext", bruteEmptyIt.hasNext(), false);
+        check("[暴力] 空树 drain", drainBrute(bruteEmptyIt), Arrays.asList());
+
+        BruteForce bruteSingleIt = new BruteForce(build(new Integer[]{1}));
+        check("[暴力] 单节点 hasNext", bruteSingleIt.hasNext(), true);
+        check("[暴力] 单节点 next", bruteSingleIt.next(), 1);
+        check("[暴力] 单节点耗尽", bruteSingleIt.hasNext(), false);
+
+        check("[暴力] 左斜链 中序", drainBrute(new BruteForce(build(new Integer[]{5, 3, null, 2}))),
+                Arrays.asList(2, 3, 5));
+        check("[暴力] 右斜链 中序",
+                drainBrute(new BruteForce(build(new Integer[]{1, null, 2, null, 3}))),
+                Arrays.asList(1, 2, 3));
+        check("[暴力] 负值 中序",
+                drainBrute(new BruteForce(build(new Integer[]{-5, -10, -3}))),
+                Arrays.asList(-10, -5, -3));
+
         System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
                 + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
+    // 暴力解法：构造时中序遍历把全部值存入列表，next/hasNext 用下标访问；时间 O(n) 构造 / O(1) 单次 / 空间 O(n)
+    static class BruteForce {
+        private final List<Integer> values = new ArrayList<>();
+        private int idx;
+
+        public BruteForce(TreeNode root) {
+            collect(root);
+        }
+
+        private void collect(TreeNode node) {
+            if (node == null) {
+                return;
+            }
+            collect(node.left);
+            values.add(node.val);
+            collect(node.right);
+        }
+
+        public int next() {
+            return values.get(idx++);
+        }
+
+        public boolean hasNext() {
+            return idx < values.size();
+        }
     }
 }

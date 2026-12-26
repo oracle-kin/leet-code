@@ -73,8 +73,67 @@ public class Q07_LeetCode_0763_Partition_Labels {
         if (check(solution.partitionLabels("baab"),
                 Arrays.asList(4), "\"baab\" 回文包裹")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        if (check(brute.partitionLabels("ababcbacadefegdehijhklij"),
+                Arrays.asList(9, 7, 8), "[暴力] \"ababcbacadefegdehijhklij\"")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("eccbbbbdec"),
+                Arrays.asList(10), "[暴力] \"eccbbbbdec\" 整体一段")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("abc"),
+                Arrays.asList(1, 1, 1), "[暴力] \"abc\" 全不同")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("aaaa"),
+                Arrays.asList(4), "[暴力] \"aaaa\" 全相同")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("a"),
+                Arrays.asList(1), "[暴力] \"a\" 单字符")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels(""),
+                Arrays.asList(), "[暴力] \"\" 空串")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("abac"),
+                Arrays.asList(3, 1), "[暴力] \"abac\"")) passed++;
+        else failed++;
+        if (check(brute.partitionLabels("baab"),
+                Arrays.asList(4), "[暴力] \"baab\" 回文包裹")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：从左到右尝试每个切分点，用 indexOf/lastIndexOf 检查当前段内字符是否都不在段外出现。
+    // 时间 O(n^3) 最坏 / 空间 O(1) 额外（不计结果）。
+    static class BruteForce {
+        public List<Integer> partitionLabels(String s) {
+            List<Integer> res = new ArrayList<>();
+            if (s == null || s.isEmpty()) {
+                return res;
+            }
+            int start = 0;
+            while (start < s.length()) {
+                for (int end = start; end < s.length(); end++) {
+                    if (isClosedSegment(s, start, end)) {
+                        res.add(end - start + 1);
+                        start = end + 1;
+                        break;
+                    }
+                }
+            }
+            return res;
+        }
+
+        private boolean isClosedSegment(String s, int start, int end) {
+            for (int i = start; i <= end; i++) {
+                char c = s.charAt(i);
+                if (s.indexOf(c) < start || s.lastIndexOf(c) > end) {
+                    return false;
+                }
+            }
+            return true;
+        }
     }
 
     private static boolean check(List<Integer> actual, List<Integer> expected, String label) {

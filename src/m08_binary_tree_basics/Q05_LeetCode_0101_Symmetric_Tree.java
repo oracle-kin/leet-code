@@ -61,6 +61,37 @@ public class Q05_LeetCode_0101_Symmetric_Tree {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [1,2,2,3,4,4,3] 对称",
+                sol.isSymmetric(build(new Integer[]{1, 2, 2, 3, 4, 4, 3})), true);
+        check("示例2 [1,2,2,null,3,null,3] 不对称",
+                sol.isSymmetric(build(new Integer[]{1, 2, 2, null, 3, null, 3})), false);
+        check("空树 []", sol.isSymmetric(build(new Integer[]{})), true);
+        check("null root", sol.isSymmetric(null), true);
+        check("单节点 [1]", sol.isSymmetric(build(new Integer[]{1})), true);
+        check("值同结构异 [1,2,2,2]", sol.isSymmetric(build(new Integer[]{1, 2, 2, 2})), false);
+        check("负值 [1,-2,-2]", sol.isSymmetric(build(new Integer[]{1, -2, -2})), true);
+        check("三节点相同 [1,1,1]", sol.isSymmetric(build(new Integer[]{1, 1, 1})), true);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,2,3,4,4,3] 对称",
+                brute.isSymmetric(build(new Integer[]{1, 2, 2, 3, 4, 4, 3})), true);
+        check("[暴力] 示例2 [1,2,2,null,3,null,3] 不对称",
+                brute.isSymmetric(build(new Integer[]{1, 2, 2, null, 3, null, 3})), false);
+        check("[暴力] 空树 []", brute.isSymmetric(build(new Integer[]{})), true);
+        check("[暴力] null root", brute.isSymmetric(null), true);
+        check("[暴力] 单节点 [1]", brute.isSymmetric(build(new Integer[]{1})), true);
+        check("[暴力] 值同结构异 [1,2,2,2]",
+                brute.isSymmetric(build(new Integer[]{1, 2, 2, 2})), false);
+        check("[暴力] 负值 [1,-2,-2]", brute.isSymmetric(build(new Integer[]{1, -2, -2})), true);
+        check("[暴力] 三节点相同 [1,1,1]", brute.isSymmetric(build(new Integer[]{1, 1, 1})), true);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -99,20 +130,37 @@ public class Q05_LeetCode_0101_Symmetric_Tree {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [1,2,2,3,4,4,3] 对称",
-                sol.isSymmetric(build(new Integer[]{1, 2, 2, 3, 4, 4, 3})), true);
-        check("示例2 [1,2,2,null,3,null,3] 不对称",
-                sol.isSymmetric(build(new Integer[]{1, 2, 2, null, 3, null, 3})), false);
-        check("空树 []", sol.isSymmetric(build(new Integer[]{})), true);
-        check("null root", sol.isSymmetric(null), true);
-        check("单节点 [1]", sol.isSymmetric(build(new Integer[]{1})), true);
-        check("值同结构异 [1,2,2,2]", sol.isSymmetric(build(new Integer[]{1, 2, 2, 2})), false);
-        check("负值 [1,-2,-2]", sol.isSymmetric(build(new Integer[]{1, -2, -2})), true);
-        check("三节点相同 [1,1,1]", sol.isSymmetric(build(new Integer[]{1, 1, 1})), true);
-
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+    // 暴力解法：逐层 BFS 收集每层节点（含 null），检查每层是否回文；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public boolean isSymmetric(TreeNode root) {
+            if (root == null) {
+                return true;
+            }
+            // LinkedList 允许 null，便于把空孩子也作为一层元素参与回文比较
+            java.util.LinkedList<TreeNode> queue = new java.util.LinkedList<>();
+            queue.offer(root);
+            while (!queue.isEmpty()) {
+                int size = queue.size();
+                java.util.List<Integer> level = new java.util.ArrayList<>();
+                for (int i = 0; i < size; i++) {
+                    TreeNode cur = queue.poll();
+                    if (cur == null) {
+                        level.add(null);
+                    } else {
+                        level.add(cur.val);
+                        queue.offer(cur.left);
+                        queue.offer(cur.right);
+                    }
+                }
+                for (int l = 0, r = level.size() - 1; l < r; l++, r--) {
+                    Integer a = level.get(l);
+                    Integer b = level.get(r);
+                    if (a == null ? b != null : !a.equals(b)) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
     }
 }

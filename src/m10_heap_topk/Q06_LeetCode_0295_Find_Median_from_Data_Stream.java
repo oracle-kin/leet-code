@@ -20,7 +20,9 @@
  */
 package m10_heap_topk;
 
+import java.util.ArrayList;
 import java.util.Collections;
+import java.util.List;
 import java.util.PriorityQueue;
 
 public class Q06_LeetCode_0295_Find_Median_from_Data_Stream {
@@ -102,7 +104,70 @@ public class Q06_LeetCode_0295_Find_Median_from_Data_Stream {
         oddEven.addNum(8);
         check("2,6,8,10 -> 7.0", oddEven.findMedian(), 7.0);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce bf = new BruteForce();
+        bf.addNum(1);
+        bf.addNum(2);
+        check("[暴力] example median after 1,2", bf.findMedian(), 1.5);
+        bf.addNum(3);
+        check("[暴力] example median after 1,2,3", bf.findMedian(), 2.0);
+
+        BruteForce bf2 = new BruteForce();
+        bf2.addNum(5);
+        check("[暴力] single 5", bf2.findMedian(), 5.0);
+        bf2.addNum(15);
+        check("[暴力] add 15 -> 10.0", bf2.findMedian(), 10.0);
+        bf2.addNum(1);
+        check("[暴力] add 1 -> 5.0", bf2.findMedian(), 5.0);
+        bf2.addNum(3);
+        check("[暴力] add 3 -> 4.0", bf2.findMedian(), 4.0);
+
+        BruteForce bneg = new BruteForce();
+        bneg.addNum(-5);
+        check("[暴力] negative single", bneg.findMedian(), -5.0);
+        bneg.addNum(-2);
+        check("[暴力] negative even", bneg.findMedian(), -3.5);
+
+        BruteForce bdup = new BruteForce();
+        bdup.addNum(2);
+        bdup.addNum(2);
+        bdup.addNum(2);
+        check("[暴力] duplicates odd", bdup.findMedian(), 2.0);
+        bdup.addNum(2);
+        check("[暴力] duplicates even", bdup.findMedian(), 2.0);
+
+        BruteForce bOddEven = new BruteForce();
+        bOddEven.addNum(6);
+        check("[暴力] 6 -> 6.0", bOddEven.findMedian(), 6.0);
+        bOddEven.addNum(10);
+        check("[暴力] 6,10 -> 8.0", bOddEven.findMedian(), 8.0);
+        bOddEven.addNum(2);
+        check("[暴力] 2,6,10 -> 6.0", bOddEven.findMedian(), 6.0);
+        bOddEven.addNum(8);
+        check("[暴力] 2,6,8,10 -> 7.0", bOddEven.findMedian(), 7.0);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：列表保存所有数，每次 add 后排序，findMedian 直接取中间位置；add O(n log n) / 空间 O(n)
+    static class BruteForce {
+        private final List<Integer> nums = new ArrayList<>();
+
+        public BruteForce() {
+        }
+
+        public void addNum(int num) {
+            nums.add(num);
+            Collections.sort(nums);
+        }
+
+        public double findMedian() {
+            int n = nums.size();
+            if (n % 2 == 1) {
+                return nums.get(n / 2);
+            }
+            return (nums.get(n / 2 - 1) + nums.get(n / 2)) / 2.0;
+        }
     }
 
     private static void check(String name, double actual, double expected) {

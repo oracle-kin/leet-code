@@ -84,12 +84,52 @@ public class Q08_LeetCode_0611_Valid_Triangle_Number {
         check(solution, new int[] {1, 1, 1}, 1, "全等三角形");
         check(solution, new int[] {2, 2, 2, 2}, 4, "重复值全合法");
         check(solution, new int[] {1000, 1000, 1000}, 1, "最大值");
+
+        // 暴力解法：同一批用例再跑一遍（输入需重新构造，helper 内部已 clone）
+        BruteForce brute = new BruteForce();
+        check(brute, new int[]{2, 2, 3, 4}, 3, "[暴力] 题面示例 1");
+        check(brute, new int[]{4, 2, 3, 4}, 4, "[暴力] 题面示例 2");
+        check(brute, new int[]{}, 0, "[暴力] 空数组");
+        check(brute, new int[]{1}, 0, "[暴力] 单元素");
+        check(brute, new int[]{1, 2}, 0, "[暴力] 两个元素");
+        check(brute, new int[]{0, 0, 0}, 0, "[暴力] 全 0");
+        check(brute, new int[]{1, 1, 2}, 0, "[暴力] 退化三角形");
+        check(brute, new int[]{0, 0, 1, 1}, 0, "[暴力] 含 0 无有效");
+        check(brute, new int[]{1, 1, 1}, 1, "[暴力] 全等三角形");
+        check(brute, new int[]{2, 2, 2, 2}, 4, "[暴力] 重复值全合法");
+        check(brute, new int[]{1000, 1000, 1000}, 1, "[暴力] 最大值");
+    }
+
+    private static void check(BruteForce brute, int[] input, int expected, String label) {
+        int actual = brute.triangleNumber(input.clone());
+        System.out.printf("%-20s actual=%-6d expected=%-6d %s%n",
+                label, actual, expected, actual == expected ? "PASS" : "FAIL");
     }
 
     private static void check(Solution solution, int[] input, int expected, String label) {
         int actual = solution.triangleNumber(input.clone());
         System.out.printf("%-20s actual=%-6d expected=%-6d %s%n",
                 label, actual, expected, actual == expected ? "PASS" : "FAIL");
+    }
+
+    // 暴力解法：三重循环枚举三条边，判断任意两边之和大于第三边；时间 O(n³) / 空间 O(1)
+    static class BruteForce {
+        public int triangleNumber(int[] nums) {
+            int count = 0;
+            for (int i = 0; i < nums.length - 2; i++) {
+                for (int j = i + 1; j < nums.length - 1; j++) {
+                    for (int k = j + 1; k < nums.length; k++) {
+                        long a = nums[i];
+                        long b = nums[j];
+                        long c = nums[k];
+                        if (a + b > c && a + c > b && b + c > a) {
+                            count++;
+                        }
+                    }
+                }
+            }
+            return count;
+        }
     }
 
 }

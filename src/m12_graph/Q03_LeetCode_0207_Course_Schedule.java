@@ -79,7 +79,56 @@ public class Q03_LeetCode_0207_Course_Schedule {
         check("self loop", s.canFinish(1, new int[][]{{0, 0}}), false);
         check("isolated + cycle", s.canFinish(4, new int[][]{{1, 0}, {3, 2}, {2, 3}}), false);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 2 courses [[1,0]]", brute.canFinish(2, new int[][]{{1, 0}}), true);
+        check("[暴力] 2-course cycle", brute.canFinish(2, new int[][]{{1, 0}, {0, 1}}), false);
+        check("[暴力] chain 0<-1<-2", brute.canFinish(3, new int[][]{{0, 1}, {1, 2}}), true);
+        check("[暴力] 4-node cycle", brute.canFinish(4, new int[][]{{1, 0}, {2, 1}, {3, 2}, {1, 3}}), false);
+        check("[暴力] diamond", brute.canFinish(5, new int[][]{{1, 4}, {2, 4}, {3, 1}, {3, 2}}), true);
+        check("[暴力] no prerequisites", brute.canFinish(3, new int[][]{}), true);
+        check("[暴力] single course", brute.canFinish(1, new int[][]{}), true);
+        check("[暴力] self loop", brute.canFinish(1, new int[][]{{0, 0}}), false);
+        check("[暴力] isolated + cycle", brute.canFinish(4, new int[][]{{1, 0}, {3, 2}, {2, 3}}), false);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：DFS 三色标记（0 未访 / 1 访问中 / 2 已完成），遇到访问中的节点说明有环。
+    // 时间 O(V+E) / 空间 O(V+E)。
+    static class BruteForce {
+        public boolean canFinish(int numCourses, int[][] prerequisites) {
+            List<List<Integer>> adj = new ArrayList<>(numCourses);
+            for (int i = 0; i < numCourses; i++) {
+                adj.add(new ArrayList<>());
+            }
+            if (prerequisites != null) {
+                for (int[] p : prerequisites) {
+                    adj.get(p[1]).add(p[0]); // 先修课 p[1] -> 课程 p[0]
+                }
+            }
+            int[] state = new int[numCourses];
+            for (int i = 0; i < numCourses; i++) {
+                if (state[i] == 0 && hasCycle(i, adj, state)) {
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        private boolean hasCycle(int cur, List<List<Integer>> adj, int[] state) {
+            state[cur] = 1;
+            for (int next : adj.get(cur)) {
+                if (state[next] == 1) {
+                    return true;
+                }
+                if (state[next] == 0 && hasCycle(next, adj, state)) {
+                    return true;
+                }
+            }
+            state[cur] = 2;
+            return false;
+        }
     }
 
     private static void check(String name, boolean actual, boolean expected) {

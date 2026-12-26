@@ -74,9 +74,6 @@ public class Q09_LeetCode_0138_Copy_List_with_Random_Pointer {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -91,8 +88,23 @@ public class Q09_LeetCode_0138_Copy_List_with_Random_Pointer {
         checkCopy(solution, new int[]{1, 1, 2}, new int[]{-1, 0, 1}, "重复值 + 共享 random");
         checkCopy(solution, new int[]{3, 3, 3}, new int[]{2, 2, 2}, "全相同值全指向末尾");
 
+        // 暴力解法：同一批用例再跑一遍（每次重新构造原链表）
+        BruteForce brute = new BruteForce();
+        checkCopy(brute, new int[]{7, 13, 11, 10, 1}, new int[]{-1, 0, 4, 2, 0},
+                "[暴力] 示例 5 节点");
+        checkCopy(brute, null, null, "[暴力] 空链表");
+        checkCopy(brute, new int[]{1}, new int[]{0}, "[暴力] 单节点 random 指向自身");
+        checkCopy(brute, new int[]{5}, new int[]{-1}, "[暴力] 单节点 random=null");
+        checkCopy(brute, new int[]{1, 2}, new int[]{1, 0}, "[暴力] 两节点交叉 random");
+        checkCopy(brute, new int[]{1, 2}, new int[]{-1, 0}, "[暴力] 两节点单 random");
+        checkCopy(brute, new int[]{1, 1, 2}, new int[]{-1, 0, 1}, "[暴力] 重复值 + 共享 random");
+        checkCopy(brute, new int[]{3, 3, 3}, new int[]{2, 2, 2}, "[暴力] 全相同值全指向末尾");
+
         summary();
     }
+
+    private static int passed = 0;
+    private static int failed = 0;
 
     /** 按 expectedVals / expectedRandom（-1 表示 null）构造原链表，校验原链表未变且拷贝是深拷贝。 */
     private static void checkCopy(Solution solution, int[] expectedVals, int[] expectedRandom, String label) {
@@ -160,10 +172,103 @@ public class Q09_LeetCode_0138_Copy_List_with_Random_Pointer {
             }
         }
 
+        if (ok) passed++;
+        else failed++;
+        System.out.printf("%-32s %s%n", label, ok ? "PASS" : "FAIL");
+        if (!ok) {
+            System.out.println("  " + detail);
+        }
+    }
+
+    /**
+     * 暴力解法校验：与 Solution 版本相同的检查逻辑。
+     */
+    private static void checkCopy(BruteForce brute, int[] expectedVals, int[] expectedRandom, String label) {
+        Node head = build(expectedVals, expectedRandom);
+        Node copy = brute.copyRandomList(head);
+        boolean ok = true;
+        StringBuilder detail = new StringBuilder();
+
+        if (expectedVals == null) {
+            ok = (copy == null);
+        } else {
+            List<Node> orig = collect(head);
+            List<Node> cp = collect(copy);
+            if (orig.size() != expectedVals.length || cp.size() != expectedVals.length) {
+                ok = false;
+                detail.append("size mismatch; ");
+            } else {
+                Map<Node, Integer> origIndex = new IdentityHashMap<>();
+                Map<Node, Integer> copyIndex = new IdentityHashMap<>();
+                for (int i = 0; i < expectedVals.length; i++) {
+                    origIndex.put(orig.get(i), i);
+                    copyIndex.put(cp.get(i), i);
+                }
+                for (Node node : cp) {
+                    if (origIndex.containsKey(node) || cp.indexOf(node) != copyIndex.get(node)) {
+                        ok = false;
+                        detail.append("shared identity; ");
+                        break;
+                    }
+                }
+                for (int i = 0; i < expectedVals.length && ok; i++) {
+                    if (cp.get(i).val != expectedVals[i]) {
+                        ok = false;
+                        detail.append("val@").append(i).append("; ");
+                    }
+                    Node expectedNext = (i + 1 < expectedVals.length) ? cp.get(i + 1) : null;
+                    if (cp.get(i).next != expectedNext) {
+                        ok = false;
+                        detail.append("next@").append(i).append("; ");
+                    }
+                    if (orig.get(i).val != expectedVals[i]) {
+                        ok = false;
+                        detail.append("origVal@").append(i).append("; ");
+                    }
+                    Node expectedOrigNext = (i + 1 < expectedVals.length) ? orig.get(i + 1) : null;
+                    if (orig.get(i).next != expectedOrigNext) {
+                        ok = false;
+                        detail.append("origNext@").append(i).append("; ");
+                    }
+                    int r = expectedRandom[i];
+                    Node expectedOrigRandom = (r == -1) ? null : orig.get(r);
+                    Node expectedCopyRandom = (r == -1) ? null : cp.get(r);
+                    if (orig.get(i).random != expectedOrigRandom) {
+                        ok = false;
+                        detail.append("origRandom@").append(i).append("; ");
+                    }
+                    if (cp.get(i).random != expectedCopyRandom) {
+                        ok = false;
+                        detail.append("copyRandom@").append(i).append("; ");
+                    }
+                }
+            }
+        }
+
         if (ok) passed++; else failed++;
         System.out.printf("%-32s %s%n", label, ok ? "PASS" : "FAIL");
         if (!ok) {
             System.out.println("  " + detail);
+        }
+    }
+
+    // 暴力解法：HashMap 记录「原节点 -> 新节点」，第二趟遍历填写各新节点的 next 与 random。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public Node copyRandomList(Node head) {
+            if (head == null) {
+                return null;
+            }
+            Map<Node, Node> map = new IdentityHashMap<>();
+            for (Node cur = head; cur != null; cur = cur.next) {
+                map.put(cur, new Node(cur.val));
+            }
+            for (Node cur = head; cur != null; cur = cur.next) {
+                Node copy = map.get(cur);
+                copy.next = (cur.next == null) ? null : map.get(cur.next);
+                copy.random = (cur.random == null) ? null : map.get(cur.random);
+            }
+            return map.get(head);
         }
     }
 

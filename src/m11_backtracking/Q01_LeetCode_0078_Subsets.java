@@ -61,7 +61,36 @@ public class Q01_LeetCode_0078_Subsets {
         check("two elements [1,2]", s.subsets(new int[]{1, 2}),
                 List.of(List.of(), List.of(1), List.of(1, 2), List.of(2)));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example [1,2,3]", brute.subsets(new int[]{1, 2, 3}),
+                List.of(List.of(), List.of(1), List.of(1, 2), List.of(1, 2, 3),
+                        List.of(1, 3), List.of(2), List.of(2, 3), List.of(3)));
+        check("[暴力] empty array", brute.subsets(new int[]{}), List.of(List.of()));
+        check("[暴力] single [0]", brute.subsets(new int[]{0}), List.of(List.of(), List.of(0)));
+        check("[暴力] single negative [-5]", brute.subsets(new int[]{-5}), List.of(List.of(), List.of(-5)));
+        check("[暴力] two elements [1,2]", brute.subsets(new int[]{1, 2}),
+                List.of(List.of(), List.of(1), List.of(1, 2), List.of(2)));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：枚举 0..2^n-1 的所有位掩码，按位把元素加入子集；时间 O(n·2^n) / 空间 O(n)
+    static class BruteForce {
+        public List<List<Integer>> subsets(int[] nums) {
+            int n = nums.length;
+            List<List<Integer>> res = new ArrayList<>();
+            for (int mask = 0; mask < (1 << n); mask++) {
+                List<Integer> subset = new ArrayList<>();
+                for (int i = 0; i < n; i++) {
+                    if ((mask & (1 << i)) != 0) {
+                        subset.add(nums[i]);
+                    }
+                }
+                res.add(subset);
+            }
+            return res;
+        }
     }
 
     // 子集内与子集间都无序：内部排序 + 外部按字典序排序

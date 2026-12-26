@@ -71,6 +71,31 @@ public class Q02_LeetCode_0167_Two_Sum_II_Input_Array_Is_Sorted {
         check(solution.twoSum(new int[] {1, 2, 3, 4, 4, 9, 56, 90}, 8), new int[] {4, 5}, "重复元素相邻");
         check(solution.twoSum(new int[] {-5, -3, -1, 2, 4}, 1), new int[] {2, 5}, "含负数");
         check(solution.twoSum(new int[] {1, 2}, 3), new int[] {1, 2}, "最小长度 2");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.twoSum(new int[]{2, 7, 11, 15}, 9), new int[]{1, 2}, "[暴力] 题面示例 1");
+        check(brute.twoSum(new int[]{2, 3, 4}, 6), new int[]{1, 3}, "[暴力] 题面示例 2");
+        check(brute.twoSum(new int[]{-1, 0}, -1), new int[]{1, 2}, "[暴力] 题面示例 3");
+        check(brute.twoSum(new int[]{0, 0, 3, 4}, 0), new int[]{1, 2}, "[暴力] 含两个 0");
+        check(brute.twoSum(new int[]{1, 2, 3, 4, 4, 9, 56, 90}, 8), new int[]{4, 5}, "[暴力] 重复元素相邻");
+        check(brute.twoSum(new int[]{-5, -3, -1, 2, 4}, 1), new int[]{2, 5}, "[暴力] 含负数");
+        check(brute.twoSum(new int[]{1, 2}, 3), new int[]{1, 2}, "[暴力] 最小长度 2");
+    }
+
+    // 暴力解法：双重循环枚举所有 (i, j)，i < j，找到和为 target 的一对；时间 O(n²) / 空间 O(1)
+    static class BruteForce {
+        public int[] twoSum(int[] numbers, int target) {
+            for (int i = 0; i < numbers.length; i++) {
+                for (int j = i + 1; j < numbers.length; j++) {
+                    if (numbers[i] + numbers[j] == target) {
+                        // 题目要求 1-indexed
+                        return new int[]{i + 1, j + 1};
+                    }
+                }
+            }
+            return new int[]{-1, -1};
+        }
     }
 
     private static void check(int[] actual, int[] expected, String label) {

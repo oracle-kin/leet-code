@@ -63,6 +63,66 @@ public class Q04_LeetCode_0098_Validate_Binary_Search_Tree {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [2,1,3] true",
+                sol.isValidBST(build(new Integer[]{2, 1, 3})), true);
+        check("示例2 [5,1,4,null,null,3,6] false",
+                sol.isValidBST(build(new Integer[]{5, 1, 4, null, null, 3, 6})), false);
+        check("跨层违规 [5,4,6,null,null,3,7] false",
+                sol.isValidBST(build(new Integer[]{5, 4, 6, null, null, 3, 7})), false);
+        check("空树 [] true", sol.isValidBST(build(new Integer[]{})), true);
+        check("null root", sol.isValidBST(null), true);
+        check("单节点 [1] true", sol.isValidBST(build(new Integer[]{1})), true);
+        check("重复值 [1,1] false", sol.isValidBST(build(new Integer[]{1, 1})), false);
+        check("重复值 [2,2,2] false", sol.isValidBST(build(new Integer[]{2, 2, 2})), false);
+        check("左小右大相同值 [2,1,2] false",
+                sol.isValidBST(build(new Integer[]{2, 1, 2})), false);
+        check("Integer.MAX_VALUE true",
+                sol.isValidBST(build(new Integer[]{Integer.MAX_VALUE})), true);
+        check("Integer.MIN_VALUE true",
+                sol.isValidBST(build(new Integer[]{Integer.MIN_VALUE})), true);
+        check("MIN_VALUE -> MAX_VALUE true",
+                sol.isValidBST(build(new Integer[]{Integer.MIN_VALUE, null, Integer.MAX_VALUE})), true);
+        check("MAX_VALUE 右孩子同值 false",
+                sol.isValidBST(build(new Integer[]{Integer.MAX_VALUE, null, Integer.MAX_VALUE})), false);
+        check("负值合法 [-5,-10,-3] true",
+                sol.isValidBST(build(new Integer[]{-5, -10, -3})), true);
+        check("负值非法 [-5,-3,-10] false",
+                sol.isValidBST(build(new Integer[]{-5, -3, -10})), false);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [2,1,3] true",
+                brute.isValidBST(build(new Integer[]{2, 1, 3})), true);
+        check("[暴力] 示例2 [5,1,4,null,null,3,6] false",
+                brute.isValidBST(build(new Integer[]{5, 1, 4, null, null, 3, 6})), false);
+        check("[暴力] 跨层违规 [5,4,6,null,null,3,7] false",
+                brute.isValidBST(build(new Integer[]{5, 4, 6, null, null, 3, 7})), false);
+        check("[暴力] 空树 [] true", brute.isValidBST(build(new Integer[]{})), true);
+        check("[暴力] null root", brute.isValidBST(null), true);
+        check("[暴力] 单节点 [1] true", brute.isValidBST(build(new Integer[]{1})), true);
+        check("[暴力] 重复值 [1,1] false", brute.isValidBST(build(new Integer[]{1, 1})), false);
+        check("[暴力] 重复值 [2,2,2] false", brute.isValidBST(build(new Integer[]{2, 2, 2})), false);
+        check("[暴力] 左小右大相同值 [2,1,2] false",
+                brute.isValidBST(build(new Integer[]{2, 1, 2})), false);
+        check("[暴力] Integer.MAX_VALUE true",
+                brute.isValidBST(build(new Integer[]{Integer.MAX_VALUE})), true);
+        check("[暴力] Integer.MIN_VALUE true",
+                brute.isValidBST(build(new Integer[]{Integer.MIN_VALUE})), true);
+        check("[暴力] MIN_VALUE -> MAX_VALUE true",
+                brute.isValidBST(build(new Integer[]{Integer.MIN_VALUE, null, Integer.MAX_VALUE})), true);
+        check("[暴力] MAX_VALUE 右孩子同值 false",
+                brute.isValidBST(build(new Integer[]{Integer.MAX_VALUE, null, Integer.MAX_VALUE})), false);
+        check("[暴力] 负值合法 [-5,-10,-3] true",
+                brute.isValidBST(build(new Integer[]{-5, -10, -3})), true);
+        check("[暴力] 负值非法 [-5,-3,-10] false",
+                brute.isValidBST(build(new Integer[]{-5, -3, -10})), false);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -101,35 +161,26 @@ public class Q04_LeetCode_0098_Validate_Binary_Search_Tree {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [2,1,3] true",
-                sol.isValidBST(build(new Integer[]{2, 1, 3})), true);
-        check("示例2 [5,1,4,null,null,3,6] false",
-                sol.isValidBST(build(new Integer[]{5, 1, 4, null, null, 3, 6})), false);
-        check("跨层违规 [5,4,6,null,null,3,7] false",
-                sol.isValidBST(build(new Integer[]{5, 4, 6, null, null, 3, 7})), false);
-        check("空树 [] true", sol.isValidBST(build(new Integer[]{})), true);
-        check("null root", sol.isValidBST(null), true);
-        check("单节点 [1] true", sol.isValidBST(build(new Integer[]{1})), true);
-        check("重复值 [1,1] false", sol.isValidBST(build(new Integer[]{1, 1})), false);
-        check("重复值 [2,2,2] false", sol.isValidBST(build(new Integer[]{2, 2, 2})), false);
-        check("左小右大相同值 [2,1,2] false",
-                sol.isValidBST(build(new Integer[]{2, 1, 2})), false);
-        check("Integer.MAX_VALUE true",
-                sol.isValidBST(build(new Integer[]{Integer.MAX_VALUE})), true);
-        check("Integer.MIN_VALUE true",
-                sol.isValidBST(build(new Integer[]{Integer.MIN_VALUE})), true);
-        check("MIN_VALUE -> MAX_VALUE true",
-                sol.isValidBST(build(new Integer[]{Integer.MIN_VALUE, null, Integer.MAX_VALUE})), true);
-        check("MAX_VALUE 右孩子同值 false",
-                sol.isValidBST(build(new Integer[]{Integer.MAX_VALUE, null, Integer.MAX_VALUE})), false);
-        check("负值合法 [-5,-10,-3] true",
-                sol.isValidBST(build(new Integer[]{-5, -10, -3})), true);
-        check("负值非法 [-5,-3,-10] false",
-                sol.isValidBST(build(new Integer[]{-5, -3, -10})), false);
+    // 暴力解法：中序遍历把全部值收集到列表，再完整检查是否严格递增（不提前终止）；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public boolean isValidBST(TreeNode root) {
+            java.util.List<Integer> vals = new java.util.ArrayList<>();
+            collect(root, vals);
+            for (int i = 1; i < vals.size(); i++) {
+                if (vals.get(i) <= vals.get(i - 1)) {
+                    return false;
+                }
+            }
+            return true;
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private void collect(TreeNode node, java.util.List<Integer> vals) {
+            if (node == null) {
+                return;
+            }
+            collect(node.left, vals);
+            vals.add(node.val);
+            collect(node.right, vals);
+        }
     }
 }

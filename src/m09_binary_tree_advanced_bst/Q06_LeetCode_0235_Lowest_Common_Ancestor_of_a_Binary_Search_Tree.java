@@ -58,6 +58,11 @@ public class Q06_LeetCode_0235_Lowest_Common_Ancestor_of_a_Binary_Search_Tree {
         }
     }
 
+    private static Integer lcaValBrute(TreeNode root, int pv, int qv) {
+        TreeNode res = new BruteForce().lowestCommonAncestor(root, find(root, pv), find(root, qv));
+        return res == null ? null : res.val;
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -127,7 +132,56 @@ public class Q06_LeetCode_0235_Lowest_Common_Ancestor_of_a_Binary_Search_Tree {
                 lcaVal(build(new Integer[]{1, null, 2, null, 3}), 2, 3), 2);
         check("null root", new Solution().lowestCommonAncestor(null, null, null), null);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 p=2,q=8 -> 6", lcaValBrute(build(example), 2, 8), 6);
+        check("[暴力] 示例2 p=2,q=4 -> 2", lcaValBrute(build(example), 2, 4), 2);
+        check("[暴力] p=3,q=5 -> 4", lcaValBrute(build(example), 3, 5), 4);
+        check("[暴力] p=7,q=9 -> 8", lcaValBrute(build(example), 7, 9), 8);
+        check("[暴力] p=0,q=5 -> 2", lcaValBrute(build(example), 0, 5), 2);
+        check("[暴力] p=6,q=2 -> 6（根为 p）", lcaValBrute(build(example), 6, 2), 6);
+        check("[暴力] p=q=4 -> 4", lcaValBrute(build(example), 4, 4), 4);
+        check("[暴力] 单节点", lcaValBrute(build(new Integer[]{1}), 1, 1), 1);
+        // 说明：上方原始用例 [3,2,1] 按层序实际是根 3 的左右孩子 2、1（并非合法 BST）；
+        // 暴力解法不依赖 BST 性质，这里按用例标题意图用真正的左链 [3,2,null,1] 重放，期望仍为 2。
+        check("[暴力] 左链 [3,2,null,1] p=1,q=2 -> 2",
+                lcaValBrute(build(new Integer[]{3, 2, null, 1}), 1, 2), 2);
+        check("[暴力] 右链 [1,null,2,null,3] p=2,q=3 -> 2",
+                lcaValBrute(build(new Integer[]{1, null, 2, null, 3}), 2, 3), 2);
+        check("[暴力] null root", brute.lowestCommonAncestor(null, null, null), null);
+
         System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
                 + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
+    // 暴力解法：不使用 BST 性质，DFS 整棵树记录 root 到 p、q 的路径再比较找最后公共节点；时间 O(n) / 空间 O(n)
+    static class BruteForce {
+        public TreeNode lowestCommonAncestor(TreeNode root, TreeNode p, TreeNode q) {
+            java.util.List<TreeNode> pathP = new java.util.ArrayList<>();
+            java.util.List<TreeNode> pathQ = new java.util.ArrayList<>();
+            findPath(root, p, pathP);
+            findPath(root, q, pathQ);
+            TreeNode ans = null;
+            int n = Math.min(pathP.size(), pathQ.size());
+            for (int i = 0; i < n && pathP.get(i) == pathQ.get(i); i++) {
+                ans = pathP.get(i);
+            }
+            return ans;
+        }
+
+        private boolean findPath(TreeNode node, TreeNode target, java.util.List<TreeNode> path) {
+            if (node == null) {
+                return false;
+            }
+            path.add(node);
+            if (node == target) {
+                return true;
+            }
+            if (findPath(node.left, target, path) || findPath(node.right, target, path)) {
+                return true;
+            }
+            path.remove(path.size() - 1);
+            return false;
+        }
     }
 }

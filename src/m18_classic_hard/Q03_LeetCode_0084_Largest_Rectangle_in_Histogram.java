@@ -23,6 +23,66 @@ package m18_classic_hard;
 
 public class Q03_LeetCode_0084_Largest_Rectangle_in_Histogram {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+        BruteForce brute = new BruteForce();
+        int passed = 0, failed = 0;
+
+        // 题面示例
+        if (check(solution.largestRectangleArea(new int[]{2, 1, 5, 6, 2, 3}),
+                10, "[2,1,5,6,2,3]")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{2, 4}),
+                4, "[2,4]")) passed++; else failed++;
+
+        // 边界：空、全 0、单柱、等高、递增、递减、含 0
+        if (check(solution.largestRectangleArea(new int[]{}), 0, "[] 空数组")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{0}), 0, "[0] 单柱 0")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{5}), 5, "[5] 单柱")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{0, 0, 0}), 0, "[0,0,0] 全 0")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{2, 2, 2}), 6, "[2,2,2] 等高")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{1, 2, 3, 4, 5}),
+                9, "[1,2,3,4,5] 递增")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{5, 4, 3, 2, 1}),
+                9, "[5,4,3,2,1] 递减")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{6, 2, 5, 4, 5, 1, 6}),
+                12, "[6,2,5,4,5,1,6] 含小柱")) passed++; else failed++;
+        if (check(solution.largestRectangleArea(new int[]{2, 1, 2}),
+                3, "[2,1,2] 中间夹 1")) passed++; else failed++;
+
+        // 暴力解法：同一批用例再跑一遍
+        if (check(brute.largestRectangleArea(new int[]{2, 1, 5, 6, 2, 3}),
+                10, "[暴力] [2,1,5,6,2,3]")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{2, 4}),
+                4, "[暴力] [2,4]")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{}), 0, "[暴力] [] 空数组")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{0}), 0, "[暴力] [0] 单柱 0")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{5}), 5, "[暴力] [5] 单柱")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{0, 0, 0}), 0, "[暴力] [0,0,0] 全 0")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{2, 2, 2}), 6, "[暴力] [2,2,2] 等高")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{1, 2, 3, 4, 5}),
+                9, "[暴力] [1,2,3,4,5] 递增")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{5, 4, 3, 2, 1}),
+                9, "[暴力] [5,4,3,2,1] 递减")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{6, 2, 5, 4, 5, 1, 6}),
+                12, "[暴力] [6,2,5,4,5,1,6] 含小柱")) passed++;
+        else failed++;
+        if (check(brute.largestRectangleArea(new int[]{2, 1, 2}),
+                3, "[暴力] [2,1,2] 中间夹 1")) passed++;
+        else failed++;
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
+                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int largestRectangleArea(int[] heights) {
@@ -51,33 +111,23 @@ public class Q03_LeetCode_0084_Largest_Rectangle_in_Histogram {
         }
     }
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-        int passed = 0, failed = 0;
-
-        // 题面示例
-        if (check(solution.largestRectangleArea(new int[]{2, 1, 5, 6, 2, 3}),
-                10, "[2,1,5,6,2,3]")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{2, 4}),
-                4, "[2,4]")) passed++; else failed++;
-
-        // 边界：空、全 0、单柱、等高、递增、递减、含 0
-        if (check(solution.largestRectangleArea(new int[]{}), 0, "[] 空数组")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{0}), 0, "[0] 单柱 0")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{5}), 5, "[5] 单柱")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{0, 0, 0}), 0, "[0,0,0] 全 0")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{2, 2, 2}), 6, "[2,2,2] 等高")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{1, 2, 3, 4, 5}),
-                9, "[1,2,3,4,5] 递增")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{5, 4, 3, 2, 1}),
-                9, "[5,4,3,2,1] 递减")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{6, 2, 5, 4, 5, 1, 6}),
-                12, "[6,2,5,4,5,1,6] 含小柱")) passed++; else failed++;
-        if (check(solution.largestRectangleArea(new int[]{2, 1, 2}),
-                3, "[2,1,2] 中间夹 1")) passed++; else failed++;
-
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
-                : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    // 暴力解法：枚举所有区间 [i, j]，区间内最小高度乘以宽度即为该区间最大矩形面积。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int largestRectangleArea(int[] heights) {
+            if (heights == null || heights.length == 0) {
+                return 0;
+            }
+            int maxArea = 0;
+            for (int i = 0; i < heights.length; i++) {
+                int minHeight = heights[i];
+                for (int j = i; j < heights.length; j++) {
+                    minHeight = Math.min(minHeight, heights[j]);
+                    maxArea = Math.max(maxArea, minHeight * (j - i + 1));
+                }
+            }
+            return maxArea;
+        }
     }
 
     private static boolean check(int actual, int expected, String label) {

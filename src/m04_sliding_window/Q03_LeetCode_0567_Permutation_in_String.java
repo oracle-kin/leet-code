@@ -31,6 +31,51 @@ package m04_sliding_window;
 
 public class Q03_LeetCode_0567_Permutation_in_String {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.checkInclusion("ab", "eidbaooo"), true, "题面示例 1");
+        check(solution.checkInclusion("ab", "eidboaoo"), false, "题面示例 2");
+
+        // 边界
+        check(solution.checkInclusion("adc", "dcda"), true, "s1 长于 s2 时含排列");
+        check(solution.checkInclusion("a", "a"), true, "单字符相同");
+        check(solution.checkInclusion("a", "b"), false, "单字符不同");
+        check(solution.checkInclusion("abc", "cba"), true, "整串互为排列");
+        check(solution.checkInclusion("abc", "cbad"), true, "排列在开头");
+        check(solution.checkInclusion("abc", "ab"), false, "s1 比 s2 长");
+        check(solution.checkInclusion("aab", "aaab"), true, "重复字符计数");
+        check(solution.checkInclusion("abb", "bbab"), true, "重复字符滑窗");
+        check(solution.checkInclusion("abcd", "dcba"), true, "逆序整串");
+        check(solution.checkInclusion("abcd", "abcde"), true, "排列在开头且需滑窗");
+        check(solution.checkInclusion("hello", "ooolleoooleh"), false, "多字符不匹配");
+        check(solution.checkInclusion("ab", "abab"), true, "多次出现取最早");
+        check(solution.checkInclusion("aa", "a"), false, "长度不足");
+        check(solution.checkInclusion("abcd", "edcba"), true, "排列在末尾");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.checkInclusion("ab", "eidbaooo"), true, "[暴力] 题面示例 1");
+        check(brute.checkInclusion("ab", "eidboaoo"), false, "[暴力] 题面示例 2");
+        check(brute.checkInclusion("adc", "dcda"), true, "[暴力] s1 长于 s2 时含排列");
+        check(brute.checkInclusion("a", "a"), true, "[暴力] 单字符相同");
+        check(brute.checkInclusion("a", "b"), false, "[暴力] 单字符不同");
+        check(brute.checkInclusion("abc", "cba"), true, "[暴力] 整串互为排列");
+        check(brute.checkInclusion("abc", "cbad"), true, "[暴力] 排列在开头");
+        check(brute.checkInclusion("abc", "ab"), false, "[暴力] s1 比 s2 长");
+        check(brute.checkInclusion("aab", "aaab"), true, "[暴力] 重复字符计数");
+        check(brute.checkInclusion("abb", "bbab"), true, "[暴力] 重复字符滑窗");
+        check(brute.checkInclusion("abcd", "dcba"), true, "[暴力] 逆序整串");
+        check(brute.checkInclusion("abcd", "abcde"), true, "[暴力] 排列在开头且需滑窗");
+        check(brute.checkInclusion("hello", "ooolleoooleh"), false, "[暴力] 多字符不匹配");
+        check(brute.checkInclusion("ab", "abab"), true, "[暴力] 多次出现取最早");
+        check(brute.checkInclusion("aa", "a"), false, "[暴力] 长度不足");
+        check(brute.checkInclusion("abcd", "edcba"), true, "[暴力] 排列在末尾");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public boolean checkInclusion(String s1, String s2) {
@@ -93,30 +138,43 @@ public class Q03_LeetCode_0567_Permutation_in_String {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.checkInclusion("ab", "eidbaooo"), true, "题面示例 1");
-        check(solution.checkInclusion("ab", "eidboaoo"), false, "题面示例 2");
-
-        // 边界
-        check(solution.checkInclusion("adc", "dcda"), true, "s1 长于 s2 时含排列");
-        check(solution.checkInclusion("a", "a"), true, "单字符相同");
-        check(solution.checkInclusion("a", "b"), false, "单字符不同");
-        check(solution.checkInclusion("abc", "cba"), true, "整串互为排列");
-        check(solution.checkInclusion("abc", "cbad"), true, "排列在开头");
-        check(solution.checkInclusion("abc", "ab"), false, "s1 比 s2 长");
-        check(solution.checkInclusion("aab", "aaab"), true, "重复字符计数");
-        check(solution.checkInclusion("abb", "bbab"), true, "重复字符滑窗");
-        check(solution.checkInclusion("abcd", "dcba"), true, "逆序整串");
-        check(solution.checkInclusion("abcd", "abcde"), true, "排列在开头且需滑窗");
-        check(solution.checkInclusion("hello", "ooolleoooleh"), false, "多字符不匹配");
-        check(solution.checkInclusion("ab", "abab"), true, "多次出现取最早");
-        check(solution.checkInclusion("aa", "a"), false, "长度不足");
-        check(solution.checkInclusion("abcd", "edcba"), true, "排列在末尾");
-
-        summary();
+    // 暴力解法：枚举 s2 每个长度为 m = s1.length() 的子串，统计 26 个字母频次与 s1 比较。
+    // 时间 O((n - m + 1) · (m + 26)) ≈ O(n·m) / 空间 O(1)。
+    static class BruteForce {
+        public boolean checkInclusion(String s1, String s2) {
+            if (s1 == null || s2 == null) {
+                return false;
+            }
+            int m = s1.length();
+            int n = s2.length();
+            if (m == 0) {
+                return true;
+            }
+            if (m > n) {
+                return false;
+            }
+            int[] need = new int[26];
+            for (int i = 0; i < m; i++) {
+                need[s1.charAt(i) - 'a']++;
+            }
+            for (int start = 0; start + m <= n; start++) {
+                int[] window = new int[26];
+                for (int i = 0; i < m; i++) {
+                    window[s2.charAt(start + i) - 'a']++;
+                }
+                boolean same = true;
+                for (int c = 0; c < 26; c++) {
+                    if (need[c] != window[c]) {
+                        same = false;
+                        break;
+                    }
+                }
+                if (same) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

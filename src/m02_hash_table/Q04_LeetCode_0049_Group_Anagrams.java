@@ -71,6 +71,65 @@ public class Q04_LeetCode_0049_Group_Anagrams {
         check(solution.groupAnagrams(new String[]{"listen", "silent", "enlist", "google"}),
                 List.of(List.of("listen", "silent", "enlist"), List.of("google")),
                 "长异位词");
+
+        // 暴力解法：同一批用例再跑一遍（组间、组内顺序无关）
+        BruteForce brute = new BruteForce();
+        check(brute.groupAnagrams(new String[]{"eat", "tea", "tan", "ate", "nat", "bat"}),
+                List.of(List.of("bat"), List.of("nat", "tan"), List.of("ate", "eat", "tea")),
+                "[暴力] 题面示例 6 个单词");
+        check(brute.groupAnagrams(new String[]{""}),
+                List.of(List.of("")),
+                "[暴力] 单个空串");
+        check(brute.groupAnagrams(new String[]{"a"}),
+                List.of(List.of("a")),
+                "[暴力] 单个字符");
+        check(brute.groupAnagrams(new String[]{"", ""}),
+                List.of(List.of("", "")),
+                "[暴力] 两个空串同组");
+        check(brute.groupAnagrams(new String[]{"ab", "ba", "abc", "cba", "bac", "xyz"}),
+                List.of(List.of("ab", "ba"), List.of("abc", "cba", "bac"), List.of("xyz")),
+                "[暴力] 多组混合");
+        check(brute.groupAnagrams(new String[]{"a", "b", "c", "d", "e"}),
+                List.of(List.of("a"), List.of("b"), List.of("c"), List.of("d"), List.of("e")),
+                "[暴力] 全部互不相同");
+        check(brute.groupAnagrams(new String[]{"listen", "silent", "enlist", "google"}),
+                List.of(List.of("listen", "silent", "enlist"), List.of("google")),
+                "[暴力] 长异位词");
+    }
+
+    // 暴力解法：两两比较是否为异位词，用 used 标记把同组字符串聚在一起；时间 O(n² · k log k) / 空间 O(n)
+    static class BruteForce {
+        public List<List<String>> groupAnagrams(String[] strs) {
+            List<List<String>> result = new ArrayList<>();
+            boolean[] used = new boolean[strs.length];
+            for (int i = 0; i < strs.length; i++) {
+                if (used[i]) {
+                    continue;
+                }
+                List<String> group = new ArrayList<>();
+                group.add(strs[i]);
+                used[i] = true;
+                for (int j = i + 1; j < strs.length; j++) {
+                    if (!used[j] && isAnagram(strs[i], strs[j])) {
+                        group.add(strs[j]);
+                        used[j] = true;
+                    }
+                }
+                result.add(group);
+            }
+            return result;
+        }
+
+        private boolean isAnagram(String a, String b) {
+            if (a.length() != b.length()) {
+                return false;
+            }
+            char[] x = a.toCharArray();
+            char[] y = b.toCharArray();
+            Arrays.sort(x);
+            Arrays.sort(y);
+            return Arrays.equals(x, y);
+        }
     }
 
     private static void check(List<List<String>> actual, List<List<String>> expected, String label) {

@@ -70,6 +70,14 @@ public class Q07_LeetCode_0450_Delete_Node_in_a_BST {
         }
     }
 
+    private static void checkDeleteBrute(String name, TreeNode root, int key, List<Integer> expected) {
+        BruteForce brute = new BruteForce();
+        TreeNode res = brute.deleteNode(root, key);
+        List<Integer> actual = inorderList(res);
+        check("[暴力] " + name + " 中序", actual, expected);
+        check("[暴力] " + name + " BST 且 key 不存在", isValidAfterDelete(res, key), true);
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -169,7 +177,66 @@ public class Q07_LeetCode_0450_Delete_Node_in_a_BST {
                 build(new Integer[]{5, 3, 6, null, null, null, 7}), 6,
                 Arrays.asList(3, 5, 7));
 
+        // 暴力解法：同一批用例再跑一遍（每次重新建树）
+        checkDeleteBrute("示例1 删除 3（两孩子）", build(example), 3,
+                Arrays.asList(2, 4, 5, 6, 7));
+        checkDeleteBrute("删除根 5（两孩子）", build(example), 5,
+                Arrays.asList(2, 3, 4, 6, 7));
+        checkDeleteBrute("删除叶子 2", build(example), 2,
+                Arrays.asList(3, 4, 5, 6, 7));
+        checkDeleteBrute("删除叶子 7", build(example), 7,
+                Arrays.asList(2, 3, 4, 5, 6));
+        checkDeleteBrute("key 不存在 0", build(example), 0,
+                Arrays.asList(2, 3, 4, 5, 6, 7));
+        checkDeleteBrute("root 只有左孩子 [5,3]", build(new Integer[]{5, 3}), 5,
+                Arrays.asList(3));
+        checkDeleteBrute("root 只有右孩子 [5,null,3]", build(new Integer[]{5, null, 3}), 5,
+                Arrays.asList(3));
+        checkDeleteBrute("单节点删除", build(new Integer[]{1}), 1, Arrays.asList());
+        checkDeleteBrute("空树删除", build(new Integer[]{}), 1, Arrays.asList());
+        checkDeleteBrute("右链删中间 [3,2,null,1] 删 2", build(new Integer[]{3, 2, null, 1}), 2,
+                Arrays.asList(1, 3));
+        checkDeleteBrute("删有右孩子的节点 [5,3,6,null,null,null,7] 删 6",
+                build(new Integer[]{5, 3, 6, null, null, null, 7}), 6,
+                Arrays.asList(3, 5, 7));
+
         System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
                 + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
+    // 暴力解法：中序收集除 key 外的全部值，再逐个重新插入重建整棵 BST；时间 O(n²) 最坏 / 空间 O(n)
+    static class BruteForce {
+        public TreeNode deleteNode(TreeNode root, int key) {
+            List<Integer> vals = new ArrayList<>();
+            collect(root, key, vals);
+            TreeNode rebuilt = null;
+            for (int val : vals) {
+                rebuilt = insert(rebuilt, val);
+            }
+            return rebuilt;
+        }
+
+        private void collect(TreeNode node, int key, List<Integer> vals) {
+            if (node == null) {
+                return;
+            }
+            collect(node.left, key, vals);
+            if (node.val != key) {
+                vals.add(node.val);
+            }
+            collect(node.right, key, vals);
+        }
+
+        private TreeNode insert(TreeNode node, int val) {
+            if (node == null) {
+                return new TreeNode(val);
+            }
+            if (val < node.val) {
+                node.left = insert(node.left, val);
+            } else if (val > node.val) {
+                node.right = insert(node.right, val);
+            }
+            return node;
+        }
     }
 }

@@ -25,6 +25,41 @@ import java.util.Arrays;
 
 public class Q01_LeetCode_0238_Product_of_Array_Except_Self {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.productExceptSelf(new int[]{1, 2, 3, 4}),
+                new int[]{24, 12, 8, 6}, "示例 [1,2,3,4]");
+        check(solution.productExceptSelf(new int[]{-1, 1, 0, -3, 3}),
+                new int[]{0, 0, 9, 0, 0}, "示例 含一个 0");
+
+        // 边界：多个 0、负数、长度 2、长度 1
+        check(solution.productExceptSelf(new int[]{0, 0}), new int[]{0, 0}, "两个 0");
+        check(solution.productExceptSelf(new int[]{0, 0, 5}), new int[]{0, 0, 0}, "多个 0 + 非零");
+        check(solution.productExceptSelf(new int[]{2, 3}), new int[]{3, 2}, "长度 2");
+        check(solution.productExceptSelf(new int[]{5}), new int[]{1}, "长度 1");
+        check(solution.productExceptSelf(new int[]{5, -3, 2}), new int[]{-6, 10, -15}, "含负数");
+        check(solution.productExceptSelf(new int[]{-2, 0, -5, 0}), new int[]{0, 0, 0, 0}, "两个 0 与负数");
+        check(solution.productExceptSelf(new int[]{1, 1, 1, 1}), new int[]{1, 1, 1, 1}, "全 1");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.productExceptSelf(new int[]{1, 2, 3, 4}),
+                new int[]{24, 12, 8, 6}, "[暴力] 示例 [1,2,3,4]");
+        check(brute.productExceptSelf(new int[]{-1, 1, 0, -3, 3}),
+                new int[]{0, 0, 9, 0, 0}, "[暴力] 示例 含一个 0");
+        check(brute.productExceptSelf(new int[]{0, 0}), new int[]{0, 0}, "[暴力] 两个 0");
+        check(brute.productExceptSelf(new int[]{0, 0, 5}), new int[]{0, 0, 0}, "[暴力] 多个 0 + 非零");
+        check(brute.productExceptSelf(new int[]{2, 3}), new int[]{3, 2}, "[暴力] 长度 2");
+        check(brute.productExceptSelf(new int[]{5}), new int[]{1}, "[暴力] 长度 1");
+        check(brute.productExceptSelf(new int[]{5, -3, 2}), new int[]{-6, 10, -15}, "[暴力] 含负数");
+        check(brute.productExceptSelf(new int[]{-2, 0, -5, 0}), new int[]{0, 0, 0, 0}, "[暴力] 两个 0 与负数");
+        check(brute.productExceptSelf(new int[]{1, 1, 1, 1}), new int[]{1, 1, 1, 1}, "[暴力] 全 1");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int[] productExceptSelf(int[] nums) {
@@ -50,25 +85,23 @@ public class Q01_LeetCode_0238_Product_of_Array_Except_Self {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.productExceptSelf(new int[]{1, 2, 3, 4}),
-                new int[]{24, 12, 8, 6}, "示例 [1,2,3,4]");
-        check(solution.productExceptSelf(new int[]{-1, 1, 0, -3, 3}),
-                new int[]{0, 0, 9, 0, 0}, "示例 含一个 0");
-
-        // 边界：多个 0、负数、长度 2、长度 1
-        check(solution.productExceptSelf(new int[]{0, 0}), new int[]{0, 0}, "两个 0");
-        check(solution.productExceptSelf(new int[]{0, 0, 5}), new int[]{0, 0, 0}, "多个 0 + 非零");
-        check(solution.productExceptSelf(new int[]{2, 3}), new int[]{3, 2}, "长度 2");
-        check(solution.productExceptSelf(new int[]{5}), new int[]{1}, "长度 1");
-        check(solution.productExceptSelf(new int[]{5, -3, 2}), new int[]{-6, 10, -15}, "含负数");
-        check(solution.productExceptSelf(new int[]{-2, 0, -5, 0}), new int[]{0, 0, 0, 0}, "两个 0 与负数");
-        check(solution.productExceptSelf(new int[]{1, 1, 1, 1}), new int[]{1, 1, 1, 1}, "全 1");
-
-        summary();
+    // 暴力解法：对每个下标 i 重新遍历其余元素求积。
+    // 时间 O(n²) / 空间 O(1)（除输出数组）。
+    static class BruteForce {
+        public int[] productExceptSelf(int[] nums) {
+            int n = nums.length;
+            int[] res = new int[n];
+            for (int i = 0; i < n; i++) {
+                int product = 1;
+                for (int j = 0; j < n; j++) {
+                    if (j != i) {
+                        product *= nums[j];
+                    }
+                }
+                res[i] = product;
+            }
+            return res;
+        }
     }
 
     private static void check(int[] actual, int[] expected, String label) {

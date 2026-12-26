@@ -163,7 +163,100 @@ public class Q08_LeetCode_0146_LRU_Cache {
         check("容量3 get(3)", three.get(3), 3);
         check("容量3 get(4)", three.get(4), 4);
 
+        // 暴力解法：在同一批操作序列上用全新 BruteForce 实例重放
+        BruteForce brute = new BruteForce(2);
+        brute.put(1, 1);
+        brute.put(2, 2);
+        check("[暴力] 示例 get(1)", brute.get(1), 1);
+        brute.put(3, 3);
+        check("[暴力] 示例 get(2)", brute.get(2), -1);
+        brute.put(4, 4);
+        check("[暴力] 示例 get(1)", brute.get(1), -1);
+        check("[暴力] 示例 get(3)", brute.get(3), 3);
+        check("[暴力] 示例 get(4)", brute.get(4), 4);
+
+        BruteForce bOne = new BruteForce(1);
+        bOne.put(1, 10);
+        bOne.put(2, 20);
+        check("[暴力] 容量1 get(1)", bOne.get(1), -1);
+        check("[暴力] 容量1 get(2)", bOne.get(2), 20);
+        bOne.put(2, 200);
+        check("[暴力] 容量1 更新 get(2)", bOne.get(2), 200);
+
+        BruteForce bUpdate = new BruteForce(2);
+        bUpdate.put(1, 1);
+        bUpdate.put(2, 2);
+        bUpdate.put(1, 10);
+        bUpdate.put(3, 3);
+        check("[暴力] 更新后 get(2)", bUpdate.get(2), -1);
+        check("[暴力] 更新后 get(1)", bUpdate.get(1), 10);
+        check("[暴力] 更新后 get(3)", bUpdate.get(3), 3);
+
+        BruteForce bRefresh = new BruteForce(2);
+        bRefresh.put(1, 1);
+        bRefresh.put(2, 2);
+        check("[暴力] 刷新前 get(1)", bRefresh.get(1), 1);
+        bRefresh.put(3, 3);
+        check("[暴力] 刷新后 get(2)", bRefresh.get(2), -1);
+        check("[暴力] 刷新后 get(1)", bRefresh.get(1), 1);
+        check("[暴力] 刷新后 get(3)", bRefresh.get(3), 3);
+
+        BruteForce bNeg = new BruteForce(2);
+        bNeg.put(-1, -100);
+        bNeg.put(0, 0);
+        check("[暴力] 负值 get(-1)", bNeg.get(-1), -100);
+        check("[暴力] 零值 get(0)", bNeg.get(0), 0);
+        check("[暴力] 不存在 get(999)", bNeg.get(999), -1);
+
+        BruteForce bThree = new BruteForce(3);
+        bThree.put(1, 1);
+        bThree.put(2, 2);
+        bThree.put(3, 3);
+        bThree.put(4, 4);
+        check("[暴力] 容量3 get(1)", bThree.get(1), -1);
+        check("[暴力] 容量3 get(2)", bThree.get(2), 2);
+        check("[暴力] 容量3 get(3)", bThree.get(3), 3);
+        check("[暴力] 容量3 get(4)", bThree.get(4), 4);
+
         summary();
+    }
+
+    // 暴力解法：HashMap 存值 + 额外记录访问时间戳，淘汰时线性找最久未用的 key。
+    // 时间 get O(1) / put 淘汰 O(n)，空间 O(capacity)。
+    static class BruteForce {
+        private final int capacity;
+        private final Map<Integer, Integer> values = new HashMap<>();
+        private final Map<Integer, Long> lastUsed = new HashMap<>();
+        private long clock = 0;
+
+        public BruteForce(int capacity) {
+            this.capacity = capacity;
+        }
+
+        public int get(int key) {
+            if (!values.containsKey(key)) {
+                return -1;
+            }
+            lastUsed.put(key, ++clock);
+            return values.get(key);
+        }
+
+        public void put(int key, int value) {
+            values.put(key, value);
+            lastUsed.put(key, ++clock);
+            if (values.size() > capacity) {
+                int lruKey = 0;
+                long earliest = Long.MAX_VALUE;
+                for (Map.Entry<Integer, Long> e : lastUsed.entrySet()) {
+                    if (e.getValue() < earliest) {
+                        earliest = e.getValue();
+                        lruKey = e.getKey();
+                    }
+                }
+                values.remove(lruKey);
+                lastUsed.remove(lruKey);
+            }
+        }
     }
 
     private static int passed = 0, failed = 0;

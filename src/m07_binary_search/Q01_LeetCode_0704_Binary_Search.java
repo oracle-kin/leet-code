@@ -22,6 +22,33 @@ package m07_binary_search;
 
 public class Q01_LeetCode_0704_Binary_Search {
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("示例1 找到 9", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 9), 4);
+        check("示例2 找不到 2", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 2), -1);
+        check("首元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -1), 0);
+        check("尾元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 12), 5);
+        check("小于最小值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -5), -1);
+        check("大于最大值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 13), -1);
+        check("单元素命中", s.search(new int[]{5}, 5), 0);
+        check("单元素未命中", s.search(new int[]{5}, 3), -1);
+        check("空数组", s.search(new int[]{}, 1), -1);
+        check("负数命中", s.search(new int[]{-10, -5, -2, 0}, -5), 1);
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 找到 9", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, 9), 4);
+        check("[暴力] 示例2 找不到 2", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, 2), -1);
+        check("[暴力] 首元素命中", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, -1), 0);
+        check("[暴力] 尾元素命中", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, 12), 5);
+        check("[暴力] 小于最小值", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, -5), -1);
+        check("[暴力] 大于最大值", brute.search(new int[]{-1, 0, 3, 5, 9, 12}, 13), -1);
+        check("[暴力] 单元素命中", brute.search(new int[]{5}, 5), 0);
+        check("[暴力] 单元素未命中", brute.search(new int[]{5}, 3), -1);
+        check("[暴力] 空数组", brute.search(new int[]{}, 1), -1);
+        check("[暴力] 负数命中", brute.search(new int[]{-10, -5, -2, 0}, -5), 1);
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int search(int[] nums, int target) {
@@ -42,19 +69,17 @@ public class Q01_LeetCode_0704_Binary_Search {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("示例1 找到 9", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 9), 4);
-        check("示例2 找不到 2", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 2), -1);
-        check("首元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -1), 0);
-        check("尾元素命中", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 12), 5);
-        check("小于最小值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, -5), -1);
-        check("大于最大值", s.search(new int[]{-1, 0, 3, 5, 9, 12}, 13), -1);
-        check("单元素命中", s.search(new int[]{5}, 5), 0);
-        check("单元素未命中", s.search(new int[]{5}, 3), -1);
-        check("空数组", s.search(new int[]{}, 1), -1);
-        check("负数命中", s.search(new int[]{-10, -5, -2, 0}, -5), 1);
-        summary();
+    // 暴力解法：从头到尾线性扫描找 target。
+    // 时间 O(n) / 空间 O(1)。
+    static class BruteForce {
+        public int search(int[] nums, int target) {
+            for (int i = 0; i < nums.length; i++) {
+                if (nums[i] == target) {
+                    return i;
+                }
+            }
+            return -1;
+        }
     }
 
     private static int passed = 0, failed = 0;

@@ -21,6 +21,9 @@
  */
 package m16_trie_design;
 
+import java.util.HashSet;
+import java.util.Set;
+
 public class Q01_LeetCode_0208_Implement_Trie_Prefix_Tree {
 
     // 提交到 LeetCode 时，把 Trie 类取出并去掉 static；本地调试保留外层包装。
@@ -75,9 +78,6 @@ public class Q01_LeetCode_0208_Implement_Trie_Prefix_Tree {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         // LeetCode 示例
         Trie trie = new Trie();
@@ -116,7 +116,68 @@ public class Q01_LeetCode_0208_Implement_Trie_Prefix_Tree {
         check(t3.search("dog"), true, "单词 dog");
         check(t3.startsWith("do"), true, "前缀 do");
 
+        // 暴力解法：同一批场景在全新实例上重放
+        BruteForce b1 = new BruteForce();
+        b1.insert("apple");
+        check(b1.search("apple"), true, "[暴力] 示例 search(apple)");
+        check(b1.search("app"), false, "[暴力] 示例 search(app) 未插入");
+        check(b1.startsWith("app"), true, "[暴力] 示例 startsWith(app)");
+        b1.insert("app");
+        check(b1.search("app"), true, "[暴力] 补插 app 后 search(app)");
+
+        BruteForce b2 = new BruteForce();
+        b2.insert("a");
+        check(b2.search("a"), true, "[暴力] 单字符 search(a)");
+        check(b2.startsWith("a"), true, "[暴力] 单字符 startsWith(a)");
+        check(b2.search("ab"), false, "[暴力] 超出长度的 search(ab)");
+        b2.insert("a");
+        check(b2.search("a"), true, "[暴力] 重复插入 search(a)");
+        b2.insert("abc");
+        check(b2.search("ab"), false, "[暴力] 中间前缀不是单词");
+        check(b2.startsWith("ab"), true, "[暴力] 中间前缀 startsWith(ab)");
+        check(b2.search("abcd"), false, "[暴力] 更长的 search(abcd)");
+        check(b2.startsWith("b"), false, "[暴力] 无分支 startsWith(b)");
+        check(b2.search("b"), false, "[暴力] 无分支 search(b)");
+
+        BruteForce b3 = new BruteForce();
+        b3.insert("cat");
+        b3.insert("car");
+        b3.insert("dog");
+        check(b3.search("ca"), false, "[暴力] 共享前缀本身不是单词");
+        check(b3.startsWith("ca"), true, "[暴力] 共享前缀 startsWith(ca)");
+        check(b3.search("car"), true, "[暴力] 分支 car");
+        check(b3.search("cat"), true, "[暴力] 分支 cat");
+        check(b3.search("cab"), false, "[暴力] 不存在的分支 cab");
+        check(b3.search("dog"), true, "[暴力] 单词 dog");
+        check(b3.startsWith("do"), true, "[暴力] 前缀 do");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：用 HashSet 存所有完整单词，search 直接查集合，startsWith 遍历所有单词逐个判断前缀。
+    // 时间：insert/search O(1)，startsWith O(n·m)（n 为单词数，m 为前缀长度） / 空间 O(总字符数)。
+    static class BruteForce {
+        private final Set<String> words = new HashSet<>();
+
+        public void insert(String word) {
+            words.add(word);
+        }
+
+        public boolean search(String word) {
+            return words.contains(word);
+        }
+
+        public boolean startsWith(String prefix) {
+            for (String w : words) {
+                if (w.startsWith(prefix)) {
+                    return true;
+                }
+            }
+            return false;
+        }
     }
 
     private static void check(boolean actual, boolean expected, String label) {

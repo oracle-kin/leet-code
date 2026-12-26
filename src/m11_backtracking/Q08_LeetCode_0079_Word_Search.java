@@ -86,7 +86,31 @@ public class Q08_LeetCode_0079_Word_Search {
         check("empty word", new char[][]{{'a'}}, "", true);
         check("empty board", new char[][]{}, "a", false);
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute, "example ABCCED", boardOf("ABCE", "SFCS", "ADEE"), "ABCCED", true);
+        check(brute, "example SEE", boardOf("ABCE", "SFCS", "ADEE"), "SEE", true);
+        check(brute, "example ABCB", boardOf("ABCE", "SFCS", "ADEE"), "ABCB", false);
+        check(brute, "single cell A", boardOf("A"), "A", true);
+        check(brute, "single cell B not A", boardOf("A"), "B", false);
+        check(brute, "single cell word too long", boardOf("A"), "AA", false);
+        check(brute, "2x2 cdba", boardOf("ab", "cd"), "cdba", true);
+        check(brute, "2x2 abcd(no diagonal)", boardOf("ab", "cd"), "abcd", false);
+        check(brute, "2x2 acdb", boardOf("ab", "cd"), "acdb", true);
+        check(brute, "cannot reuse cell aa", boardOf("aa"), "aa", true);
+        check(brute, "cannot reuse cell aaa", boardOf("aa"), "aaa", false);
+        check(brute, "empty word", boardOf("a"), "", true);
+        check(brute, "empty board", new char[][]{}, "a", false);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    private static char[][] boardOf(String... rows) {
+        char[][] board = new char[rows.length][];
+        for (int i = 0; i < rows.length; i++) {
+            board[i] = rows[i].toCharArray();
+        }
+        return board;
     }
 
     private static void check(String name, char[][] board, String word, boolean expected) {
@@ -105,5 +129,59 @@ public class Q08_LeetCode_0079_Word_Search {
             res[i] = board[i].clone();
         }
         return res;
+    }
+
+    private static void check(BruteForce brute, String name, char[][] board, String word, boolean expected) {
+        char[][] before = copy(board);
+        boolean actual = brute.exist(board, word);
+        boolean restored = Arrays.deepEquals(before, board);
+        boolean ok = actual == expected && restored;
+        if (ok) passed++;
+        else failed++;
+        System.out.println((ok ? "PASS" : "FAIL") + " [暴力] " + name + " word=\"" + word
+                + "\" actual=" + actual + " expected=" + expected + " boardRestored=" + restored);
+    }
+
+    // 暴力解法：从每个格子出发，用 visited 标记已用格子做 DFS 匹配；时间 O(m·n·4^L) / 空间 O(m·n)
+    static class BruteForce {
+        private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        public boolean exist(char[][] board, String word) {
+            if (word == null || word.isEmpty()) {
+                return true;
+            }
+            if (board == null || board.length == 0 || board[0].length == 0) {
+                return false;
+            }
+            int rows = board.length, cols = board[0].length;
+            boolean[][] visited = new boolean[rows][cols];
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (dfs(board, word, r, c, 0, visited)) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
+
+        private boolean dfs(char[][] board, String word, int r, int c, int index, boolean[][] visited) {
+            if (r < 0 || r >= board.length || c < 0 || c >= board[0].length
+                    || visited[r][c] || board[r][c] != word.charAt(index)) {
+                return false;
+            }
+            if (index == word.length() - 1) {
+                return true;
+            }
+            visited[r][c] = true;
+            for (int[] d : DIRS) {
+                if (dfs(board, word, r + d[0], c + d[1], index + 1, visited)) {
+                    visited[r][c] = false;
+                    return true;
+                }
+            }
+            visited[r][c] = false;
+            return false;
+        }
     }
 }

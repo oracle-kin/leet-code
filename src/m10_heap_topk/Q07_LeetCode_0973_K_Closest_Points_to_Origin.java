@@ -21,6 +21,7 @@
 package m10_heap_topk;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 import java.util.PriorityQueue;
 
@@ -28,6 +29,43 @@ public class Q07_LeetCode_0973_K_Closest_Points_to_Origin {
 
     private static int passed = 0;
     private static int failed = 0;
+
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("example1 k=1", new int[][]{{1, 3}, {-2, 2}}, 1,
+                s.kClosest(new int[][]{{1, 3}, {-2, 2}}, 1));
+        check("example2 k=2", new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2,
+                s.kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2));
+        check("k = n", new int[][]{{0, 0}, {1, 1}}, 2,
+                s.kClosest(new int[][]{{0, 0}, {1, 1}}, 2));
+        check("single point", new int[][]{{-5, 0}}, 1,
+                s.kClosest(new int[][]{{-5, 0}}, 1));
+        check("duplicate points", new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2,
+                s.kClosest(new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2));
+        check("large coordinates", new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1,
+                s.kClosest(new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1));
+        check("all tied distances", new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2,
+                s.kClosest(new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1 k=1", new int[][]{{1, 3}, {-2, 2}}, 1,
+                brute.kClosest(new int[][]{{1, 3}, {-2, 2}}, 1));
+        check("[暴力] example2 k=2", new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2,
+                brute.kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2));
+        check("[暴力] k = n", new int[][]{{0, 0}, {1, 1}}, 2,
+                brute.kClosest(new int[][]{{0, 0}, {1, 1}}, 2));
+        check("[暴力] single point", new int[][]{{-5, 0}}, 1,
+                brute.kClosest(new int[][]{{-5, 0}}, 1));
+        check("[暴力] duplicate points", new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2,
+                brute.kClosest(new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2));
+        check("[暴力] large coordinates", new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1,
+                brute.kClosest(new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1));
+        check("[暴力] all tied distances", new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2,
+                brute.kClosest(new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2));
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
@@ -54,24 +92,18 @@ public class Q07_LeetCode_0973_K_Closest_Points_to_Origin {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("example1 k=1", new int[][]{{1, 3}, {-2, 2}}, 1,
-                s.kClosest(new int[][]{{1, 3}, {-2, 2}}, 1));
-        check("example2 k=2", new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2,
-                s.kClosest(new int[][]{{3, 3}, {5, -1}, {-2, 4}}, 2));
-        check("k = n", new int[][]{{0, 0}, {1, 1}}, 2,
-                s.kClosest(new int[][]{{0, 0}, {1, 1}}, 2));
-        check("single point", new int[][]{{-5, 0}}, 1,
-                s.kClosest(new int[][]{{-5, 0}}, 1));
-        check("duplicate points", new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2,
-                s.kClosest(new int[][]{{1, 0}, {1, 0}, {-1, 0}}, 2));
-        check("large coordinates", new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1,
-                s.kClosest(new int[][]{{10000, 10000}, {-10000, -10000}, {1, 0}}, 1));
-        check("all tied distances", new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2,
-                s.kClosest(new int[][]{{1, 0}, {-1, 0}, {0, 1}, {0, -1}}, 2));
+    // 暴力解法：按距离平方全排序后取前 k 个点；时间 O(n log n) / 空间 O(n)
+    static class BruteForce {
+        public int[][] kClosest(int[][] points, int k) {
+            int[][] sorted = points.clone();
+            Arrays.sort(sorted, (a, b) -> Long.compare(dist(a), dist(b)));
+            return Arrays.copyOf(sorted, k);
+        }
 
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+        private long dist(int[] p) {
+            long x = p[0], y = p[1];
+            return x * x + y * y;
+        }
     }
 
     // 归一化校验：结果顺序任意；要求选中的 k 个点均来自输入，且选中最大距离 <= 未选中最小距离

@@ -37,6 +37,43 @@ import java.util.Map;
 
 public class Q06_LeetCode_0560_Subarray_Sum_Equals_K {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.subarraySum(new int[]{1, 1, 1}, 2), 2, "[1,1,1], k=2");
+        check(solution.subarraySum(new int[]{1, 2, 3}, 3), 2, "[1,2,3], k=3");
+        check(solution.subarraySum(new int[]{3, 4, 7, 2, -3, 1, 4, 2}, 7), 4,
+                "题面长例, k=7");
+
+        // 边界
+        check(solution.subarraySum(new int[]{1}, 0), 0, "单元素不匹配");
+        check(solution.subarraySum(new int[]{1}, 1), 1, "单元素匹配");
+        check(solution.subarraySum(new int[]{0}, 0), 1, "单个 0, k=0");
+        check(solution.subarraySum(new int[]{0, 0, 0, 0}, 0), 10, "全 0, k=0（重复前缀和）");
+        check(solution.subarraySum(new int[]{1, -1, 0}, 0), 3, "含负数与 0");
+        check(solution.subarraySum(new int[]{-1, -1, 1}, 0), 1, "全负数附近 k=0");
+        check(solution.subarraySum(new int[]{1, 2, 1, 2, 1}, 3), 4, "交替值多解");
+        check(solution.subarraySum(new int[]{-3, -2, -1}, -3), 2, "全负数");
+        check(solution.subarraySum(new int[]{1000, -1000, 1000}, 1000), 3, "正负相消");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.subarraySum(new int[]{1, 1, 1}, 2), 2, "[暴力] [1,1,1], k=2");
+        check(brute.subarraySum(new int[]{1, 2, 3}, 3), 2, "[暴力] [1,2,3], k=3");
+        check(brute.subarraySum(new int[]{3, 4, 7, 2, -3, 1, 4, 2}, 7), 4,
+                "[暴力] 题面长例, k=7");
+        check(brute.subarraySum(new int[]{1}, 0), 0, "[暴力] 单元素不匹配");
+        check(brute.subarraySum(new int[]{1}, 1), 1, "[暴力] 单元素匹配");
+        check(brute.subarraySum(new int[]{0}, 0), 1, "[暴力] 单个 0, k=0");
+        check(brute.subarraySum(new int[]{0, 0, 0, 0}, 0), 10, "[暴力] 全 0, k=0（重复前缀和）");
+        check(brute.subarraySum(new int[]{1, -1, 0}, 0), 3, "[暴力] 含负数与 0");
+        check(brute.subarraySum(new int[]{-1, -1, 1}, 0), 1, "[暴力] 全负数附近 k=0");
+        check(brute.subarraySum(new int[]{1, 2, 1, 2, 1}, 3), 4, "[暴力] 交替值多解");
+        check(brute.subarraySum(new int[]{-3, -2, -1}, -3), 2, "[暴力] 全负数");
+        check(brute.subarraySum(new int[]{1000, -1000, 1000}, 1000), 3, "[暴力] 正负相消");
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int subarraySum(int[] nums, int k) {
@@ -61,25 +98,23 @@ public class Q06_LeetCode_0560_Subarray_Sum_Equals_K {
         }
     }
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.subarraySum(new int[]{1, 1, 1}, 2), 2, "[1,1,1], k=2");
-        check(solution.subarraySum(new int[]{1, 2, 3}, 3), 2, "[1,2,3], k=3");
-        check(solution.subarraySum(new int[]{3, 4, 7, 2, -3, 1, 4, 2}, 7), 4,
-                "题面长例, k=7");
-
-        // 边界
-        check(solution.subarraySum(new int[]{1}, 0), 0, "单元素不匹配");
-        check(solution.subarraySum(new int[]{1}, 1), 1, "单元素匹配");
-        check(solution.subarraySum(new int[]{0}, 0), 1, "单个 0, k=0");
-        check(solution.subarraySum(new int[]{0, 0, 0, 0}, 0), 10, "全 0, k=0（重复前缀和）");
-        check(solution.subarraySum(new int[]{1, -1, 0}, 0), 3, "含负数与 0");
-        check(solution.subarraySum(new int[]{-1, -1, 1}, 0), 1, "全负数附近 k=0");
-        check(solution.subarraySum(new int[]{1, 2, 1, 2, 1}, 3), 4, "交替值多解");
-        check(solution.subarraySum(new int[]{-3, -2, -1}, -3), 2, "全负数");
-        check(solution.subarraySum(new int[]{1000, -1000, 1000}, 1000), 3, "正负相消");
+    // 暴力解法：枚举左右端点 i、j，内层累加 nums[i..j] 求和；时间 O(n³) / 空间 O(1)
+    static class BruteForce {
+        public int subarraySum(int[] nums, int k) {
+            int count = 0;
+            for (int i = 0; i < nums.length; i++) {
+                for (int j = i; j < nums.length; j++) {
+                    int sum = 0;
+                    for (int p = i; p <= j; p++) {
+                        sum += nums[p];
+                    }
+                    if (sum == k) {
+                        count++;
+                    }
+                }
+            }
+            return count;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

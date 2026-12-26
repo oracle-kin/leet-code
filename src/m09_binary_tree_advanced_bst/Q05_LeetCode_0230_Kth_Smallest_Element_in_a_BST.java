@@ -60,6 +60,47 @@ public class Q05_LeetCode_0230_Kth_Smallest_Element_in_a_BST {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        Integer[] t1 = {3, 1, 4, null, 2};
+        check("示例1 k=1", sol.kthSmallest(build(t1), 1), 1);
+        check("示例1 k=2", sol.kthSmallest(build(t1), 2), 2);
+        check("示例1 k=3", sol.kthSmallest(build(t1), 3), 3);
+        check("示例1 k=4", sol.kthSmallest(build(t1), 4), 4);
+
+        Integer[] t2 = {5, 3, 6, 2, 4, null, null, 1};
+        check("示例2 k=3 -> 3", sol.kthSmallest(build(t2), 3), 3);
+        check("示例2 k=1 -> 1", sol.kthSmallest(build(t2), 1), 1);
+        check("示例2 k=6 -> 6", sol.kthSmallest(build(t2), 6), 6);
+
+        check("单节点 k=1", sol.kthSmallest(build(new Integer[]{1}), 1), 1);
+
+        Integer[] neg = {-5, -10, -3};
+        check("负值 k=1 -> -10", sol.kthSmallest(build(neg), 1), -10);
+        check("负值 k=2 -> -5", sol.kthSmallest(build(neg), 2), -5);
+        check("负值 k=3 -> -3", sol.kthSmallest(build(neg), 3), -3);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 k=1", brute.kthSmallest(build(t1), 1), 1);
+        check("[暴力] 示例1 k=2", brute.kthSmallest(build(t1), 2), 2);
+        check("[暴力] 示例1 k=3", brute.kthSmallest(build(t1), 3), 3);
+        check("[暴力] 示例1 k=4", brute.kthSmallest(build(t1), 4), 4);
+
+        check("[暴力] 示例2 k=3 -> 3", brute.kthSmallest(build(t2), 3), 3);
+        check("[暴力] 示例2 k=1 -> 1", brute.kthSmallest(build(t2), 1), 1);
+        check("[暴力] 示例2 k=6 -> 6", brute.kthSmallest(build(t2), 6), 6);
+
+        check("[暴力] 单节点 k=1", brute.kthSmallest(build(new Integer[]{1}), 1), 1);
+
+        check("[暴力] 负值 k=1 -> -10", brute.kthSmallest(build(neg), 1), -10);
+        check("[暴力] 负值 k=2 -> -5", brute.kthSmallest(build(neg), 2), -5);
+        check("[暴力] 负值 k=3 -> -3", brute.kthSmallest(build(neg), 3), -3);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -98,27 +139,22 @@ public class Q05_LeetCode_0230_Kth_Smallest_Element_in_a_BST {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        Integer[] t1 = {3, 1, 4, null, 2};
-        check("示例1 k=1", sol.kthSmallest(build(t1), 1), 1);
-        check("示例1 k=2", sol.kthSmallest(build(t1), 2), 2);
-        check("示例1 k=3", sol.kthSmallest(build(t1), 3), 3);
-        check("示例1 k=4", sol.kthSmallest(build(t1), 4), 4);
+    // 暴力解法：收集所有节点值后整体排序，取第 k 个（k 从 1 开始）；时间 O(n log n) / 空间 O(n)
+    static class BruteForce {
+        public int kthSmallest(TreeNode root, int k) {
+            java.util.List<Integer> vals = new java.util.ArrayList<>();
+            collect(root, vals);
+            java.util.Collections.sort(vals);
+            return vals.get(k - 1);
+        }
 
-        Integer[] t2 = {5, 3, 6, 2, 4, null, null, 1};
-        check("示例2 k=3 -> 3", sol.kthSmallest(build(t2), 3), 3);
-        check("示例2 k=1 -> 1", sol.kthSmallest(build(t2), 1), 1);
-        check("示例2 k=6 -> 6", sol.kthSmallest(build(t2), 6), 6);
-
-        check("单节点 k=1", sol.kthSmallest(build(new Integer[]{1}), 1), 1);
-
-        Integer[] neg = {-5, -10, -3};
-        check("负值 k=1 -> -10", sol.kthSmallest(build(neg), 1), -10);
-        check("负值 k=2 -> -5", sol.kthSmallest(build(neg), 2), -5);
-        check("负值 k=3 -> -3", sol.kthSmallest(build(neg), 3), -3);
-
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private void collect(TreeNode node, java.util.List<Integer> vals) {
+            if (node == null) {
+                return;
+            }
+            vals.add(node.val);
+            collect(node.left, vals);
+            collect(node.right, vals);
+        }
     }
 }

@@ -68,7 +68,45 @@ public class Q04_LeetCode_0072_Edit_Distance {
         check("kitten/sitting", s.minDistance("kitten", "sitting"), 3);
         check("500 个 a vs 500 个 b 边界",
                 s.minDistance("a".repeat(500), "b".repeat(500)), 500);
+
+        // 暴力解法：只跑小规模用例（500x500 时递归枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 horse/ros", brute.minDistance("horse", "ros"), 3);
+        check("[暴力] 示例2 intention/execution", brute.minDistance("intention", "execution"), 5);
+        check("[暴力] 空串/空串", brute.minDistance("", ""), 0);
+        check("[暴力] 空串 -> abc", brute.minDistance("", "abc"), 3);
+        check("[暴力] abc -> 空串", brute.minDistance("abc", ""), 3);
+        check("[暴力] 相同 a/a", brute.minDistance("a", "a"), 0);
+        check("[暴力] ab/ba", brute.minDistance("ab", "ba"), 2);
+        check("[暴力] a/b", brute.minDistance("a", "b"), 1);
+        check("[暴力] 相同 abc/abc", brute.minDistance("abc", "abc"), 0);
+        check("[暴力] kitten/sitting", brute.minDistance("kitten", "sitting"), 3);
         printSummary();
+    }
+
+    // 暴力解法：递归按末尾字符枚举插入/删除/替换。时间指数级 / 空间 O(m+n)（递归栈）。
+    static class BruteForce {
+        public int minDistance(String word1, String word2) {
+            String a = word1 == null ? "" : word1;
+            String b = word2 == null ? "" : word2;
+            return dfs(a, b, a.length(), b.length());
+        }
+
+        private int dfs(String a, String b, int i, int j) {
+            if (i == 0) {
+                return j;
+            }
+            if (j == 0) {
+                return i;
+            }
+            if (a.charAt(i - 1) == b.charAt(j - 1)) {
+                return dfs(a, b, i - 1, j - 1);
+            }
+            int replace = dfs(a, b, i - 1, j - 1);
+            int delete = dfs(a, b, i - 1, j);
+            int insert = dfs(a, b, i, j - 1);
+            return 1 + Math.min(replace, Math.min(delete, insert));
+        }
     }
 
     private static int passed = 0;

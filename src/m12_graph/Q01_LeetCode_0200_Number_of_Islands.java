@@ -86,7 +86,66 @@ public class Q01_LeetCode_0200_Number_of_Islands {
         }), 2);
         check("empty grid", s.numIslands(new char[][]{}), 0);
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新网格）
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1", brute.numIslands(new char[][]{
+                {'1', '1', '1', '1', '0'},
+                {'1', '1', '0', '1', '0'},
+                {'1', '1', '0', '0', '0'},
+                {'0', '0', '0', '0', '0'}
+        }), 1);
+        check("[暴力] example2", brute.numIslands(new char[][]{
+                {'1', '1', '0', '0', '0'},
+                {'1', '1', '0', '0', '0'},
+                {'0', '0', '1', '0', '0'},
+                {'0', '0', '0', '1', '1'}
+        }), 3);
+        check("[暴力] all water", brute.numIslands(new char[][]{
+                {'0', '0'}, {'0', '0'}
+        }), 0);
+        check("[暴力] single land", brute.numIslands(new char[][]{{'1'}}), 1);
+        check("[暴力] single water", brute.numIslands(new char[][]{{'0'}}), 0);
+        check("[暴力] diagonal not connected", brute.numIslands(new char[][]{
+                {'1', '0'}, {'0', '1'}
+        }), 2);
+        check("[暴力] empty grid", brute.numIslands(new char[][]{}), 0);
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：对每个未访问的 '1' 用递归 DFS 扩散并用 visited 标记，每次发现新起点岛屿数 +1。
+    // 时间 O(m·n) / 空间 O(m·n)（visited + 递归栈）。
+    static class BruteForce {
+        private static final int[][] DIRS = {{1, 0}, {-1, 0}, {0, 1}, {0, -1}};
+
+        public int numIslands(char[][] grid) {
+            if (grid == null || grid.length == 0 || grid[0].length == 0) {
+                return 0;
+            }
+            int rows = grid.length, cols = grid[0].length;
+            boolean[][] visited = new boolean[rows][cols];
+            int count = 0;
+            for (int r = 0; r < rows; r++) {
+                for (int c = 0; c < cols; c++) {
+                    if (grid[r][c] == '1' && !visited[r][c]) {
+                        count++;
+                        dfs(grid, visited, r, c);
+                    }
+                }
+            }
+            return count;
+        }
+
+        private void dfs(char[][] grid, boolean[][] visited, int r, int c) {
+            if (r < 0 || r >= grid.length || c < 0 || c >= grid[0].length
+                    || visited[r][c] || grid[r][c] != '1') {
+                return;
+            }
+            visited[r][c] = true;
+            for (int[] d : DIRS) {
+                dfs(grid, visited, r + d[0], c + d[1]);
+            }
+        }
     }
 
     private static void check(String name, int actual, int expected) {

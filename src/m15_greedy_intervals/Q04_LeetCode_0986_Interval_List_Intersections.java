@@ -26,29 +26,6 @@ import java.util.List;
 
 public class Q04_LeetCode_0986_Interval_List_Intersections {
 
-    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
-    static class Solution {
-        public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
-            List<int[]> res = new ArrayList<>();
-            int i = 0, j = 0;
-            while (i < firstList.length && j < secondList.length) {
-                int lo = Math.max(firstList[i][0], secondList[j][0]);
-                int hi = Math.min(firstList[i][1], secondList[j][1]);
-                // 端点相接（lo == hi）也算交集
-                if (lo <= hi) {
-                    res.add(new int[]{lo, hi});
-                }
-                // 结束更早的区间以后不可能再产生交集
-                if (firstList[i][1] < secondList[j][1]) {
-                    i++;
-                } else {
-                    j++;
-                }
-            }
-            return res.toArray(new int[0][]);
-        }
-    }
-
     public static void main(String[] args) {
         Solution solution = new Solution();
         int passed = 0, failed = 0;
@@ -85,8 +62,86 @@ public class Q04_LeetCode_0986_Interval_List_Intersections {
                         new int[][]{{Integer.MIN_VALUE, 0}}, new int[][]{{0, Integer.MAX_VALUE}}),
                 new int[][]{{0, 0}}, "int 极值端点相接")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        if (check(brute.intervalIntersection(
+                        new int[][]{{0, 2}, {5, 10}, {13, 23}, {24, 25}},
+                        new int[][]{{1, 5}, {8, 12}, {15, 24}, {25, 26}}),
+                new int[][]{{1, 2}, {5, 5}, {8, 10}, {15, 23}, {24, 24}, {25, 25}},
+                "[暴力] 题面示例 1")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{{1, 3}, {5, 9}}, new int[][]{{2, 4}, {6, 8}}),
+                new int[][]{{2, 3}, {6, 8}}, "[暴力] 题面示例 2")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{{1, 2}}, new int[][]{{5, 6}}),
+                new int[][]{}, "[暴力] 无交集")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{{1, 3}}, new int[][]{{3, 5}}),
+                new int[][]{{3, 3}}, "[暴力] 端点相接")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{}, new int[][]{{1, 2}, {3, 4}}),
+                new int[][]{}, "[暴力] firstList 为空")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{{1, 2}}, new int[][]{}),
+                new int[][]{}, "[暴力] secondList 为空")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{}, new int[][]{}),
+                new int[][]{}, "[暴力] 两个都为空")) passed++;
+        else failed++;
+        if (check(brute.intervalIntersection(
+                        new int[][]{{Integer.MIN_VALUE, 0}}, new int[][]{{0, Integer.MAX_VALUE}}),
+                new int[][]{{0, 0}}, "[暴力] int 极值端点相接")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
+    static class Solution {
+        public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
+            List<int[]> res = new ArrayList<>();
+            int i = 0, j = 0;
+            while (i < firstList.length && j < secondList.length) {
+                int lo = Math.max(firstList[i][0], secondList[j][0]);
+                int hi = Math.min(firstList[i][1], secondList[j][1]);
+                // 端点相接（lo == hi）也算交集
+                if (lo <= hi) {
+                    res.add(new int[]{lo, hi});
+                }
+                // 结束更早的区间以后不可能再产生交集
+                if (firstList[i][1] < secondList[j][1]) {
+                    i++;
+                } else {
+                    j++;
+                }
+            }
+            return res.toArray(new int[0][]);
+        }
+    }
+
+    // 暴力解法：枚举 firstList 与 secondList 的所有区间对，逐一求交集。
+    // 时间 O(m*n) / 空间 O(1) 额外（不计结果数组）。
+    static class BruteForce {
+        public int[][] intervalIntersection(int[][] firstList, int[][] secondList) {
+            List<int[]> res = new ArrayList<>();
+            for (int i = 0; i < firstList.length; i++) {
+                for (int j = 0; j < secondList.length; j++) {
+                    int lo = Math.max(firstList[i][0], secondList[j][0]);
+                    int hi = Math.min(firstList[i][1], secondList[j][1]);
+                    if (lo <= hi) {
+                        res.add(new int[]{lo, hi});
+                    }
+                }
+            }
+            return res.toArray(new int[0][]);
+        }
     }
 
     private static boolean check(int[][] actual, int[][] expected, String label) {

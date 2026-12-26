@@ -27,6 +27,41 @@ public class Q03_LeetCode_0347_Top_K_Frequent_Elements {
     private static int passed = 0;
     private static int failed = 0;
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check("example1", new int[]{1, 1, 1, 2, 2, 3}, 2, s.topKFrequent(new int[]{1, 1, 1, 2, 2, 3}, 2));
+        check("single", new int[]{1}, 1, s.topKFrequent(new int[]{1}, 1));
+        check("distinct frequencies", new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2,
+                s.topKFrequent(new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2));
+        check("negative values", new int[]{-1, -1, 2, 2, 2, 3}, 1,
+                s.topKFrequent(new int[]{-1, -1, 2, 2, 2, 3}, 1));
+        check("k = distinct count", new int[]{1, 2, 3, 4}, 4,
+                s.topKFrequent(new int[]{1, 2, 3, 4}, 4));
+        check("tie at boundary", new int[]{1, 1, 2, 2, 3}, 2,
+                s.topKFrequent(new int[]{1, 1, 2, 2, 3}, 2));
+        check("k = 1 with ties", new int[]{9, 8, 8, 9, 7}, 1,
+                s.topKFrequent(new int[]{9, 8, 8, 9, 7}, 1));
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1", new int[]{1, 1, 1, 2, 2, 3}, 2,
+                brute.topKFrequent(new int[]{1, 1, 1, 2, 2, 3}, 2));
+        check("[暴力] single", new int[]{1}, 1,
+                brute.topKFrequent(new int[]{1}, 1));
+        check("[暴力] distinct frequencies", new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2,
+                brute.topKFrequent(new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2));
+        check("[暴力] negative values", new int[]{-1, -1, 2, 2, 2, 3}, 1,
+                brute.topKFrequent(new int[]{-1, -1, 2, 2, 2, 3}, 1));
+        check("[暴力] k = distinct count", new int[]{1, 2, 3, 4}, 4,
+                brute.topKFrequent(new int[]{1, 2, 3, 4}, 4));
+        check("[暴力] tie at boundary", new int[]{1, 1, 2, 2, 3}, 2,
+                brute.topKFrequent(new int[]{1, 1, 2, 2, 3}, 2));
+        check("[暴力] k = 1 with ties", new int[]{9, 8, 8, 9, 7}, 1,
+                brute.topKFrequent(new int[]{9, 8, 8, 9, 7}, 1));
+
+        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int[] topKFrequent(int[] nums, int k) {
@@ -58,22 +93,21 @@ public class Q03_LeetCode_0347_Top_K_Frequent_Elements {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check("example1", new int[]{1, 1, 1, 2, 2, 3}, 2, s.topKFrequent(new int[]{1, 1, 1, 2, 2, 3}, 2));
-        check("single", new int[]{1}, 1, s.topKFrequent(new int[]{1}, 1));
-        check("distinct frequencies", new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2,
-                s.topKFrequent(new int[]{4, 4, 4, 5, 5, 6, 6, 6}, 2));
-        check("negative values", new int[]{-1, -1, 2, 2, 2, 3}, 1,
-                s.topKFrequent(new int[]{-1, -1, 2, 2, 2, 3}, 1));
-        check("k = distinct count", new int[]{1, 2, 3, 4}, 4,
-                s.topKFrequent(new int[]{1, 2, 3, 4}, 4));
-        check("tie at boundary", new int[]{1, 1, 2, 2, 3}, 2,
-                s.topKFrequent(new int[]{1, 1, 2, 2, 3}, 2));
-        check("k = 1 with ties", new int[]{9, 8, 8, 9, 7}, 1,
-                s.topKFrequent(new int[]{9, 8, 8, 9, 7}, 1));
-
-        System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    // 暴力解法：HashMap 统计频率，按频率降序全排序后取前 k 个；时间 O(n log n) / 空间 O(n)
+    static class BruteForce {
+        public int[] topKFrequent(int[] nums, int k) {
+            Map<Integer, Integer> freq = new HashMap<>();
+            for (int x : nums) {
+                freq.merge(x, 1, Integer::sum);
+            }
+            List<Map.Entry<Integer, Integer>> entries = new ArrayList<>(freq.entrySet());
+            entries.sort((a, b) -> Integer.compare(b.getValue(), a.getValue()));
+            int[] res = new int[k];
+            for (int i = 0; i < k; i++) {
+                res[i] = entries.get(i).getKey();
+            }
+            return res;
+        }
     }
 
     // 归一化校验：忽略顺序，且允许并列频次边界上返回任一合法 top-k 集合

@@ -64,6 +64,51 @@ public class Q11_LeetCode_0124_Binary_Tree_Maximum_Path_Sum {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        check("示例1 [1,2,3] -> 6", sol.maxPathSum(build(new Integer[]{1, 2, 3})), 6);
+        check("示例2 [-10,9,20,null,null,15,7] -> 42",
+                sol.maxPathSum(build(new Integer[]{-10, 9, 20, null, null, 15, 7})), 42);
+        check("单负节点 [-3] -> -3", sol.maxPathSum(build(new Integer[]{-3})), -3);
+        check("单节点 [0] -> 0", sol.maxPathSum(build(new Integer[]{0})), 0);
+        check("两负节点 [-2,-1] -> -1", sol.maxPathSum(build(new Integer[]{-2, -1})), -1);
+        check("三负节点 [-3,-2,-1] -> -1", sol.maxPathSum(build(new Integer[]{-3, -2, -1})), -1);
+        check("全负树 [-10,-20,-30,-40] -> -10",
+                sol.maxPathSum(build(new Integer[]{-10, -20, -30, -40})), -10);
+        check("根负孩子正 [2,-1] -> 2", sol.maxPathSum(build(new Integer[]{2, -1})), 2);
+        check("根负右孩子正 [1,-2,3] -> 4",
+                sol.maxPathSum(build(new Integer[]{1, -2, 3})), 4);
+        check("正根负孩子 [5,-2,-3] -> 5",
+                sol.maxPathSum(build(new Integer[]{5, -2, -3})), 5);
+        // 路径在内部拐弯：5 + 4 + 8 + 11 + 7? 构造链验证单支被丢弃
+        check("两侧正贡献 [1,2,3,4] -> 10",
+                sol.maxPathSum(build(new Integer[]{1, 2, 3, 4})), 10);
+        check("null root（防御性）", sol.maxPathSum(null), Integer.MIN_VALUE);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3] -> 6", brute.maxPathSum(build(new Integer[]{1, 2, 3})), 6);
+        check("[暴力] 示例2 [-10,9,20,null,null,15,7] -> 42",
+                brute.maxPathSum(build(new Integer[]{-10, 9, 20, null, null, 15, 7})), 42);
+        check("[暴力] 单负节点 [-3] -> -3", brute.maxPathSum(build(new Integer[]{-3})), -3);
+        check("[暴力] 单节点 [0] -> 0", brute.maxPathSum(build(new Integer[]{0})), 0);
+        check("[暴力] 两负节点 [-2,-1] -> -1", brute.maxPathSum(build(new Integer[]{-2, -1})), -1);
+        check("[暴力] 三负节点 [-3,-2,-1] -> -1", brute.maxPathSum(build(new Integer[]{-3, -2, -1})), -1);
+        check("[暴力] 全负树 [-10,-20,-30,-40] -> -10",
+                brute.maxPathSum(build(new Integer[]{-10, -20, -30, -40})), -10);
+        check("[暴力] 根负孩子正 [2,-1] -> 2", brute.maxPathSum(build(new Integer[]{2, -1})), 2);
+        check("[暴力] 根负右孩子正 [1,-2,3] -> 4",
+                brute.maxPathSum(build(new Integer[]{1, -2, 3})), 4);
+        check("[暴力] 正根负孩子 [5,-2,-3] -> 5",
+                brute.maxPathSum(build(new Integer[]{5, -2, -3})), 5);
+        check("[暴力] 两侧正贡献 [1,2,3,4] -> 10",
+                brute.maxPathSum(build(new Integer[]{1, 2, 3, 4})), 10);
+        check("[暴力] null root（防御性）", brute.maxPathSum(null), Integer.MIN_VALUE);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -102,28 +147,66 @@ public class Q11_LeetCode_0124_Binary_Tree_Maximum_Path_Sum {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        check("示例1 [1,2,3] -> 6", sol.maxPathSum(build(new Integer[]{1, 2, 3})), 6);
-        check("示例2 [-10,9,20,null,null,15,7] -> 42",
-                sol.maxPathSum(build(new Integer[]{-10, 9, 20, null, null, 15, 7})), 42);
-        check("单负节点 [-3] -> -3", sol.maxPathSum(build(new Integer[]{-3})), -3);
-        check("单节点 [0] -> 0", sol.maxPathSum(build(new Integer[]{0})), 0);
-        check("两负节点 [-2,-1] -> -1", sol.maxPathSum(build(new Integer[]{-2, -1})), -1);
-        check("三负节点 [-3,-2,-1] -> -1", sol.maxPathSum(build(new Integer[]{-3, -2, -1})), -1);
-        check("全负树 [-10,-20,-30,-40] -> -10",
-                sol.maxPathSum(build(new Integer[]{-10, -20, -30, -40})), -10);
-        check("根负孩子正 [2,-1] -> 2", sol.maxPathSum(build(new Integer[]{2, -1})), 2);
-        check("根负右孩子正 [1,-2,3] -> 4",
-                sol.maxPathSum(build(new Integer[]{1, -2, 3})), 4);
-        check("正根负孩子 [5,-2,-3] -> 5",
-                sol.maxPathSum(build(new Integer[]{5, -2, -3})), 5);
-        // 路径在内部拐弯：5 + 4 + 8 + 11 + 7? 构造链验证单支被丢弃
-        check("两侧正贡献 [1,2,3,4] -> 10",
-                sol.maxPathSum(build(new Integer[]{1, 2, 3, 4})), 10);
-        check("null root（防御性）", sol.maxPathSum(null), Integer.MIN_VALUE);
+    // 暴力解法：枚举任意两个节点作为路径端点，求 root 到两节点的路径并借公共前缀（LCA）算出路径和；
+    // 时间 O(n³)（n² 对端点 × 路径查找）/ 空间 O(n)
+    static class BruteForce {
+        public int maxPathSum(TreeNode root) {
+            if (root == null) {
+                return Integer.MIN_VALUE;
+            }
+            java.util.List<TreeNode> nodes = new java.util.ArrayList<>();
+            collect(root, nodes);
+            long best = Long.MIN_VALUE;
+            for (int i = 0; i < nodes.size(); i++) {
+                for (int j = i; j < nodes.size(); j++) {
+                    best = Math.max(best, pathSumBetween(root, nodes.get(i), nodes.get(j)));
+                }
+            }
+            return (int) best;
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private void collect(TreeNode node, java.util.List<TreeNode> nodes) {
+            if (node == null) {
+                return;
+            }
+            nodes.add(node);
+            collect(node.left, nodes);
+            collect(node.right, nodes);
+        }
+
+        private long pathSumBetween(TreeNode root, TreeNode a, TreeNode b) {
+            java.util.List<TreeNode> pathA = new java.util.ArrayList<>();
+            java.util.List<TreeNode> pathB = new java.util.ArrayList<>();
+            findPath(root, a, pathA);
+            findPath(root, b, pathB);
+            int i = 0;
+            while (i < pathA.size() && i < pathB.size() && pathA.get(i) == pathB.get(i)) {
+                i++;
+            }
+            // 公共前缀 0..i-1，最后一个公共节点即 LCA
+            long sum = 0;
+            for (int k = i - 1; k < pathA.size(); k++) {
+                sum += pathA.get(k).val;
+            }
+            for (int k = i; k < pathB.size(); k++) {
+                sum += pathB.get(k).val;
+            }
+            return sum;
+        }
+
+        private boolean findPath(TreeNode node, TreeNode target, java.util.List<TreeNode> path) {
+            if (node == null) {
+                return false;
+            }
+            path.add(node);
+            if (node == target) {
+                return true;
+            }
+            if (findPath(node.left, target, path) || findPath(node.right, target, path)) {
+                return true;
+            }
+            path.remove(path.size() - 1);
+            return false;
+        }
     }
 }

@@ -20,10 +20,7 @@
  */
 package m10_heap_topk;
 
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.List;
-import java.util.PriorityQueue;
+import java.util.*;
 
 public class Q05_LeetCode_0023_Merge_k_Sorted_Lists {
 
@@ -90,7 +87,53 @@ public class Q05_LeetCode_0023_Merge_k_Sorted_Lists {
                 }),
                 new int[]{1, 1, 1, 1, 1});
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example",
+                brute.mergeKLists(new ListNode[]{
+                        build(new int[]{1, 4, 5}),
+                        build(new int[]{1, 3, 4}),
+                        build(new int[]{2, 6})
+                }),
+                new int[]{1, 1, 2, 3, 4, 4, 5, 6});
+        check("[暴力] empty array", brute.mergeKLists(new ListNode[]{}), new int[]{});
+        check("[暴力] only empty list", brute.mergeKLists(new ListNode[]{null}), new int[]{});
+        check("[暴力] mixed null lists",
+                brute.mergeKLists(new ListNode[]{null, build(new int[]{1}), null, build(new int[]{0, 2})}),
+                new int[]{0, 1, 2});
+        check("[暴力] single list", brute.mergeKLists(new ListNode[]{build(new int[]{-10, -5, 0})}),
+                new int[]{-10, -5, 0});
+        check("[暴力] equal values",
+                brute.mergeKLists(new ListNode[]{
+                        build(new int[]{1, 1}),
+                        build(new int[]{1}),
+                        build(new int[]{1, 1})
+                }),
+                new int[]{1, 1, 1, 1, 1});
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：收集所有节点值，排序后重新建链表；时间 O(N log N) / 空间 O(N)
+    static class BruteForce {
+        public ListNode mergeKLists(ListNode[] lists) {
+            List<Integer> vals = new ArrayList<>();
+            if (lists != null) {
+                for (ListNode head : lists) {
+                    for (ListNode cur = head; cur != null; cur = cur.next) {
+                        vals.add(cur.val);
+                    }
+                }
+            }
+            Collections.sort(vals);
+            ListNode dummy = new ListNode(0);
+            ListNode tail = dummy;
+            for (int v : vals) {
+                tail.next = new ListNode(v);
+                tail = tail.next;
+            }
+            return dummy.next;
+        }
     }
 
     private static ListNode build(int[] vals) {

@@ -21,6 +21,9 @@
  */
 package m18_classic_hard;
 
+import java.util.ArrayDeque;
+import java.util.Deque;
+
 public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
 
     static class TreeNode {
@@ -81,6 +84,7 @@ public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
 
     public static void main(String[] args) {
         Codec codec = new Codec();
+        BruteForce brute = new BruteForce();
         int passed = 0, failed = 0;
 
         // 题面示例：[1,2,3,null,null,4,5]
@@ -121,8 +125,58 @@ public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
         System.out.printf("%-36s %s%n", "字面量反序列化后重序列化", literalOk ? "PASS" : "FAIL");
         if (literalOk) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍（每次使用全新树实例）
+        if (roundTrip(brute, new TreeNode(1,
+                        new TreeNode(2),
+                        new TreeNode(3, new TreeNode(4), new TreeNode(5))),
+                "题面示例 [1,2,3,null,null,4,5]")) passed++;
+        else failed++;
+        if (roundTrip(brute, null, "空树 null")) passed++;
+        else failed++;
+        if (roundTrip(brute, new TreeNode(7), "单节点 7")) passed++;
+        else failed++;
+        if (roundTrip(brute, new TreeNode(1, new TreeNode(2, new TreeNode(3), null), null),
+                "左斜链 1-2-3")) passed++;
+        else failed++;
+        if (roundTrip(brute, new TreeNode(1, null, new TreeNode(2, null, new TreeNode(3))),
+                "右斜链 1-2-3")) passed++;
+        else failed++;
+        if (roundTrip(brute, new TreeNode(-10,
+                        new TreeNode(-20), new TreeNode(-30, new TreeNode(0), null)),
+                "含 0 与负数")) passed++;
+        else failed++;
+        if (roundTrip(brute, new TreeNode(Integer.MIN_VALUE,
+                        new TreeNode(Integer.MAX_VALUE), null),
+                "int 极值节点")) passed++;
+        else failed++;
+
+        boolean bruteEmptyOk = brute.deserialize("") == null;
+        System.out.printf("%-36s %s%n", "[暴力] deserialize(\"\") == null",
+                bruteEmptyOk ? "PASS" : "FAIL");
+        if (bruteEmptyOk) passed++;
+        else failed++;
+
+        String bruteNullEncoded = brute.serialize(null);
+        boolean bruteNullOk = bruteNullEncoded != null && !bruteNullEncoded.isEmpty()
+                && brute.deserialize(bruteNullEncoded) == null;
+        System.out.printf("%-36s encoded=%s %s%n", "[暴力] null 序列化再反序列化",
+                bruteNullEncoded, bruteNullOk ? "PASS" : "FAIL");
+        if (bruteNullOk) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    private static boolean roundTrip(BruteForce brute, TreeNode root, String label) {
+        String encoded = brute.serialize(root);
+        TreeNode decoded = brute.deserialize(encoded);
+        String reEncoded = brute.serialize(decoded);
+        boolean ok = encoded != null && !encoded.isEmpty()
+                && encoded.equals(reEncoded)
+                && sameTree(root, decoded);
+        System.out.printf("%-32s encoded=%-28s %s%n", "[暴力] " + label, encoded, ok ? "PASS" : "FAIL");
+        return ok;
     }
 
     private static boolean roundTrip(Codec codec, TreeNode root, String label) {
@@ -132,5 +186,72 @@ public class Q06_LeetCode_0297_Serialize_and_Deserialize_Binary_Tree {
         boolean ok = encoded != null && encoded.equals(reEncoded);
         System.out.printf("%-32s encoded=%-28s %s%n", label, encoded, ok ? "PASS" : "FAIL");
         return ok;
+    }
+
+    private static boolean sameTree(TreeNode a, TreeNode b) {
+        if (a == null || b == null) {
+            return a == b;
+        }
+        return a.val == b.val && sameTree(a.left, b.left) && sameTree(a.right, b.right);
+    }
+
+    // 暴力解法：层序遍历序列化，空节点写 "#"；反序列化用队列按层重建左右孩子。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        // Encodes a tree to a single string.
+        public String serialize(TreeNode root) {
+            if (root == null) {
+                return "#,";
+            }
+            StringBuilder sb = new StringBuilder();
+            Deque<TreeNode> queue = new ArrayDeque<>();
+            sb.append(root.val).append(',');
+            queue.offer(root);
+            while (!queue.isEmpty()) {
+                TreeNode node = queue.poll();
+                if (node.left == null) {
+                    sb.append("#,");
+                } else {
+                    sb.append(node.left.val).append(',');
+                    queue.offer(node.left);
+                }
+                if (node.right == null) {
+                    sb.append("#,");
+                } else {
+                    sb.append(node.right.val).append(',');
+                    queue.offer(node.right);
+                }
+            }
+            return sb.toString();
+        }
+
+        // Decodes your encoded data to tree.
+        public TreeNode deserialize(String data) {
+            if (data == null || data.isEmpty()) {
+                return null;
+            }
+            String[] tokens = data.split(",");
+            if (tokens.length == 0 || "#".equals(tokens[0])) {
+                return null;
+            }
+            TreeNode root = new TreeNode(Integer.parseInt(tokens[0]));
+            Deque<TreeNode> queue = new ArrayDeque<>();
+            queue.offer(root);
+            int idx = 1;
+            while (!queue.isEmpty() && idx < tokens.length) {
+                TreeNode node = queue.poll();
+                if (idx < tokens.length && !"#".equals(tokens[idx])) {
+                    node.left = new TreeNode(Integer.parseInt(tokens[idx]));
+                    queue.offer(node.left);
+                }
+                idx++;
+                if (idx < tokens.length && !"#".equals(tokens[idx])) {
+                    node.right = new TreeNode(Integer.parseInt(tokens[idx]));
+                    queue.offer(node.right);
+                }
+                idx++;
+            }
+            return root;
+        }
     }
 }

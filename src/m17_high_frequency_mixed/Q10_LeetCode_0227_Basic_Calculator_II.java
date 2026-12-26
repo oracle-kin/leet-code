@@ -23,6 +23,11 @@
  */
 package m17_high_frequency_mixed;
 
+import java.util.ArrayDeque;
+import java.util.ArrayList;
+import java.util.Deque;
+import java.util.List;
+
 public class Q10_LeetCode_0227_Basic_Calculator_II {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
@@ -69,9 +74,6 @@ public class Q10_LeetCode_0227_Basic_Calculator_II {
         }
     }
 
-    private static int passed = 0;
-    private static int failed = 0;
-
     public static void main(String[] args) {
         Solution solution = new Solution();
 
@@ -94,7 +96,95 @@ public class Q10_LeetCode_0227_Basic_Calculator_II {
         check(solution.calculate("14-3/2"), 13, "减法 + 整除");
         check(solution.calculate("2147483647"), Integer.MAX_VALUE, "边界单值 MAX");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.calculate("3+2*2"), 7, "[暴力] 示例 3+2*2");
+        check(brute.calculate(" 3/2 "), 1, "[暴力] 示例 空格+除法 3/2");
+        check(brute.calculate(" 3+5 / 2 "), 5, "[暴力] 示例 混合空格 3+5/2");
+        check(brute.calculate("0"), 0, "[暴力] 单数字 0");
+        check(brute.calculate("42"), 42, "[暴力] 单数字 42");
+        check(brute.calculate(" 42 "), 42, "[暴力] 带空格单数字");
+        check(brute.calculate("1-1+1"), 1, "[暴力] 连续加减");
+        check(brute.calculate("0-1"), -1, "[暴力] 结果为负");
+        check(brute.calculate("2-3*4+5"), -5, "[暴力] 减法 + 乘法");
+        check(brute.calculate("100/2/5"), 10, "[暴力] 除法左结合");
+        check(brute.calculate("6/4*2"), 2, "[暴力] 先除后乘左结合");
+        check(brute.calculate("1+2*5/3+6/4*2"), 6, "[暴力] 混合优先级");
+        check(brute.calculate("12+3*4-6/2"), 21, "[暴力] 混合四则");
+        check(brute.calculate("14-3/2"), 13, "[暴力] 减法 + 整除");
+        check(brute.calculate("2147483647"), Integer.MAX_VALUE, "[暴力] 边界单值 MAX");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：先拆出数字与运算符，再用「数值栈 + 运算符栈」按优先级求值（遇高优先级先算）。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public int calculate(String s) {
+            List<Integer> nums = new ArrayList<>();
+            List<Character> ops = new ArrayList<>();
+            int i = 0;
+            while (i < s.length()) {
+                char c = s.charAt(i);
+                if (c == ' ') {
+                    i++;
+                } else if (Character.isDigit(c)) {
+                    int num = 0;
+                    while (i < s.length() && Character.isDigit(s.charAt(i))) {
+                        num = num * 10 + (s.charAt(i) - '0');
+                        i++;
+                    }
+                    nums.add(num);
+                } else {
+                    ops.add(c);
+                    i++;
+                }
+            }
+
+            Deque<Integer> values = new ArrayDeque<>();
+            Deque<Character> operators = new ArrayDeque<>();
+            values.push(nums.get(0));
+            for (int k = 0; k < ops.size(); k++) {
+                char op = ops.get(k);
+                while (!operators.isEmpty() && precedence(operators.peek()) >= precedence(op)) {
+                    apply(values, operators.pop());
+                }
+                operators.push(op);
+                values.push(nums.get(k + 1));
+            }
+            while (!operators.isEmpty()) {
+                apply(values, operators.pop());
+            }
+            return values.pop();
+        }
+
+        private void apply(Deque<Integer> values, char op) {
+            int b = values.pop();
+            int a = values.pop();
+            int r;
+            switch (op) {
+                case '+':
+                    r = a + b;
+                    break;
+                case '-':
+                    r = a - b;
+                    break;
+                case '*':
+                    r = a * b;
+                    break;
+                default:
+                    r = a / b;
+                    break;
+            }
+            values.push(r);
+        }
+
+        private int precedence(char op) {
+            return (op == '*' || op == '/') ? 2 : 1;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

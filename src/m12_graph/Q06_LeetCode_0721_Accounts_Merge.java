@@ -171,7 +171,133 @@ public class Q06_LeetCode_0721_Accounts_Merge {
                 List.of("Mary", "a@m", "b@m", "c@m")
         ));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example1", brute.accountsMerge(List.of(
+                List.of("John", "johnsmith@mail.com", "john_newyork@mail.com"),
+                List.of("John", "johnsmith@mail.com", "john00@mail.com"),
+                List.of("Mary", "mary@mail.com"),
+                List.of("John", "johnnybravo@mail.com")
+        )), List.of(
+                List.of("John", "johnsmith@mail.com", "john_newyork@mail.com", "john00@mail.com"),
+                List.of("John", "johnnybravo@mail.com"),
+                List.of("Mary", "mary@mail.com")
+        ));
+
+        check("[暴力] example2 five separate accounts", brute.accountsMerge(List.of(
+                List.of("Gabe", "Gabe0@m.co", "Gabe3@m.co", "Gabe1@m.co"),
+                List.of("Kevin", "Kevin3@m.co", "Kevin5@m.co", "Kevin8@m.co"),
+                List.of("Ethan", "Ethan5@m.co", "Ethan4@m.co", "Ethan0@m.co"),
+                List.of("Hanzo", "Hanzo3@m.co", "Hanzo1@m.co", "Hanzo2@m.co"),
+                List.of("Fern", "Fern5@m.co", "Fern1@m.co", "Fern0@m.co")
+        )), List.of(
+                List.of("Gabe", "Gabe0@m.co", "Gabe3@m.co", "Gabe1@m.co"),
+                List.of("Kevin", "Kevin3@m.co", "Kevin5@m.co", "Kevin8@m.co"),
+                List.of("Ethan", "Ethan5@m.co", "Ethan4@m.co", "Ethan0@m.co"),
+                List.of("Hanzo", "Hanzo3@m.co", "Hanzo1@m.co", "Hanzo2@m.co"),
+                List.of("Fern", "Fern5@m.co", "Fern1@m.co", "Fern0@m.co")
+        ));
+
+        check("[暴力] same name no shared email stays separate", brute.accountsMerge(List.of(
+                List.of("John", "a@m.co"),
+                List.of("John", "b@m.co")
+        )), List.of(
+                List.of("John", "a@m.co"),
+                List.of("John", "b@m.co")
+        ));
+
+        check("[暴力] chain merge", brute.accountsMerge(List.of(
+                List.of("A", "e1@m", "e2@m"),
+                List.of("A", "e2@m", "e3@m"),
+                List.of("A", "e3@m", "e4@m")
+        )), List.of(
+                List.of("A", "e1@m", "e2@m", "e3@m", "e4@m")
+        ));
+
+        check("[暴力] non-adjacent shared email", brute.accountsMerge(List.of(
+                List.of("A", "x@m", "y@m"),
+                List.of("A", "z@m", "x@m")
+        )), List.of(
+                List.of("A", "x@m", "y@m", "z@m")
+        ));
+
+        check("[暴力] duplicate single-email account", brute.accountsMerge(List.of(
+                List.of("A", "x@m"),
+                List.of("A", "x@m")
+        )), List.of(
+                List.of("A", "x@m")
+        ));
+
+        check("[暴力] single account unsorted emails", brute.accountsMerge(List.of(
+                List.of("Mary", "c@m", "a@m", "b@m")
+        )), List.of(
+                List.of("Mary", "a@m", "b@m", "c@m")
+        ));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：两两账户比较是否有共同邮箱并连边，再对连通分量收集、排序所有邮箱。
+    // 时间 O(A²·E) / 空间 O(A + E)。
+    static class BruteForce {
+        public List<List<String>> accountsMerge(List<List<String>> accounts) {
+            int n = accounts.size();
+            List<List<Integer>> adj = new ArrayList<>(n);
+            for (int i = 0; i < n; i++) {
+                adj.add(new ArrayList<>());
+            }
+            for (int i = 0; i < n; i++) {
+                for (int j = i + 1; j < n; j++) {
+                    if (shareEmail(accounts.get(i), accounts.get(j))) {
+                        adj.get(i).add(j);
+                        adj.get(j).add(i);
+                    }
+                }
+            }
+
+            boolean[] visited = new boolean[n];
+            List<List<String>> res = new ArrayList<>();
+            ArrayDeque<Integer> queue = new ArrayDeque<>();
+            for (int i = 0; i < n; i++) {
+                if (visited[i]) {
+                    continue;
+                }
+                Set<String> emails = new HashSet<>();
+                visited[i] = true;
+                queue.offer(i);
+                while (!queue.isEmpty()) {
+                    int cur = queue.poll();
+                    List<String> account = accounts.get(cur);
+                    for (int k = 1; k < account.size(); k++) {
+                        emails.add(account.get(k));
+                    }
+                    for (int next : adj.get(cur)) {
+                        if (!visited[next]) {
+                            visited[next] = true;
+                            queue.offer(next);
+                        }
+                    }
+                }
+                List<String> merged = new ArrayList<>(emails);
+                Collections.sort(merged);
+                List<String> group = new ArrayList<>(merged.size() + 1);
+                group.add(accounts.get(i).get(0));
+                group.addAll(merged);
+                res.add(group);
+            }
+            return res;
+        }
+
+        private boolean shareEmail(List<String> a, List<String> b) {
+            for (int i = 1; i < a.size(); i++) {
+                for (int j = 1; j < b.size(); j++) {
+                    if (a.get(i).equals(b.get(j))) {
+                        return true;
+                    }
+                }
+            }
+            return false;
+        }
     }
 
     // 归一化：组内邮箱排序、组间排序后再比较

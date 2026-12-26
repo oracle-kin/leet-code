@@ -28,6 +28,45 @@ package m04_sliding_window;
 
 public class Q06_LeetCode_1004_Max_Consecutive_Ones_III {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        check(solution.longestOnes(new int[] {1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2), 6, "题面示例 1");
+        check(solution.longestOnes(new int[] {0, 0, 1, 1, 1, 0, 0}, 0), 3, "题面示例 2");
+
+        // 边界
+        check(solution.longestOnes(new int[] {1, 1, 1, 1}, 0), 4, "全 1 k=0");
+        check(solution.longestOnes(new int[] {0, 0, 0}, 0), 0, "全 0 k=0");
+        check(solution.longestOnes(new int[] {0, 0, 0}, 3), 3, "全 0 k 足够");
+        check(solution.longestOnes(new int[] {1, 0, 1, 0, 1}, 1), 3, "交替 k=1");
+        check(solution.longestOnes(new int[] {1, 0, 1, 0, 1}, 2), 5, "交替 k=2");
+        check(solution.longestOnes(new int[] {}, 0), 0, "空数组");
+        check(solution.longestOnes(new int[] {0}, 1), 1, "单 0 k=1");
+        check(solution.longestOnes(new int[] {0}, 0), 0, "单 0 k=0");
+        check(solution.longestOnes(new int[] {1, 0, 0, 1, 1, 1, 0, 1}, 1), 5, "中间连续 1");
+        check(solution.longestOnes(new int[] {1, 1, 0, 1, 1}, 0), 2, "k=0 两端");
+        check(solution.longestOnes(new int[] {1, 1, 0, 1, 1}, 1), 5, "k=1 覆盖全串");
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.longestOnes(new int[]{1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2), 6, "[暴力] 题面示例 1");
+        check(brute.longestOnes(new int[]{0, 0, 1, 1, 1, 0, 0}, 0), 3, "[暴力] 题面示例 2");
+        check(brute.longestOnes(new int[]{1, 1, 1, 1}, 0), 4, "[暴力] 全 1 k=0");
+        check(brute.longestOnes(new int[]{0, 0, 0}, 0), 0, "[暴力] 全 0 k=0");
+        check(brute.longestOnes(new int[]{0, 0, 0}, 3), 3, "[暴力] 全 0 k 足够");
+        check(brute.longestOnes(new int[]{1, 0, 1, 0, 1}, 1), 3, "[暴力] 交替 k=1");
+        check(brute.longestOnes(new int[]{1, 0, 1, 0, 1}, 2), 5, "[暴力] 交替 k=2");
+        check(brute.longestOnes(new int[]{}, 0), 0, "[暴力] 空数组");
+        check(brute.longestOnes(new int[]{0}, 1), 1, "[暴力] 单 0 k=1");
+        check(brute.longestOnes(new int[]{0}, 0), 0, "[暴力] 单 0 k=0");
+        check(brute.longestOnes(new int[]{1, 0, 0, 1, 1, 1, 0, 1}, 1), 5, "[暴力] 中间连续 1");
+        check(brute.longestOnes(new int[]{1, 1, 0, 1, 1}, 0), 2, "[暴力] k=0 两端");
+        check(brute.longestOnes(new int[]{1, 1, 0, 1, 1}, 1), 5, "[暴力] k=1 覆盖全串");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int longestOnes(int[] nums, int k) {
@@ -58,27 +97,28 @@ public class Q06_LeetCode_1004_Max_Consecutive_Ones_III {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        check(solution.longestOnes(new int[] {1, 1, 1, 0, 0, 0, 1, 1, 1, 1, 0}, 2), 6, "题面示例 1");
-        check(solution.longestOnes(new int[] {0, 0, 1, 1, 1, 0, 0}, 0), 3, "题面示例 2");
-
-        // 边界
-        check(solution.longestOnes(new int[] {1, 1, 1, 1}, 0), 4, "全 1 k=0");
-        check(solution.longestOnes(new int[] {0, 0, 0}, 0), 0, "全 0 k=0");
-        check(solution.longestOnes(new int[] {0, 0, 0}, 3), 3, "全 0 k 足够");
-        check(solution.longestOnes(new int[] {1, 0, 1, 0, 1}, 1), 3, "交替 k=1");
-        check(solution.longestOnes(new int[] {1, 0, 1, 0, 1}, 2), 5, "交替 k=2");
-        check(solution.longestOnes(new int[] {}, 0), 0, "空数组");
-        check(solution.longestOnes(new int[] {0}, 1), 1, "单 0 k=1");
-        check(solution.longestOnes(new int[] {0}, 0), 0, "单 0 k=0");
-        check(solution.longestOnes(new int[] {1, 0, 0, 1, 1, 1, 0, 1}, 1), 5, "中间连续 1");
-        check(solution.longestOnes(new int[] {1, 1, 0, 1, 1}, 0), 2, "k=0 两端");
-        check(solution.longestOnes(new int[] {1, 1, 0, 1, 1}, 1), 5, "k=1 覆盖全串");
-
-        summary();
+    // 暴力解法：枚举每个左端点，向右累加 0 的个数，记录 0 不超过 k 的最长区间。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int longestOnes(int[] nums, int k) {
+            if (nums == null || nums.length == 0) {
+                return 0;
+            }
+            int best = 0;
+            for (int left = 0; left < nums.length; left++) {
+                int zeros = 0;
+                for (int right = left; right < nums.length; right++) {
+                    if (nums[right] == 0) {
+                        zeros++;
+                    }
+                    if (zeros > k) {
+                        break;
+                    }
+                    best = Math.max(best, right - left + 1);
+                }
+            }
+            return best;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

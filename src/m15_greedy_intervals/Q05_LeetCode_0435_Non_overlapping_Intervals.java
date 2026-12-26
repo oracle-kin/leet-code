@@ -95,7 +95,100 @@ public class Q05_LeetCode_0435_Non_overlapping_Intervals {
         System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
                 "int 极值区间端点相接", r8, 0, r8 == 0 ? "PASS" : "FAIL");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+
+        int b1 = brute.eraseOverlapIntervals(new int[][]{{1, 2}, {2, 3}, {3, 4}, {1, 3}});
+        passed += b1 == 1 ? 1 : 0;
+        failed += b1 == 1 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2],[2,3],[3,4],[1,3]]", b1, 1, b1 == 1 ? "PASS" : "FAIL");
+
+        int b2 = brute.eraseOverlapIntervals(new int[][]{{1, 2}, {1, 2}, {1, 2}});
+        passed += b2 == 2 ? 1 : 0;
+        failed += b2 == 2 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2],[1,2],[1,2]]", b2, 2, b2 == 2 ? "PASS" : "FAIL");
+
+        int b3 = brute.eraseOverlapIntervals(new int[][]{{1, 2}, {2, 3}});
+        passed += b3 == 0 ? 1 : 0;
+        failed += b3 == 0 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2],[2,3]] 端点相接", b3, 0, b3 == 0 ? "PASS" : "FAIL");
+
+        int b4 = brute.eraseOverlapIntervals(new int[][]{{1, 2}});
+        passed += b4 == 0 ? 1 : 0;
+        failed += b4 == 0 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,2]] 单区间", b4, 0, b4 == 0 ? "PASS" : "FAIL");
+
+        int b5 = brute.eraseOverlapIntervals(new int[][]{});
+        passed += b5 == 0 ? 1 : 0;
+        failed += b5 == 0 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [] 空数组", b5, 0, b5 == 0 ? "PASS" : "FAIL");
+
+        int b6 = brute.eraseOverlapIntervals(new int[][]{{1, 10}, {2, 3}, {4, 5}, {6, 7}});
+        passed += b6 == 1 ? 1 : 0;
+        failed += b6 == 1 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] [[1,10],[2,3],[4,5],[6,7]]", b6, 1, b6 == 1 ? "PASS" : "FAIL");
+
+        int b7 = brute.eraseOverlapIntervals(new int[][]{
+                {Integer.MIN_VALUE, Integer.MAX_VALUE}, {Integer.MIN_VALUE, Integer.MAX_VALUE}});
+        passed += b7 == 1 ? 1 : 0;
+        failed += b7 == 1 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] 两个 int 极值区间重叠", b7, 1, b7 == 1 ? "PASS" : "FAIL");
+
+        int b8 = brute.eraseOverlapIntervals(new int[][]{
+                {Integer.MIN_VALUE, 0}, {0, Integer.MAX_VALUE}});
+        passed += b8 == 0 ? 1 : 0;
+        failed += b8 == 0 ? 0 : 1;
+        System.out.printf("%-44s actual=%-3d expected=%-3d %s%n",
+                "[暴力] int 极值区间端点相接", b8, 0, b8 == 0 ? "PASS" : "FAIL");
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：枚举保留区间的所有子集（位掩码），检查子集内区间两两不重叠，保留最多者。
+    // 时间 O(2^n * n^2) / 空间 O(1)（不计输入）。
+    static class BruteForce {
+        public int eraseOverlapIntervals(int[][] intervals) {
+            if (intervals == null || intervals.length <= 1) {
+                return 0;
+            }
+            int n = intervals.length;
+            int maxKept = 0;
+            for (int mask = 0; mask < (1 << n); mask++) {
+                int kept = Integer.bitCount(mask);
+                if (kept <= maxKept) {
+                    continue;
+                }
+                if (isNonOverlapping(intervals, mask)) {
+                    maxKept = kept;
+                }
+            }
+            return n - maxKept;
+        }
+
+        private boolean isNonOverlapping(int[][] intervals, int mask) {
+            for (int i = 0; i < intervals.length; i++) {
+                if ((mask & (1 << i)) == 0) {
+                    continue;
+                }
+                for (int j = i + 1; j < intervals.length; j++) {
+                    if ((mask & (1 << j)) == 0) {
+                        continue;
+                    }
+                    // 闭区间：端点相接不算重叠，可共存
+                    if (!(intervals[i][1] <= intervals[j][0] || intervals[j][1] <= intervals[i][0])) {
+                        return false;
+                    }
+                }
+            }
+            return true;
+        }
     }
 }

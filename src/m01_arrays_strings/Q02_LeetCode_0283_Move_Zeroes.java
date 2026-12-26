@@ -59,11 +59,54 @@ public class Q02_LeetCode_0283_Move_Zeroes {
         int[] d = {};
         s.moveZeroes(d);
         check(d, new int[]{});
+
+        // 暴力解法：同一批用例再跑一遍（使用全新输入）
+        BruteForce brute = new BruteForce();
+        int[] ba = {0, 1, 0, 3, 12};
+        brute.moveZeroes(ba);
+        check(ba, new int[]{1, 3, 12, 0, 0}, "[暴力] 0,1,0,3,12");
+
+        int[] bb = {0};
+        brute.moveZeroes(bb);
+        check(bb, new int[]{0}, "[暴力] 单元素 0");
+
+        int[] bc = {1, 2, 3};
+        brute.moveZeroes(bc);
+        check(bc, new int[]{1, 2, 3}, "[暴力] 无 0");
+
+        int[] bd = {};
+        brute.moveZeroes(bd);
+        check(bd, new int[]{}, "[暴力] 空数组");
+    }
+
+    private static void check(int[] actual, int[] expected, String label) {
+        System.out.println(label + " "
+                + (Arrays.equals(actual, expected) ? "PASS" : "FAIL")
+                + " actual=" + Arrays.toString(actual)
+                + " expected=" + Arrays.toString(expected));
     }
 
     private static void check(int[] actual, int[] expected) {
         System.out.println((Arrays.equals(actual, expected) ? "PASS" : "FAIL")
                 + " actual=" + Arrays.toString(actual)
                 + " expected=" + Arrays.toString(expected));
+    }
+
+    // 暴力解法：新建数组先放非零元素，剩余位置补零，最后拷贝回原数组。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public void moveZeroes(int[] nums) {
+            int[] result = new int[nums.length];
+            int idx = 0;
+            for (int x : nums) {
+                if (x != 0) {
+                    result[idx++] = x;
+                }
+            }
+            // result 剩余位置默认就是 0
+            for (int i = 0; i < nums.length; i++) {
+                nums[i] = result[i];
+            }
+        }
     }
 }

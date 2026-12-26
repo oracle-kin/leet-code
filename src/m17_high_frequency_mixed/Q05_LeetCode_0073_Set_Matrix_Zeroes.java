@@ -26,6 +26,89 @@ import java.util.Arrays;
 
 public class Q05_LeetCode_0073_Set_Matrix_Zeroes {
 
+    public static void main(String[] args) {
+        Solution solution = new Solution();
+
+        // 题面示例
+        int[][] m1 = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};
+        solution.setZeroes(m1);
+        check(m1, new int[][]{{1, 0, 1}, {0, 0, 0}, {1, 0, 1}}, "示例 3x3 中心 0");
+
+        int[][] m2 = {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}};
+        solution.setZeroes(m2);
+        check(m2, new int[][]{{0, 0, 0, 0}, {0, 4, 5, 0}, {0, 3, 1, 0}}, "示例 3x4 首尾 0");
+
+        // 边界：无 0、单格、只有第 0 行/列有 0、内部 0 影响首行首列、重复 0
+        int[][] m3 = {{1, 2, 3}, {4, 5, 6}};
+        solution.setZeroes(m3);
+        check(m3, new int[][]{{1, 2, 3}, {4, 5, 6}}, "无 0 不变");
+
+        int[][] m4 = {{0}};
+        solution.setZeroes(m4);
+        check(m4, new int[][]{{0}}, "1x1 为 0");
+
+        int[][] m5 = {{1, 0, 3}, {4, 5, 6}};
+        solution.setZeroes(m5);
+        check(m5, new int[][]{{0, 0, 0}, {4, 0, 6}}, "第 0 行有 0");
+
+        int[][] m6 = {{0, 1}, {2, 3}};
+        solution.setZeroes(m6);
+        check(m6, new int[][]{{0, 0}, {0, 3}}, "第 0 列有 0");
+
+        int[][] m7 = {{1, 2, 3}, {4, 0, 6}, {7, 8, 9}};
+        solution.setZeroes(m7);
+        check(m7, new int[][]{{1, 0, 3}, {0, 0, 0}, {7, 0, 9}}, "内部 0 标记首行首列");
+
+        int[][] m8 = {{1, 1}, {0, 0}};
+        solution.setZeroes(m8);
+        check(m8, new int[][]{{0, 0}, {0, 0}}, "整行为 0");
+
+        int[][] m9 = {{0, 1}, {2, 3}, {4, 5}};
+        solution.setZeroes(m9);
+        check(m9, new int[][]{{0, 0}, {0, 3}, {0, 5}}, "第 0 行 0 影响整列");
+
+        // 暴力解法：同一批用例再跑一遍（每次使用全新矩阵）
+        BruteForce brute = new BruteForce();
+
+        int[][] bm1 = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};
+        brute.setZeroes(bm1);
+        check(bm1, new int[][]{{1, 0, 1}, {0, 0, 0}, {1, 0, 1}}, "[暴力] 示例 3x3 中心 0");
+
+        int[][] bm2 = {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}};
+        brute.setZeroes(bm2);
+        check(bm2, new int[][]{{0, 0, 0, 0}, {0, 4, 5, 0}, {0, 3, 1, 0}}, "[暴力] 示例 3x4 首尾 0");
+
+        int[][] bm3 = {{1, 2, 3}, {4, 5, 6}};
+        brute.setZeroes(bm3);
+        check(bm3, new int[][]{{1, 2, 3}, {4, 5, 6}}, "[暴力] 无 0 不变");
+
+        int[][] bm4 = {{0}};
+        brute.setZeroes(bm4);
+        check(bm4, new int[][]{{0}}, "[暴力] 1x1 为 0");
+
+        int[][] bm5 = {{1, 0, 3}, {4, 5, 6}};
+        brute.setZeroes(bm5);
+        check(bm5, new int[][]{{0, 0, 0}, {4, 0, 6}}, "[暴力] 第 0 行有 0");
+
+        int[][] bm6 = {{0, 1}, {2, 3}};
+        brute.setZeroes(bm6);
+        check(bm6, new int[][]{{0, 0}, {0, 3}}, "[暴力] 第 0 列有 0");
+
+        int[][] bm7 = {{1, 2, 3}, {4, 0, 6}, {7, 8, 9}};
+        brute.setZeroes(bm7);
+        check(bm7, new int[][]{{1, 0, 3}, {0, 0, 0}, {7, 0, 9}}, "[暴力] 内部 0 标记首行首列");
+
+        int[][] bm8 = {{1, 1}, {0, 0}};
+        brute.setZeroes(bm8);
+        check(bm8, new int[][]{{0, 0}, {0, 0}}, "[暴力] 整行为 0");
+
+        int[][] bm9 = {{0, 1}, {2, 3}, {4, 5}};
+        brute.setZeroes(bm9);
+        check(bm9, new int[][]{{0, 0}, {0, 3}, {0, 5}}, "[暴力] 第 0 行 0 影响整列");
+
+        summary();
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public void setZeroes(int[][] matrix) {
@@ -82,48 +165,30 @@ public class Q05_LeetCode_0073_Set_Matrix_Zeroes {
     private static int passed = 0;
     private static int failed = 0;
 
-    public static void main(String[] args) {
-        Solution solution = new Solution();
-
-        // 题面示例
-        int[][] m1 = {{1, 1, 1}, {1, 0, 1}, {1, 1, 1}};
-        solution.setZeroes(m1);
-        check(m1, new int[][]{{1, 0, 1}, {0, 0, 0}, {1, 0, 1}}, "示例 3x3 中心 0");
-
-        int[][] m2 = {{0, 1, 2, 0}, {3, 4, 5, 2}, {1, 3, 1, 5}};
-        solution.setZeroes(m2);
-        check(m2, new int[][]{{0, 0, 0, 0}, {0, 4, 5, 0}, {0, 3, 1, 0}}, "示例 3x4 首尾 0");
-
-        // 边界：无 0、单格、只有第 0 行/列有 0、内部 0 影响首行首列、重复 0
-        int[][] m3 = {{1, 2, 3}, {4, 5, 6}};
-        solution.setZeroes(m3);
-        check(m3, new int[][]{{1, 2, 3}, {4, 5, 6}}, "无 0 不变");
-
-        int[][] m4 = {{0}};
-        solution.setZeroes(m4);
-        check(m4, new int[][]{{0}}, "1x1 为 0");
-
-        int[][] m5 = {{1, 0, 3}, {4, 5, 6}};
-        solution.setZeroes(m5);
-        check(m5, new int[][]{{0, 0, 0}, {4, 0, 6}}, "第 0 行有 0");
-
-        int[][] m6 = {{0, 1}, {2, 3}};
-        solution.setZeroes(m6);
-        check(m6, new int[][]{{0, 0}, {0, 3}}, "第 0 列有 0");
-
-        int[][] m7 = {{1, 2, 3}, {4, 0, 6}, {7, 8, 9}};
-        solution.setZeroes(m7);
-        check(m7, new int[][]{{1, 0, 3}, {0, 0, 0}, {7, 0, 9}}, "内部 0 标记首行首列");
-
-        int[][] m8 = {{1, 1}, {0, 0}};
-        solution.setZeroes(m8);
-        check(m8, new int[][]{{0, 0}, {0, 0}}, "整行为 0");
-
-        int[][] m9 = {{0, 1}, {2, 3}, {4, 5}};
-        solution.setZeroes(m9);
-        check(m9, new int[][]{{0, 0}, {0, 3}, {0, 5}}, "第 0 行 0 影响整列");
-
-        summary();
+    // 暴力解法：先记录所有含 0 的行和列，再统一置零。
+    // 时间 O(mn) / 空间 O(m+n)。
+    static class BruteForce {
+        public void setZeroes(int[][] matrix) {
+            int m = matrix.length;
+            int n = matrix[0].length;
+            boolean[] rowZero = new boolean[m];
+            boolean[] colZero = new boolean[n];
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (matrix[i][j] == 0) {
+                        rowZero[i] = true;
+                        colZero[j] = true;
+                    }
+                }
+            }
+            for (int i = 0; i < m; i++) {
+                for (int j = 0; j < n; j++) {
+                    if (rowZero[i] || colZero[j]) {
+                        matrix[i][j] = 0;
+                    }
+                }
+            }
+        }
     }
 
     private static void check(int[][] actual, int[][] expected, String label) {

@@ -59,6 +59,28 @@ public class Q01_LeetCode_0026_Remove_Duplicates_from_Sorted_Array {
         checkPrefix(d, s.removeDuplicates(d), new int[]{1});
         int[] e = {};
         checkPrefix(e, s.removeDuplicates(e), new int[]{});
+
+        // 暴力解法：同一批用例再跑一遍（使用全新输入）
+        BruteForce brute = new BruteForce();
+        int[] ba = {1, 1, 2};
+        checkPrefix(ba, brute.removeDuplicates(ba), new int[]{1, 2}, "[暴力] 1,1,2");
+        int[] bb = {0, 0, 1, 1, 1, 2, 2, 3, 3, 4};
+        checkPrefix(bb, brute.removeDuplicates(bb), new int[]{0, 1, 2, 3, 4}, "[暴力] 长重复数组");
+        int[] bc = {-3, -1, -1, 0, 0, 2};
+        checkPrefix(bc, brute.removeDuplicates(bc), new int[]{-3, -1, 0, 2}, "[暴力] 负数与 0");
+        int[] bd = {1};
+        checkPrefix(bd, brute.removeDuplicates(bd), new int[]{1}, "[暴力] 单元素");
+        int[] be = {};
+        checkPrefix(be, brute.removeDuplicates(be), new int[]{}, "[暴力] 空数组");
+    }
+
+    private static void checkPrefix(int[] nums, int k, int[] expected, String label) {
+        // 只比对前 k 个元素，后面残留值不计
+        int[] actual = Arrays.copyOf(nums, k);
+        System.out.println(label + " "
+                + (Arrays.equals(actual, expected) ? "PASS" : "FAIL")
+                + " k=" + k + " actual=" + Arrays.toString(actual)
+                + " expected=" + Arrays.toString(expected));
     }
 
     private static void checkPrefix(int[] nums, int k, int[] expected) {
@@ -67,5 +89,28 @@ public class Q01_LeetCode_0026_Remove_Duplicates_from_Sorted_Array {
         System.out.println((Arrays.equals(actual, expected) ? "PASS" : "FAIL")
                 + " k=" + k + " actual=" + Arrays.toString(actual)
                 + " expected=" + Arrays.toString(expected));
+    }
+
+    // 暴力解法：对每个元素向后扫描去重，发现重复就把它后面的元素整体前移一格。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int removeDuplicates(int[] nums) {
+            int len = nums.length;
+            for (int i = 0; i < len; i++) {
+                int j = i + 1;
+                while (j < len) {
+                    if (nums[j] == nums[i]) {
+                        // 整体前移一格，删除重复元素
+                        for (int t = j; t < len - 1; t++) {
+                            nums[t] = nums[t + 1];
+                        }
+                        len--;
+                    } else {
+                        j++;
+                    }
+                }
+            }
+            return len;
+        }
     }
 }

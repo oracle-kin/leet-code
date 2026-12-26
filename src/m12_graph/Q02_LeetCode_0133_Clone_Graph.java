@@ -76,13 +76,61 @@ public class Q02_LeetCode_0133_Clone_Graph {
         checkGraph("example 4-node cycle", new int[][]{{2, 4}, {1, 3}, {2, 4}, {1, 3}});
         checkGraph("path 3 nodes", new int[][]{{2}, {1, 3}, {2}});
 
+        // 暴力解法：同一批用例再跑一遍（每次构造全新输入图，验证深拷贝）
+        check("[暴力] null node", null, new BruteForce().cloneGraph(null));
+        checkGraphBrute("[暴力] single node", new int[][]{{}});
+        checkGraphBrute("[暴力] two-node edge", new int[][]{{2}, {1}});
+        checkGraphBrute("[暴力] example 4-node cycle", new int[][]{{2, 4}, {1, 3}, {2, 4}, {1, 3}});
+        checkGraphBrute("[暴力] path 3 nodes", new int[][]{{2}, {1, 3}, {2}});
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    private static void checkGraphBrute(String name, int[][] adj) {
+        Node original = buildGraph(adj);
+        Node cloned = new BruteForce().cloneGraph(original);
+        check(name, original, cloned);
     }
 
     private static void checkGraph(String name, int[][] adj) {
         Node original = buildGraph(adj);
         Node cloned = new Solution().cloneGraph(original);
         check(name, original, cloned);
+    }
+
+    // 暴力解法：先按节点值创建所有新节点，再遍历原图逐条复制邻接边；用 map 处理环。
+    // 时间 O(V+E) / 空间 O(V)。
+    static class BruteForce {
+        public Node cloneGraph(Node node) {
+            if (node == null) {
+                return null;
+            }
+            Map<Node, Node> oldToNew = new IdentityHashMap<>();
+            List<Node> originalNodes = new ArrayList<>();
+            ArrayDeque<Node> queue = new ArrayDeque<>();
+
+            oldToNew.put(node, new Node(node.val));
+            queue.offer(node);
+            while (!queue.isEmpty()) {
+                Node cur = queue.poll();
+                originalNodes.add(cur);
+                for (Node nb : cur.neighbors) {
+                    if (!oldToNew.containsKey(nb)) {
+                        oldToNew.put(nb, new Node(nb.val));
+                        queue.offer(nb);
+                    }
+                }
+            }
+
+            // 所有新节点已创建，再逐条复制邻接边（环直接指向已创建的新节点）
+            for (Node cur : originalNodes) {
+                Node copy = oldToNew.get(cur);
+                for (Node nb : cur.neighbors) {
+                    copy.neighbors.add(oldToNew.get(nb));
+                }
+            }
+            return oldToNew.get(node);
+        }
     }
 
     private static Node buildGraph(int[][] adj) {

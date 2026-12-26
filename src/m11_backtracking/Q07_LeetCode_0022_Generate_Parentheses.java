@@ -67,7 +67,48 @@ public class Q07_LeetCode_0022_Generate_Parentheses {
                         "(()(()))", "(()()())", "(()())()", "(())(())", "(())()()",
                         "()((()))", "()(()())", "()(())()", "()()(())", "()()()()"));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] n=1", brute.generateParenthesis(1), List.of("()"));
+        check("[暴力] n=2", brute.generateParenthesis(2), List.of("(())", "()()"));
+        check("[暴力] n=3", brute.generateParenthesis(3),
+                List.of("((()))", "(()())", "(())()", "()(())", "()()()"));
+        check("[暴力] n=4", brute.generateParenthesis(4),
+                List.of("(((())))", "((()()))", "((())())", "((()))()",
+                        "(()(()))", "(()()())", "(()())()", "(())(())", "(())()()",
+                        "()((()))", "()(()())", "()(())()", "()()(())", "()()()()"));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：枚举全部 2^(2n) 个括号串，再逐个检查前缀是否合法；时间 O(n·2^(2n)) / 空间 O(2^(2n))
+    static class BruteForce {
+        public List<String> generateParenthesis(int n) {
+            List<String> res = new ArrayList<>();
+            int total = 2 * n;
+            for (int mask = 0; mask < (1 << total); mask++) {
+                StringBuilder sb = new StringBuilder(total);
+                for (int i = 0; i < total; i++) {
+                    sb.append((mask & (1 << i)) != 0 ? '(' : ')');
+                }
+                String candidate = sb.toString();
+                if (isValid(candidate)) {
+                    res.add(candidate);
+                }
+            }
+            return res;
+        }
+
+        private boolean isValid(String s) {
+            int balance = 0;
+            for (int i = 0; i < s.length(); i++) {
+                balance += s.charAt(i) == '(' ? 1 : -1;
+                if (balance < 0) {
+                    return false;
+                }
+            }
+            return balance == 0;
+        }
     }
 
     private static void check(String name, List<String> actual, List<String> expected) {

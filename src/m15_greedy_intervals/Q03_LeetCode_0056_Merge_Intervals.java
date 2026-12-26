@@ -75,8 +75,71 @@ public class Q03_LeetCode_0056_Merge_Intervals {
         if (check(solution.merge(new int[][]{{Integer.MIN_VALUE, Integer.MAX_VALUE}, {0, 0}}),
                 new int[][]{{Integer.MIN_VALUE, Integer.MAX_VALUE}}, "int 极值包含")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        if (check(brute.merge(new int[][]{{1, 3}, {2, 6}, {8, 10}, {15, 18}}),
+                new int[][]{{1, 6}, {8, 10}, {15, 18}}, "[暴力] [[1,3],[2,6],[8,10],[15,18]]")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{1, 4}, {4, 5}}),
+                new int[][]{{1, 5}}, "[暴力] [[1,4],[4,5]] 端点相接")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{1, 4}, {0, 2}, {3, 5}}),
+                new int[][]{{0, 5}}, "[暴力] [[1,4],[0,2],[3,5]] 乱序")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{1, 2}}),
+                new int[][]{{1, 2}}, "[暴力] [[1,2]] 单区间")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{}),
+                new int[][]{}, "[暴力] [] 空数组")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{1, 10}, {2, 3}, {4, 5}}),
+                new int[][]{{1, 10}}, "[暴力] [[1,10],[2,3],[4,5]] 包含")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{Integer.MIN_VALUE, 0}, {1, Integer.MAX_VALUE}}),
+                new int[][]{{Integer.MIN_VALUE, 0}, {1, Integer.MAX_VALUE}}, "[暴力] int 极值不相交")) passed++;
+        else failed++;
+        if (check(brute.merge(new int[][]{{Integer.MIN_VALUE, Integer.MAX_VALUE}, {0, 0}}),
+                new int[][]{{Integer.MIN_VALUE, Integer.MAX_VALUE}}, "[暴力] int 极值包含")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：反复两两扫描区间，把相交（含端点相接）的两个区间合并，直到一轮扫描没有任何合并。
+    // 时间 O(n^3) 最坏 / 空间 O(n)。
+    static class BruteForce {
+        public int[][] merge(int[][] intervals) {
+            if (intervals == null || intervals.length == 0) {
+                return new int[0][0];
+            }
+            List<int[]> list = new ArrayList<>();
+            for (int[] in : intervals) {
+                list.add(new int[]{in[0], in[1]});
+            }
+            boolean changed = true;
+            while (changed) {
+                changed = false;
+                for (int i = 0; i < list.size() && !changed; i++) {
+                    for (int j = i + 1; j < list.size(); j++) {
+                        int[] a = list.get(i);
+                        int[] b = list.get(j);
+                        // 闭区间相交（端点相接也算）
+                        if (a[0] <= b[1] && b[0] <= a[1]) {
+                            int[] merged = {Math.min(a[0], b[0]), Math.max(a[1], b[1])};
+                            list.remove(j);
+                            list.remove(i);
+                            list.add(merged);
+                            changed = true;
+                            break;
+                        }
+                    }
+                }
+            }
+            int[][] res = list.toArray(new int[0][]);
+            Arrays.sort(res, (a, b) -> Integer.compare(a[0], b[0]));
+            return res;
+        }
     }
 
     private static boolean check(int[][] actual, int[][] expected, String label) {

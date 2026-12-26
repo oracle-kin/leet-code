@@ -25,6 +25,30 @@ import java.util.Arrays;
 
 public class Q04_LeetCode_0121_Best_Time_to_Buy_and_Sell_Stock {
 
+    public static void main(String[] args) {
+        Solution s = new Solution();
+        check(new int[]{7, 1, 5, 3, 6, 4}, 5, s.maxProfit(new int[]{7, 1, 5, 3, 6, 4}));
+        check(new int[]{7, 6, 4, 3, 1}, 0, s.maxProfit(new int[]{7, 6, 4, 3, 1}));
+        check(new int[]{1}, 0, s.maxProfit(new int[]{1}));
+        check(new int[]{2, 4, 1}, 2, s.maxProfit(new int[]{2, 4, 1}));
+        check(new int[]{3, 3, 3}, 0, s.maxProfit(new int[]{3, 3, 3}));
+
+        // 暴力解法：同一批用例再跑一遍（使用全新输入）
+        BruteForce brute = new BruteForce();
+        check(new int[]{7, 1, 5, 3, 6, 4}, 5, brute.maxProfit(new int[]{7, 1, 5, 3, 6, 4}), "[暴力] 7,1,5,3,6,4");
+        check(new int[]{7, 6, 4, 3, 1}, 0, brute.maxProfit(new int[]{7, 6, 4, 3, 1}), "[暴力] 递减");
+        check(new int[]{1}, 0, brute.maxProfit(new int[]{1}), "[暴力] 单元素");
+        check(new int[]{2, 4, 1}, 2, brute.maxProfit(new int[]{2, 4, 1}), "[暴力] 2,4,1");
+        check(new int[]{3, 3, 3}, 0, brute.maxProfit(new int[]{3, 3, 3}), "[暴力] 全相等");
+    }
+
+    private static void check(int[] prices, int expected, int actual, String label) {
+        System.out.println(label + " "
+                + (expected == actual ? "PASS" : "FAIL")
+                + " prices=" + Arrays.toString(prices)
+                + " expected=" + expected + " actual=" + actual);
+    }
+
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
     static class Solution {
         public int maxProfit(int[] prices) {
@@ -45,18 +69,23 @@ public class Q04_LeetCode_0121_Best_Time_to_Buy_and_Sell_Stock {
         }
     }
 
-    public static void main(String[] args) {
-        Solution s = new Solution();
-        check(new int[]{7, 1, 5, 3, 6, 4}, 5, s.maxProfit(new int[]{7, 1, 5, 3, 6, 4}));
-        check(new int[]{7, 6, 4, 3, 1}, 0, s.maxProfit(new int[]{7, 6, 4, 3, 1}));
-        check(new int[]{1}, 0, s.maxProfit(new int[]{1}));
-        check(new int[]{2, 4, 1}, 2, s.maxProfit(new int[]{2, 4, 1}));
-        check(new int[]{3, 3, 3}, 0, s.maxProfit(new int[]{3, 3, 3}));
-    }
-
     private static void check(int[] prices, int expected, int actual) {
         System.out.println((expected == actual ? "PASS" : "FAIL")
                 + " prices=" + Arrays.toString(prices)
                 + " expected=" + expected + " actual=" + actual);
+    }
+
+    // 暴力解法：枚举买入日 i 与卖出日 j > i，取最大差值。
+    // 时间 O(n²) / 空间 O(1)。
+    static class BruteForce {
+        public int maxProfit(int[] prices) {
+            int best = 0;
+            for (int i = 0; i < prices.length; i++) {
+                for (int j = i + 1; j < prices.length; j++) {
+                    best = Math.max(best, prices[j] - prices[i]);
+                }
+            }
+            return best;
+        }
     }
 }

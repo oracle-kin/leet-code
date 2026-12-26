@@ -22,6 +22,7 @@
  */
 package m18_classic_hard;
 
+import java.util.ArrayList;
 import java.util.Arrays;
 
 public class Q05_LeetCode_0025_Reverse_Nodes_in_k_Group {
@@ -71,6 +72,7 @@ public class Q05_LeetCode_0025_Reverse_Nodes_in_k_Group {
 
     public static void main(String[] args) {
         Solution solution = new Solution();
+        BruteForce brute = new BruteForce();
         int passed = 0, failed = 0;
 
         // 题面示例
@@ -97,8 +99,69 @@ public class Q05_LeetCode_0025_Reverse_Nodes_in_k_Group {
         if (check(solution.reverseKGroup(build(-1, -2, -3), 2),
                 new int[]{-2, -1, -3}, "负数 [−1,−2,−3], k=2")) passed++; else failed++;
 
+        // 暴力解法：同一批用例再跑一遍（每次重新构造链表）
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4, 5), 2),
+                new int[]{2, 1, 4, 3, 5}, "[暴力] [1,2,3,4,5], k=2")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4, 5), 3),
+                new int[]{3, 2, 1, 4, 5}, "[暴力] [1,2,3,4,5], k=3")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4, 5), 1),
+                new int[]{1, 2, 3, 4, 5}, "[暴力] k=1 不变")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4, 5), 5),
+                new int[]{5, 4, 3, 2, 1}, "[暴力] k=n 全反转")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4, 5), 6),
+                new int[]{1, 2, 3, 4, 5}, "[暴力] k>n 原样")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(null, 3),
+                new int[]{}, "[暴力] null 空链表")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1), 2),
+                new int[]{1}, "[暴力] 单节点 k=2")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(), 2),
+                new int[]{}, "[暴力] 空链表 k=2")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(1, 2, 3, 4), 2),
+                new int[]{2, 1, 4, 3}, "[暴力] [1,2,3,4], k=2 刚好两组")) passed++;
+        else failed++;
+        if (check(brute.reverseKGroup(build(-1, -2, -3), 2),
+                new int[]{-2, -1, -3}, "[暴力] 负数 [−1,−2,−3], k=2")) passed++;
+        else failed++;
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + "/" + passed + ")"
                 : "FAILED: " + failed + " / " + (passed + failed) + " cases");
+    }
+
+    // 暴力解法：把链表值拷进 ArrayList，按每 k 个一组反转列表中的值，再写回原链表节点。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public ListNode reverseKGroup(ListNode head, int k) {
+            if (head == null || k <= 1) {
+                return head;
+            }
+            ArrayList<Integer> vals = new ArrayList<>();
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                vals.add(cur.val);
+            }
+            for (int start = 0; start + k <= vals.size(); start += k) {
+                int l = start, r = start + k - 1;
+                while (l < r) {
+                    int tmp = vals.get(l);
+                    vals.set(l, vals.get(r));
+                    vals.set(r, tmp);
+                    l++;
+                    r--;
+                }
+            }
+            int idx = 0;
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                cur.val = vals.get(idx++);
+            }
+            return head;
+        }
     }
 
     private static ListNode build(int... vals) {

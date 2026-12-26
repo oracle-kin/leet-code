@@ -54,6 +54,40 @@ public class Q07_LeetCode_0112_Path_Sum {
         }
     }
 
+    public static void main(String[] args) {
+        Solution sol = new Solution();
+        Integer[] example = {5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1};
+        check("示例1 target=22", sol.hasPathSum(build(example), 22), true);
+        check("示例2 target=5 中途相等但非叶子", sol.hasPathSum(build(example), 5), false);
+        check("空树 target=0", sol.hasPathSum(build(new Integer[]{}), 0), false);
+        check("null root", sol.hasPathSum(null, 0), false);
+        check("单节点 [1] target=1", sol.hasPathSum(build(new Integer[]{1}), 1), true);
+        check("单节点 [1] target=0", sol.hasPathSum(build(new Integer[]{1}), 0), false);
+        check("负值 [-2,null,-3] target=-5", sol.hasPathSum(build(new Integer[]{-2, null, -3}), -5), true);
+        check("非叶子终点 [1,2] target=1", sol.hasPathSum(build(new Integer[]{1, 2}), 1), false);
+        check("非叶子终点 [1,2] target=3", sol.hasPathSum(build(new Integer[]{1, 2}), 3), true);
+        check("和为 0 的路径 [1,-1] target=0", sol.hasPathSum(build(new Integer[]{1, -1}), 0), true);
+
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        Integer[] bruteExample = {5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1};
+        check("[暴力] 示例1 target=22", brute.hasPathSum(build(bruteExample), 22), true);
+        check("[暴力] 示例2 target=5 中途相等但非叶子", brute.hasPathSum(build(bruteExample), 5), false);
+        check("[暴力] 空树 target=0", brute.hasPathSum(build(new Integer[]{}), 0), false);
+        check("[暴力] null root", brute.hasPathSum(null, 0), false);
+        check("[暴力] 单节点 [1] target=1", brute.hasPathSum(build(new Integer[]{1}), 1), true);
+        check("[暴力] 单节点 [1] target=0", brute.hasPathSum(build(new Integer[]{1}), 0), false);
+        check("[暴力] 负值 [-2,null,-3] target=-5",
+                brute.hasPathSum(build(new Integer[]{-2, null, -3}), -5), true);
+        check("[暴力] 非叶子终点 [1,2] target=1", brute.hasPathSum(build(new Integer[]{1, 2}), 1), false);
+        check("[暴力] 非叶子终点 [1,2] target=3", brute.hasPathSum(build(new Integer[]{1, 2}), 3), true);
+        check("[暴力] 和为 0 的路径 [1,-1] target=0",
+                brute.hasPathSum(build(new Integer[]{1, -1}), 0), true);
+
+        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
+                + " (" + passed + "/" + (passed + failed) + ") =====");
+    }
+
     private static TreeNode build(Integer[] vals) {
         if (vals == null || vals.length == 0 || vals[0] == null) {
             return null;
@@ -92,21 +126,21 @@ public class Q07_LeetCode_0112_Path_Sum {
         }
     }
 
-    public static void main(String[] args) {
-        Solution sol = new Solution();
-        Integer[] example = {5, 4, 8, 11, null, 13, 4, 7, 2, null, null, null, 1};
-        check("示例1 target=22", sol.hasPathSum(build(example), 22), true);
-        check("示例2 target=5 中途相等但非叶子", sol.hasPathSum(build(example), 5), false);
-        check("空树 target=0", sol.hasPathSum(build(new Integer[]{}), 0), false);
-        check("null root", sol.hasPathSum(null, 0), false);
-        check("单节点 [1] target=1", sol.hasPathSum(build(new Integer[]{1}), 1), true);
-        check("单节点 [1] target=0", sol.hasPathSum(build(new Integer[]{1}), 0), false);
-        check("负值 [-2,null,-3] target=-5", sol.hasPathSum(build(new Integer[]{-2, null, -3}), -5), true);
-        check("非叶子终点 [1,2] target=1", sol.hasPathSum(build(new Integer[]{1, 2}), 1), false);
-        check("非叶子终点 [1,2] target=3", sol.hasPathSum(build(new Integer[]{1, 2}), 3), true);
-        check("和为 0 的路径 [1,-1] target=0", sol.hasPathSum(build(new Integer[]{1, -1}), 0), true);
+    // 暴力解法：DFS 枚举每条根到叶子的路径，沿途累加路径和，到叶子时与目标和比较；时间 O(n) / 空间 O(h)
+    static class BruteForce {
+        public boolean hasPathSum(TreeNode root, int targetSum) {
+            return dfs(root, 0L, targetSum);
+        }
 
-        System.out.println("===== " + (failed == 0 ? "ALL PASS" : failed + " FAILED")
-                + " (" + passed + "/" + (passed + failed) + ") =====");
+        private boolean dfs(TreeNode node, long sum, long target) {
+            if (node == null) {
+                return false;
+            }
+            sum += node.val;
+            if (node.left == null && node.right == null) {
+                return sum == target;
+            }
+            return dfs(node.left, sum, target) || dfs(node.right, sum, target);
+        }
     }
 }

@@ -64,7 +64,35 @@ public class Q05_LeetCode_0019_Remove_Nth_Node_From_End_of_List {
         check("删除尾节点 [1,2], n=1", toList(s.removeNthFromEnd(build(1, 2), 1)), List.of(1));
         check("删除头 [1,2], n=2", toList(s.removeNthFromEnd(build(1, 2), 2)), List.of(2));
         check("负数 [ -1,0,1 ], n=2", toList(s.removeNthFromEnd(build(-1, 0, 1), 2)), List.of(-1, 1));
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 [1,2,3,4,5], n=2", toList(brute.removeNthFromEnd(build(1, 2, 3, 4, 5), 2)), List.of(1, 2, 3, 5));
+        check("[暴力] 示例2 [1], n=1", toList(brute.removeNthFromEnd(build(1), 1)), List.of());
+        check("[暴力] 示例3 [1,2], n=1", toList(brute.removeNthFromEnd(build(1, 2), 1)), List.of(1));
+        check("[暴力] 删除头节点 [1,2,3,4,5], n=5", toList(brute.removeNthFromEnd(build(1, 2, 3, 4, 5), 5)), List.of(2, 3, 4, 5));
+        check("[暴力] 删除中间 [1,2,3], n=2", toList(brute.removeNthFromEnd(build(1, 2, 3), 2)), List.of(1, 3));
+        check("[暴力] 删除尾节点 [1,2], n=1", toList(brute.removeNthFromEnd(build(1, 2), 1)), List.of(1));
+        check("[暴力] 删除头 [1,2], n=2", toList(brute.removeNthFromEnd(build(1, 2), 2)), List.of(2));
+        check("[暴力] 负数 [ -1,0,1 ], n=2", toList(brute.removeNthFromEnd(build(-1, 0, 1), 2)), List.of(-1, 1));
         summary();
+    }
+
+    // 暴力解法：先遍历求长度 L，再删除正数第 L-n+1 个节点（两次遍历）。
+    // 时间 O(n) / 空间 O(1)。
+    static class BruteForce {
+        public ListNode removeNthFromEnd(ListNode head, int n) {
+            int len = 0;
+            for (ListNode cur = head; cur != null; cur = cur.next) {
+                len++;
+            }
+            ListNode dummy = new ListNode(0, head);
+            ListNode prev = dummy;
+            for (int i = 1; i < len - n + 1; i++) {
+                prev = prev.next;
+            }
+            prev.next = prev.next.next;
+            return dummy.next;
+        }
     }
 
     private static ListNode build(int... vals) {

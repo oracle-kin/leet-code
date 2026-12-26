@@ -60,7 +60,41 @@ public class Q01_LeetCode_0062_Unique_Paths {
         check("10x10", s.uniquePaths(10, 10), 48620);
         check("18x17 接近 int 边界", s.uniquePaths(18, 17), 1166803110);
         check("非法 0 行", s.uniquePaths(0, 5), 0);
+
+        // 暴力解法：只跑规模可控的用例（18x17 路径数约 11 亿，dfs 枚举不可行）
+        BruteForce brute = new BruteForce();
+        check("[暴力] 示例1 3x7", brute.uniquePaths(3, 7), 28);
+        check("[暴力] 示例2 3x2", brute.uniquePaths(3, 2), 3);
+        check("[暴力] 1x1", brute.uniquePaths(1, 1), 1);
+        check("[暴力] 1x5", brute.uniquePaths(1, 5), 1);
+        check("[暴力] 5x1", brute.uniquePaths(5, 1), 1);
+        check("[暴力] 10x10", brute.uniquePaths(10, 10), 48620);
+        check("[暴力] 非法 0 行", brute.uniquePaths(0, 5), 0);
         printSummary();
+    }
+
+    // 暴力解法：dfs 枚举向右/向下所有路径。时间 O(C(m+n, m)) / 空间 O(m+n)（递归栈）。
+    static class BruteForce {
+        public int uniquePaths(int m, int n) {
+            if (m <= 0 || n <= 0) {
+                return 0;
+            }
+            return dfs(0, 0, m, n);
+        }
+
+        private int dfs(int i, int j, int m, int n) {
+            if (i == m - 1 && j == n - 1) {
+                return 1;
+            }
+            int paths = 0;
+            if (i + 1 < m) {
+                paths += dfs(i + 1, j, m, n);
+            }
+            if (j + 1 < n) {
+                paths += dfs(i, j + 1, m, n);
+            }
+            return paths;
+        }
     }
 
     private static int passed = 0;

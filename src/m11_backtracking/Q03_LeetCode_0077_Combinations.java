@@ -65,7 +65,43 @@ public class Q03_LeetCode_0077_Combinations {
                 List.of(List.of(1, 2, 3, 4), List.of(1, 2, 3, 5), List.of(1, 2, 4, 5),
                         List.of(1, 3, 4, 5), List.of(2, 3, 4, 5)));
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check("[暴力] example n=4,k=2", brute.combine(4, 2),
+                List.of(List.of(1, 2), List.of(1, 3), List.of(1, 4),
+                        List.of(2, 3), List.of(2, 4), List.of(3, 4)));
+        check("[暴力] n=1,k=1", brute.combine(1, 1), List.of(List.of(1)));
+        check("[暴力] n=3,k=3", brute.combine(3, 3), List.of(List.of(1, 2, 3)));
+        check("[暴力] n=5,k=1", brute.combine(5, 1),
+                List.of(List.of(1), List.of(2), List.of(3), List.of(4), List.of(5)));
+        check("[暴力] n=5,k=4", brute.combine(5, 4),
+                List.of(List.of(1, 2, 3, 4), List.of(1, 2, 3, 5), List.of(1, 2, 4, 5),
+                        List.of(1, 3, 4, 5), List.of(2, 3, 4, 5)));
+
         System.out.println(failed == 0 ? "ALL PASS (" + passed + " cases)" : "FAILED " + failed + ", passed " + passed);
+    }
+
+    // 暴力解法：对 1..n 逐个做「选 / 不选」，凑满 k 个时收集；时间 O(2^n) / 空间 O(n)
+    static class BruteForce {
+        public List<List<Integer>> combine(int n, int k) {
+            List<List<Integer>> res = new ArrayList<>();
+            pick(1, n, k, new ArrayList<>(), res);
+            return res;
+        }
+
+        private void pick(int val, int n, int k, List<Integer> path, List<List<Integer>> res) {
+            if (path.size() == k) {
+                res.add(new ArrayList<>(path));
+                return;
+            }
+            if (val > n) {
+                return;
+            }
+            path.add(val);
+            pick(val + 1, n, k, path, res);
+            path.remove(path.size() - 1);
+            pick(val + 1, n, k, path, res);
+        }
     }
 
     private static List<List<Integer>> normalize(List<List<Integer>> lists) {

@@ -21,6 +21,9 @@
  */
 package m16_trie_design;
 
+import java.util.HashMap;
+import java.util.Map;
+
 public class Q04_LeetCode_0136_Single_Number {
 
     // 提交到 LeetCode 时，把 Solution 类取出并去掉 static；本地调试保留外层包装。
@@ -34,9 +37,6 @@ public class Q04_LeetCode_0136_Single_Number {
             return xor;
         }
     }
-
-    private static int passed = 0;
-    private static int failed = 0;
 
     public static void main(String[] args) {
         Solution solution = new Solution();
@@ -55,7 +55,40 @@ public class Q04_LeetCode_0136_Single_Number {
         check(solution.singleNumber(new int[]{Integer.MIN_VALUE, 0, 0}), Integer.MIN_VALUE, "Integer.MIN_VALUE");
         check(solution.singleNumber(new int[]{Integer.MAX_VALUE, -1, -1}), Integer.MAX_VALUE, "Integer.MAX_VALUE");
 
+        // 暴力解法：同一批用例再跑一遍
+        BruteForce brute = new BruteForce();
+        check(brute.singleNumber(new int[]{2, 2, 1}), 1, "[暴力] 示例 [2,2,1]");
+        check(brute.singleNumber(new int[]{4, 1, 2, 1, 2}), 4, "[暴力] 示例 [4,1,2,1,2]");
+        check(brute.singleNumber(new int[]{1}), 1, "[暴力] 单元素 [1]");
+        check(brute.singleNumber(new int[]{7, 3, 3}), 7, "[暴力] 目标在开头");
+        check(brute.singleNumber(new int[]{3, 3, 7}), 7, "[暴力] 目标在结尾");
+        check(brute.singleNumber(new int[]{0, 1, 1}), 0, "[暴力] 目标为 0");
+        check(brute.singleNumber(new int[]{-1, -1, 5}), 5, "[暴力] 负数对 + 正数");
+        check(brute.singleNumber(new int[]{-3, 2, -3}), 2, "[暴力] 负数对夹目标");
+        check(brute.singleNumber(new int[]{Integer.MIN_VALUE, 0, 0}), Integer.MIN_VALUE, "[暴力] Integer.MIN_VALUE");
+        check(brute.singleNumber(new int[]{Integer.MAX_VALUE, -1, -1}), Integer.MAX_VALUE, "[暴力] Integer.MAX_VALUE");
+
         summary();
+    }
+
+    private static int passed = 0;
+    private static int failed = 0;
+
+    // 暴力解法：HashMap 统计每个数出现次数，再找出次数为 1 的数。
+    // 时间 O(n) / 空间 O(n)。
+    static class BruteForce {
+        public int singleNumber(int[] nums) {
+            Map<Integer, Integer> count = new HashMap<>();
+            for (int num : nums) {
+                count.put(num, count.getOrDefault(num, 0) + 1);
+            }
+            for (int num : nums) {
+                if (count.get(num) == 1) {
+                    return num;
+                }
+            }
+            return -1;
+        }
     }
 
     private static void check(int actual, int expected, String label) {

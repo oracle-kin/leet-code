@@ -65,11 +65,47 @@ public class Q03_LeetCode_0088_Merge_Sorted_Array {
         int[] d = {4, 5, 6, 0, 0, 0};
         s.merge(d, 3, new int[]{1, 2, 3}, 3);
         check(d, new int[]{1, 2, 3, 4, 5, 6});
+
+        // 暴力解法：同一批用例再跑一遍（使用全新输入）
+        BruteForce brute = new BruteForce();
+        int[] ba = {1, 2, 3, 0, 0, 0};
+        brute.merge(ba, 3, new int[]{2, 5, 6}, 3);
+        check(ba, new int[]{1, 2, 2, 3, 5, 6}, "[暴力] 1,2,3 + 2,5,6");
+
+        int[] bb = {1};
+        brute.merge(bb, 1, new int[]{}, 0);
+        check(bb, new int[]{1}, "[暴力] n=0");
+
+        int[] bc = {0};
+        brute.merge(bc, 0, new int[]{1}, 1);
+        check(bc, new int[]{1}, "[暴力] m=0");
+
+        int[] bd = {4, 5, 6, 0, 0, 0};
+        brute.merge(bd, 3, new int[]{1, 2, 3}, 3);
+        check(bd, new int[]{1, 2, 3, 4, 5, 6}, "[暴力] 4,5,6 + 1,2,3");
+    }
+
+    private static void check(int[] actual, int[] expected, String label) {
+        System.out.println(label + " "
+                + (Arrays.equals(actual, expected) ? "PASS" : "FAIL")
+                + " actual=" + Arrays.toString(actual)
+                + " expected=" + Arrays.toString(expected));
     }
 
     private static void check(int[] actual, int[] expected) {
         System.out.println((Arrays.equals(actual, expected) ? "PASS" : "FAIL")
                 + " actual=" + Arrays.toString(actual)
                 + " expected=" + Arrays.toString(expected));
+    }
+
+    // 暴力解法：把 nums2 追加到 nums1 末尾，再对前 m+n 个元素整体排序。
+    // 时间 O((m+n)log(m+n)) / 空间 O(1)（忽略排序栈空间）。
+    static class BruteForce {
+        public void merge(int[] nums1, int m, int[] nums2, int n) {
+            for (int i = 0; i < n; i++) {
+                nums1[m + i] = nums2[i];
+            }
+            Arrays.sort(nums1, 0, m + n);
+        }
     }
 }
