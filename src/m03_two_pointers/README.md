@@ -45,7 +45,7 @@
 | 🟢   | 392  | [Is Subsequence](https://leetcode.com/problems/is-subsequence/)                                       | Easy   | 同向双指针 · 子序列       | 选做 |
 
 > 附加练习（不占 150 名额）：[611. Valid Triangle Number](https://leetcode.com/problems/valid-triangle-number/)
-> （Medium｜排序 + 固定最大边 + 对撞 · 计数），文件 `Q08_LeetCode_0611_Valid_Triangle_Number.java`；首刷 2026-12-25 · L1。
+> （Medium｜排序 + 固定最大边 + 对撞 · 计数），文件 `Q08_LeetCode_0611_Valid_Triangle_Number.java`；首刷 2026-12-25 · L1；D+1（12-26）未写出对撞 while 循环 → 重置 D+1（12-27）。
 
 ## 刷题顺序
 
